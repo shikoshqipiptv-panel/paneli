@@ -1794,16 +1794,17 @@ async function pullFile(file, manual) {
         if (file === "lion2.txt") l2new.push(ni);
       }
     });
-    /* lion2: abonent i ri me të njëjtin emër si një te Lion -> pyet a t'i sinkronizojë */
+    /* lion2: abonent i ri me të njëjtin emër si një te Lion (panel tjetër) -> pyet a t'i kalojë të dhënat nga Lion */
     for (const ni of l2new) {
       const nn = nz(ni.name), un = nz(ni.username);
-      const m = items.find(x => x !== ni && pkey(x.panel) === "lion" && (x.username || "").toLowerCase() !== (ni.username || "").toLowerCase() && nz(x.name) && (nz(x.name) === nn || (un && nz(x.name) === un)));
+      const m = items.find(x => x !== ni && (x.panel || "").toLowerCase() === "lion" && nz(x.name) && (nz(x.name) === nn || (un && nz(x.name) === un)));
       if (!m) continue;
       const dk = "l2no:" + nz(ni.username || ni.name); const no = gList("decl-v1"); if (no.includes(dk)) continue;
-      const ch = await choose("«" + ni.name + "» u shtua nga lion2.\nTe Lion ekziston «" + m.name + "» (deri " + fmt(m.date) + ").\n\nA t'i sinkronizoj me Lion? (lidhen si një klient dhe merr të dhënat e mbetura bosh: shënim, aplikacion, MAC)", [["y", "Po, sinkronizo me Lion"], ["n", "Jo, mos më pyet më", "ghost"]]);
-      if (ch === "y") {
-        const c = m.client || m.name; ni.client = c; m.client = c; ni.dual = true; m.dual = true;
-        ["note", "app", "mac", "app2", "mac2"].forEach(k => { if (!ni[k] && m[k]) ni[k] = m[k]; });
+      const ch = await choose("«" + ni.name + "» u shtua nga Lion2.\nTe Lion ekziston «" + m.name + "» (deri " + fmt(m.date) + ").\n\nA t'i kaloj të dhënat e tij nga Lion te Lion2?", [["d", "Po, kalo të dhënat (shënim, aplikacion, MAC)"], ["a", "Po, kalo edhe datat nga Lion", "ghost"], ["n", "Jo, mos më pyet më", "ghost"]]);
+      if (ch === "d" || ch === "a") {
+        ["note", "app", "mac", "app2", "mac2"].forEach(k => { if (m[k]) ni[k] = m[k]; });
+        if (m.name && nz(m.name) !== nz(ni.username)) ni.name = m.name;
+        if (ch === "a") { ni.date = m.date; ni.time = m.time || ni.time; ni.start = m.start || ni.start; ni.months = m.months || ni.months; }
         upd++;
       } else if (ch === "n") { no.push(dk); gSave("decl-v1", no); }
     }
