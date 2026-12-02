@@ -965,51 +965,95 @@ function mdBetween(a, b) {
 }
 
 /* ---- RAPORTI I DOPIO ABONIMEVE: primari (p.sh. Lion) llogarit ditët; tjetri duhet t'i arrijë ---- */
-function dualGroups(primName) {
-  const td = todayIso(), seen = new Set(), out = [];
+const dBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+function repRows(prim) {
+  const td = todayIso(), used = new Set(), rows = [], pl = x => (x.panel || "?");
+  const isP = x => pl(x).toLowerCase() === prim.toLowerCase();
+  const mkOther = (o, endDate) => { const from = o.date > td ? o.date : td; return {label: pl(o), date: o.date, days: Math.max(daysLeft(o), 0), miss: dBetween(from, endDate)}; };
+  /* 1) të lidhur (dopio) */
+  const seen = new Set();
   items.filter(x => x.dual).forEach(x => {
     const k = ckey(x); if (seen.has(k)) return; seen.add(k);
     const g = items.filter(y => y.dual && ckey(y) === k); if (g.length < 2) return;
-    const pr = g.filter(y => (y.panel || "").toLowerCase() === primName.toLowerCase()).sort((a, b) => b.date.localeCompare(a.date))[0] || g.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
-    const others = g.filter(y => y !== pr).map(o => {
-      const from = o.date > td ? o.date : td, miss = Math.round((parse(pr.date) - parse(from)) / 864e5);
-      return {o, miss, ol: Math.max(daysLeft(o), 0)};
-    });
-    out.push({name: g[0].client || g[0].name, pr, pl: Math.max(daysLeft(pr), 0), others, bad: others.some(z => z.miss > 0)});
+    g.forEach(y => used.add(y));
+    const pr = g.filter(isP).sort((a, b) => b.date.localeCompare(a.date))[0] || g.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
+    rows.push({kind: "dual", name: g[0].client || g[0].name, p: {label: pl(pr), date: pr.date, days: Math.max(daysLeft(pr), 0)}, others: g.filter(y => y !== pr).map(o => mkOther(o, pr.date))});
   });
-  return out.sort((a, b) => (b.bad - a.bad) || Math.max(...b.others.map(z => z.miss)) - Math.max(...a.others.map(z => z.miss)));
+  /* 2) Lion iu dha dikujt tjetër: Mega mbetet; tregon kujt iu dha */
+  items.filter(o => o.bs && !used.has(o) && !(o.dual && linked(o).length)).forEach(o => {
+    used.add(o);
+    const end = addMonths(o.bs, 12), giver = items.find(x => x !== o && pkey(x.panel) === "lion" && x.start === o.bs);
+    const who = o.gt || (giver ? (giver.name || giver.client) : "");
+    rows.push({kind: "given", name: o.client || o.name, p: {label: "Lion", date: end, days: Math.max(dBetween(td, end), 0), note: "filloi " + fmt(o.bs) + " · iu dha: " + (who || "diku (s'është regjistruar)")}, others: [mkOther(o, end)]});
+  });
+  /* 3) mund të jenë i njëjti klient por nuk janë lidhur */
+  const lions = items.filter(x => !used.has(x) && pkey(x.panel) === "lion"), rest = items.filter(x => !used.has(x) && pkey(x.panel) !== "lion" && pkey(x.panel));
+  rest.forEach(o => {
+    const on = nz(o.name), ou = nz(o.username);
+    const m = lions.find(l => { const ln = nz(l.name); return ln && on && (ln === on || (ln.length >= 4 && on.length >= 4 && (ln.startsWith(on) || on.startsWith(ln)))) || (ou && nz(l.username) === ou); });
+    if (!m) return;
+    rows.push({kind: "maybe", name: m.name, p: {label: pl(m), date: m.date, days: Math.max(daysLeft(m), 0)}, others: [mkOther(o, m.date)], link: () => { const c = m.client || m.name; m.client = c; o.client = c; m.dual = true; o.dual = true; sv(KEY, items); render(); }});
+  });
+  rows.forEach(r => { r.worst = Math.max(...r.others.map(z => z.miss)); });
+  return rows.sort((a, b) => (b.worst > 0) - (a.worst > 0) || b.worst - a.worst);
 }
-function dualText(primName) {
-  const G = dualGroups(primName); if (!G.length) return "S'ka abonime të lidhura (dopio).";
-  const bad = G.filter(g => g.bad), ok = G.length - bad.length;
-  let t = "Primar: " + primName + " · " + bad.length + " me mungesë, " + ok + " në rregull\n";
-  G.forEach(g => {
-    t += "\n" + (g.bad ? "⚠️ " : "✅ ") + g.name + "\n  " + g.pr.panel + " (primar): " + g.pl + " ditë · deri " + fmt(g.pr.date) + "\n";
-    g.others.forEach(z => {
-      t += "  " + z.o.panel + ": " + z.ol + " ditë · deri " + fmt(z.o.date) + (z.miss > 0 ? "\n    → mungojnë " + z.miss + " ditë (" + mdBetween(z.o.date > todayIso() ? z.o.date : todayIso(), g.pr.date) + "). Duhet të skadojë më " + fmt(g.pr.date) + "\n" : z.miss < 0 ? "\n    → ka " + (-z.miss) + " ditë më shumë se primari\n" : " · njësoj\n");
-    });
+function repText(rows, prim) {
+  if (!rows.length) return "S'ka abonime dopio.";
+  const bad = rows.filter(r => r.worst > 0).length;
+  let t = "📊 Abonime dopio · primar " + prim + " · " + bad + " me mungesë nga " + rows.length + "\n";
+  rows.forEach(r => {
+    t += "\n" + (r.worst > 0 ? "⚠️ " : "✅ ") + r.name + (r.kind === "maybe" ? " (jo i lidhur)" : "") + "\n  " + r.p.label + ": " + r.p.days + " ditë · deri " + fmt(r.p.date) + (r.p.note ? " · " + r.p.note : "") + "\n";
+    r.others.forEach(z => { t += "  " + z.label + ": " + z.days + " ditë · deri " + fmt(z.date) + (z.miss > 0 ? "\n  → mungojnë " + z.miss + " ditë, duhet të skadojë më " + fmt(r.p.date) + "\n" : "\n"); });
   });
   return t;
 }
 function showDualReport() {
-  const prim = (localStorage.getItem("prim-v1") || "Lion");
-  const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px";
-  const bx = document.createElement("div"); bx.style.cssText = "background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:620px;width:100%;max-height:90vh;display:flex;flex-direction:column;gap:10px";
-  const top = document.createElement("div"); top.style.cssText = "display:flex;gap:8px;align-items:center";
-  const lb = document.createElement("b"); lb.textContent = "Paneli primar:";
-  const sel = document.createElement("select"); sel.style.width = "auto";
-  panels.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; if (n.toLowerCase() === prim.toLowerCase()) o.selected = true; sel.appendChild(o); });
-  top.append(lb, sel);
-  const pre = document.createElement("pre"); pre.style.cssText = "white-space:pre-wrap;font:14px/1.45 system-ui,sans-serif;overflow:auto;margin:0;flex:1";
-  const row = document.createElement("div"); row.className = "btns"; row.style.marginTop = "0";
-  const mk = (t, f, c) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (c) b.className = c; b.onclick = f; row.appendChild(b); return b; };
-  const upd = () => { pre.textContent = dualText(sel.value); try { localStorage.setItem("prim-v1", sel.value); } catch (e) {} };
-  sel.onchange = upd; upd();
-  mk("📋 Kopjo", async () => { try { await navigator.clipboard.writeText(pre.textContent); } catch (e) {} });
-  mk("✈️ Dërgo në Telegram", async function () { this.textContent = (await tgSend(pre.textContent)) ? "✓ U dërgua" : "✗ Telegram s'është vendosur"; }, "ghost");
+  if (!$("repcss")) { const st = document.createElement("style"); st.id = "repcss"; st.textContent =
+    ".rp-ov{position:fixed;inset:0;z-index:120;background:rgba(15,17,21,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px}" +
+    ".rp{background:var(--bg);color:var(--text);border-radius:20px;max-width:640px;width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden}" +
+    ".rp-h{padding:16px 18px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rp-h b{font-size:18px;flex:1}" +
+    ".rp-seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}.rp-seg button{min-height:0;padding:5px 12px;border-radius:999px;background:transparent;color:var(--muted);font-size:13px}.rp-seg button.on{background:var(--accent);color:#fff}" +
+    ".rp-sum{display:flex;gap:8px;padding:0 18px 10px}.rp-pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}" +
+    ".rp-body{overflow:auto;padding:0 14px 6px;display:flex;flex-direction:column;gap:10px}" +
+    ".rp-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.rp-c.bad{border-left:4px solid var(--red)}.rp-c.ok{border-left:4px solid var(--green)}" +
+    ".rp-n{display:flex;align-items:center;gap:8px;font-weight:700}.rp-n span.t{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}.rp-n .m{margin-left:auto;font-size:13px;color:var(--red)}.rp-c.ok .m{color:var(--green)}" +
+    ".rp-r{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}.rp-r .l{color:var(--muted);font-weight:600}.rp-bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.rp-bar i{display:block;height:100%;border-radius:6px;background:var(--accent)}.rp-r.o .rp-bar i{background:var(--amber)}.rp-c.ok .rp-r.o .rp-bar i{background:var(--green)}" +
+    ".rp-s{font-size:12px;color:var(--muted);margin-top:6px}.rp-f{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);background:var(--card)}";
+    document.head.appendChild(st); }
+  let prim = localStorage.getItem("prim-v1") || "Lion";
+  const ov = document.createElement("div"); ov.className = "rp-ov"; ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  const bx = document.createElement("div"); bx.className = "rp";
+  const hd = document.createElement("div"); hd.className = "rp-h"; hd.innerHTML = "<b>Abonimet dopio</b>";
+  const seg = document.createElement("div"); seg.className = "rp-seg"; hd.appendChild(seg);
+  const sum = document.createElement("div"); sum.className = "rp-sum";
+  const body = document.createElement("div"); body.className = "rp-body";
+  const ft = document.createElement("div"); ft.className = "rp-f";
+  let cur = "";
+  const draw = () => {
+    seg.innerHTML = ""; panels.forEach(n => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; if (n.toLowerCase() === prim.toLowerCase()) b.className = "on"; b.onclick = () => { prim = n; try { localStorage.setItem("prim-v1", n); } catch (e) {} draw(); }; seg.appendChild(b); });
+    const rows = repRows(prim); cur = repText(rows, prim);
+    const bad = rows.filter(r => r.worst > 0).length;
+    sum.innerHTML = '<span class="rp-pill" style="color:var(--red)">' + bad + ' me mungesë</span><span class="rp-pill" style="color:var(--green)">' + (rows.length - bad) + ' në rregull</span><span class="rp-pill">primar: ' + esc(prim) + '</span>';
+    body.innerHTML = rows.length ? "" : '<div class="empty">S\'ka abonime dopio.</div>';
+    rows.forEach(r => {
+      const c = document.createElement("div"); c.className = "rp-c " + (r.worst > 0 ? "bad" : "ok");
+      const tag = r.kind === "given" ? "Lion iu dha dikujt" : r.kind === "maybe" ? "jo i lidhur" : "";
+      let h = '<div class="rp-n">' + esc(r.name) + (tag ? '<span class="t">' + tag + '</span>' : "") + '<span class="m">' + (r.worst > 0 ? "mungojnë " + r.worst + " ditë" : "në rregull") + '</span></div>';
+      const bar = d => '<div class="rp-bar"><i style="width:' + Math.min(100, d / 365 * 100) + '%"></i></div>';
+      h += '<div class="rp-r"><span class="l">' + esc(r.p.label) + '</span>' + bar(r.p.days) + '<span><b>' + r.p.days + ' d</b> · ' + fmt(r.p.date) + '</span></div>';
+      r.others.forEach(z => { h += '<div class="rp-r o"><span class="l">' + esc(z.label) + '</span>' + bar(z.days) + '<span><b>' + z.days + ' d</b> · ' + fmt(z.date) + '</span></div>'; });
+      if (r.p.note) h += '<div class="rp-s">' + esc(r.p.note) + '</div>';
+      if (r.worst > 0) h += '<div class="rp-s">Duhet të skadojë më ' + fmt(r.p.date) + '</div>';
+      c.innerHTML = h;
+      if (r.link) { const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.style.marginTop = "8px"; b.textContent = "🔗 Lidhi si një klient"; b.onclick = () => { r.link(); draw(); }; c.appendChild(b); }
+      body.appendChild(c);
+    });
+  };
+  const mk = (t, f, cls) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (cls) b.className = cls; b.onclick = f; ft.appendChild(b); return b; };
+  mk("📋 Kopjo", async function () { try { await navigator.clipboard.writeText(cur); this.textContent = "✓ U kopjua"; } catch (e) {} });
+  mk("✈️ Telegram", async function () { this.textContent = (await tgSend(cur)) ? "✓ U dërgua" : "✗ Telegram s'është vendosur"; }, "ghost");
   mk("Mbyll", () => ov.remove(), "ghost");
-  ov.onclick = e => { if (e.target === ov) ov.remove(); };
-  bx.append(top, pre, row); ov.appendChild(bx); document.body.appendChild(ov);
+  bx.append(hd, sum, body, ft); ov.appendChild(bx); document.body.appendChild(ov); draw();
 }
 $("duprep").onclick = showDualReport;
 /* Lion i kalon dikujt tjetër: Mega e mbetur mban mend kur filloi Lion (bs) dhe pyet a ta bëjë vitin nga ajo datë */
@@ -1036,7 +1080,7 @@ async function askGive(it, newName, fromName) {
   if (newName.trim().toLowerCase() === ckey(it)) return true;
   const old = it.client || it.name, lab = (it.panel || "Abonimi") + " i «" + old + "»";
   const giveTxt = "👤 Ia jap «" + newName + "» (klient i ri)";
-  const doGive = async () => { await orphanMega(it, oth); it.client = ""; it.dual = false; delete it.free; clearDev(it); };
+  const doGive = async () => { await orphanMega(it, oth); oth.forEach(o => { if (o.bs) o.gt = newName; }); it.client = ""; it.dual = false; delete it.free; clearDev(it); };
   if (fromName && it.free) {
     const q = "🆓 " + lab + " është abonim i lirë.\nKe shkruar emrin «" + newName + "». Çfarë po bën?\n\n• Ia jap «" + newName + "»: abonimi kalon te klienti i ri; aplikacioni dhe MAC fshihen që t'i plotësosh ti.\n• Vetëm ndryshoj emrin: është i njëjti klient, po e korrigjoj." + (oth.length ? "\n\n" + groupMsg(it) : "");
     const a = await choose(q, [["give", giveTxt], ["rename", "✏️ Vetëm ndryshoj emrin", "ghost"], [null, "Anulo", "ghost"]]);
@@ -1526,7 +1570,7 @@ $("addp").onclick = () => { const p = $("newp").value.trim(); if (p) { addPanel(
 function apps(x) { return [x.app, x.app2].filter(Boolean).join(" · "); }
 function macs(x) { return [x.mac, x.mac2].filter(Boolean).join(" · "); }
 function remindersJson() {
-  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || ""})), null, 2);
+  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || "", gt: x.gt || ""})), null, 2);
 }
 $("exp").onclick = () => {
   const box = $("expbox"); box.value = remindersJson(); box.style.display = "block"; box.focus(); box.select();
@@ -1554,6 +1598,7 @@ function adoptRemote(j) {
     const o = {id: x.id || Date.now() + Math.random(), name: x.name || "", client: x.client || "", username: x.username || "", panel: x.panel || "",
       dual: !!x.dual, date: x.date, start: x.start || "", months: x.months || 0, time: x.time || cfg.time, note: x.note || "", app: x.app || "", mac: (x.mac || "").toUpperCase(), mac2: (x.mac2 || "").toUpperCase(), app2: x.app2 || "", mig: 1};
     if (x.bs) o.bs = x.bs;
+    if (x.gt) o.gt = x.gt;
     if (x.free) o.free = true;
     if (x.unpaid) o.unpaid = true;
     if (x.falas) o.falas = true;
