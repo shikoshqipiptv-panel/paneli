@@ -822,19 +822,36 @@ function hv(k, v) { if (!v) return "—"; if (["start", "date", "tp", "bs"].incl
 function pmList() {
   const pk = primKey(), m = {}, out = [];
   items.forEach(x => { const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
+  /* 1) çifti Lion+Mega i të njëjtit klient: sa ditë ka më shumë (+) ose i mungojnë (−) tjetri kundrejt primarit */
   Object.keys(m).forEach(k => {
     const g = m[k], P = g.find(y => pkey(y.panel) === pk);
-    if (!P || !LM(P)) return;
-    g.filter(y => LM(y) && y !== P && pkey(y.panel) !== pk).forEach(o => {
-      out.push({k, name: P.client || P.name, d: Math.round((parse(o.date) - parse(P.date)) / 864e5), P, o, gt: [P, o].map(y => y.gt).find(Boolean) || ""});
+    if (P && LM(P)) g.filter(y => LM(y) && y !== P && pkey(y.panel) !== pk).forEach(o => {
+      out.push({kind: "pair", key: k + "|" + pkey(o.panel), k, name: P.client || P.name, d: Math.round((parse(o.date) - parse(P.date)) / 864e5), P, o,
+        gt: [P, o].map(y => y.gt).find(Boolean) || "", sub: (o.panel || "?") + " kundrejt " + (P.panel || "?")});
     });
+  });
+  items.forEach(x => {
+    const k = ckey(x), nm = x.client || x.name;
+    /* 2) Lion iu dha dikujt tjetër, klienti mbeti vetëm me Mega (p.sh. Fredi): sa ditë i mungojnë Mega-s për ta arritur vitin e Lion-it */
+    if (x.bs && LM(x) && pkey(x.panel) !== "lion" && !(m[k] || []).some(y => y !== x && pkey(y.panel) === "lion")) {
+      const end = addMonths(x.bs, planM(x)), d = Math.round((parse(x.date) - parse(end)) / 864e5);
+      const giver = items.find(y => y !== x && pkey(y.panel) === "lion" && y.start === x.bs), who = x.gt || (giver ? (giver.client || giver.name) : "");
+      if (d !== 0) out.push({kind: "orphan", key: "o|" + x.id, k, name: nm, d, P: null, o: x, gt: who,
+        sub: (x.panel || "?") + " · Lion u dha: " + (who || "diku (s'është regjistruar)") + " · viti mbaron " + fmt(end)});
+    }
+    /* 3) Lion i marrë nga dikush tjetër (p.sh. Hati): sa ditë i mungojnë për vitin e plotë */
+    if (x.own && x.own.length && pkey(x.panel) === "lion" && x.start) {
+      const full = addMonths(x.start, 12), d = Math.round((parse(x.date) - parse(full)) / 864e5);
+      if (d < 0) out.push({kind: "given", key: "g|" + x.id, k, name: nm, d, P: null, o: x, gt: "",
+        sub: "Lion i marrë nga «" + x.own[x.own.length - 1].n + "» · filloi " + fmt(x.start) + " · viti plotësohet më " + fmt(full)});
+    }
   });
   return out;
 }
 function pmLog(out, t) {
   try {
     const pm = {}, fd = d => d > 0 ? "+" + d : d < 0 ? "−" + (-d) : "0";
-    pmList().forEach(z => { pm[z.k + "|" + pkey(z.o.panel)] = {d: z.d, n: z.name, p: z.o.panel}; });
+    pmList().forEach(z => { pm[z.key] = {d: z.d, n: z.name, p: z.o.panel}; });
     const old = ld("pm-v1", null);
     if (old) for (const key in pm) {
       const o = old[key], n = pm[key];
@@ -1167,6 +1184,12 @@ function fillInfo(it) {
     cmp.append(lead, detail, explanation);
     info.appendChild(cmp);
   }
+  pmList().filter(z => z.kind !== "pair" && g.includes(z.o)).forEach(z => {
+    const c2 = document.createElement("div"), a = document.createElement("strong"), b = document.createElement("span");
+    c2.className = "pair-summary " + (z.d < 0 ? "less" : "more");
+    a.textContent = (z.d < 0 ? "−" + (-z.d) : "＋" + z.d) + " ditë " + (z.kind === "given" ? "për vitin e plotë" : "te " + (z.o.panel || "Mega"));
+    b.textContent = z.sub; c2.append(a, b); info.appendChild(c2);
+  });
   g.forEach(x => {
     const s = state(x), dl = daysLeft(x), c = document.createElement("div");
     const ed = editing && x === it && editEl;
@@ -1779,7 +1802,7 @@ function renderDashboard() {
   if (pmBox) {
     const pl = pmList().filter(z => z.d !== 0).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)), pos = pl.filter(z => z.d > 0).length;
     $("dashpmsub").textContent = pl.length ? pos + " me plus · " + (pl.length - pos) + " me minus" : "Lion ↔ Mega";
-    pmBox.innerHTML = pl.length ? pl.slice(0, 8).map(z => '<div class="pm-row"><div class="pm-main"><b>' + esc(z.name) + '</b><small>' + esc(z.o.panel || "?") + ' kundrejt ' + esc(z.P.panel || "?") + (z.gt ? ' · ia dhashë: ' + esc(z.gt) : '') + '</small></div><span class="pm-d ' + (z.d > 0 ? "pos" : "neg") + '">' + (z.d > 0 ? "＋" + z.d : "−" + (-z.d)) + ' ditë</span></div>').join("") : '<div class="empty">Nuk ka diferenca mes paneleve.</div>';
+    pmBox.innerHTML = pl.length ? pl.slice(0, 8).map(z => '<div class="pm-row"><div class="pm-main"><b>' + esc(z.name) + '</b><small>' + esc(z.sub) + (z.kind === "pair" && z.gt ? ' · ia dhashë: ' + esc(z.gt) : '') + '</small></div><span class="pm-d ' + (z.d > 0 ? "pos" : "neg") + '">' + (z.d > 0 ? "＋" + z.d : "−" + (-z.d)) + ' ditë</span></div>').join("") : '<div class="empty">Nuk ka diferenca mes paneleve.</div>';
   }
   const panelBox = $("dashpanels");
   const counts = allPanels().map(p=>[p,items.filter(x=>x.panel===p).length]).sort((a,b)=>b[1]-a[1]);
