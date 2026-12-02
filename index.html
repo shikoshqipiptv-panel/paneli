@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Promemori Abonimesh</title>
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="theme-color" content="#f5f7fb">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <style>
 :root{--bg:#f3f4f7;--card:#fff;--text:#1b1e23;--muted:#6b7280;--line:#e2e5ea;--accent:#2563eb;--red:#dc2626;--amber:#d97706;--green:#16a34a;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d23;--text:#eceef2;--muted:#9aa3b2;--line:#2a2f39;--accent:#60a5fa;--red:#f87171;--amber:#fbbf24;--green:#4ade80;color-scheme:dark}}
@@ -398,6 +404,7 @@ body .item.open{box-shadow:0 0 0 2px var(--accent)}
   .sehd button{min-height:40px;padding:6px 14px;background:var(--accent);color:#fff;border-radius:10px}
 }
 
+.pm-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f0f2f6}.pm-row:last-child{border-bottom:0}.pm-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.pm-main b{font-size:14px;color:#2b3a50;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pm-main small{font-size:11px;color:#97a1b0;overflow-wrap:anywhere}.pm-d{flex:none;padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap}.pm-d.pos{color:#1f8a58;background:#e8f6ee}.pm-d.neg{color:#c94a4a;background:#fdeeed}
 /* ===== PROMEMORI · CLEAN PROFESSIONAL REDESIGN ===== */
 :root,:root:not([data-theme="light"]){--bg:#f5f7fb;--card:#fff;--text:#202938;--muted:#748096;--line:#e6eaf1;--accent:#3769d6;--blue:#3769d6;--soft:#edf3ff;--soft-line:#d8e4ff;--green:#269b68;--amber:#d58b27;--red:#d65b5b;color-scheme:light}
 body{background:#f5f7fb;color:var(--text);font-size:14px;font-family:Inter,"Segoe UI",system-ui,sans-serif}
@@ -426,13 +433,156 @@ input,select,textarea{background:#fff;border-color:#e1e6ef}
 @media(max-width:560px){.dash-head{align-items:flex-start;flex-direction:column}.dash-head h1{font-size:22px}.dash-cta{width:100%}.dashstats{gap:9px}.dashstat{min-height:132px;padding:14px}.dashstat strong{font-size:25px}.dashgrid{gap:0}.dashpanel{padding:15px}.quick-actions{gap:8px}.quick-actions a{padding:11px}.tools{grid-template-columns:1fr 1fr}main{padding:16px 10px 30px}.top-in{padding:7px}.brand{font-size:13px}.top a{font-size:11px;padding:8px}.chips .chip{font-size:12px}}
 
 
-/* ---- v13: diferenca në dashboard + telefon ---- */
-.dd{display:grid;grid-template-columns:minmax(120px,.8fr) 2fr auto;gap:6px 14px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
-.dd:first-of-type{border-top:0}.dd b{font-size:15px}.dd .dl{font-size:13px;color:var(--muted)}
-.dd .dm{font-weight:800;font-size:14px;padding:4px 11px;border-radius:9px;white-space:nowrap}
-.dd .dm.m{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}.dd .dm.p{color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}.dd .dm.g{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
-.dd .dg{grid-column:1/-1;font-size:12px;color:var(--muted)}
-@media(max-width:560px){.dd{grid-template-columns:1fr auto}.dd .dl{grid-column:1/-1;order:3}.chip.freechip{min-height:46px;font-size:14px}}
+/* Përmbledhja e diferencës mes abonimit Lion dhe Mega */
+.pair-summary{display:flex;flex-direction:column;gap:5px;margin:0 0 16px;padding:13px 15px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;background:#f8fafc;color:var(--text)}
+.pair-summary strong{font-size:16px}.pair-summary span{font-size:13px;color:var(--muted)}
+.pair-summary.more{border-left-color:var(--green);background:#f0f9f3}.pair-summary.more strong{color:#16834b}
+.pair-summary.less{border-left-color:var(--red);background:#fff4f3}.pair-summary.less strong{color:#c43d38}
+.pair-summary.equal{border-left-color:var(--accent);background:#f1f5ff}.pair-summary.equal strong{color:var(--accent)}
+@media(max-width:759px){.pair-summary{padding:12px}.pair-summary strong{font-size:15px}}
+
+
+/* ===================================================================
+   MOBILE v2 — shtresa përfundimtare: modern, e pastër, e rehatshme me gisht
+   (vetëm stil; asnjë funksion nuk ndryshon)
+   =================================================================== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.top a i{font-style:normal}
+.top a .dk{font-weight:inherit}
+img,svg,video{max-width:100%}
+button,a.btn,.chip,.top a,.head{touch-action:manipulation}
+
+@media (max-width:759px){
+  body{font-size:15px;background:linear-gradient(180deg,#e9efff 0,#f5f7fb 260px) fixed;overflow-x:hidden}
+  main{margin:0;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(104px + env(safe-area-inset-bottom,0px));min-height:100vh;max-width:100%}
+  h1{font-size:26px;letter-spacing:-.03em;font-weight:800;margin:2px 2px 16px;color:#17223a}
+  h2{font-size:16px;margin:22px 2px 10px;color:#17223a}
+
+  /* --- menuja poshtë (tab bar) --- */
+  .top{position:fixed;inset:auto 0 0 0;top:auto;width:100%;height:auto;border:0;border-top:1px solid rgba(20,35,70,.08);
+    background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);
+    padding:0 0 env(safe-area-inset-bottom,0px);box-shadow:0 -8px 28px rgba(25,45,80,.08);z-index:60}
+  .top-in{height:auto;max-width:none;margin:0;flex-direction:row;justify-content:space-between;align-items:stretch;gap:2px;padding:6px 6px 5px;overflow:visible}
+  .brand{display:none}
+  .top a{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:7px 1px 6px;
+    border:0;border-radius:14px;background:transparent;font-size:10px;font-weight:700;line-height:1.1;letter-spacing:-.1px;text-align:center;box-shadow:none!important;color:#8793a8}
+  .top a i{font-size:20px;line-height:1;display:block}
+  .top a span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top a .dk{display:none}
+  .top a.on{background:var(--soft);color:#2b5ccc}
+  .top a:active{transform:scale(.95)}
+
+  /* --- dashboard --- */
+  .dash-head{flex-direction:column;align-items:stretch;gap:14px;margin:0 0 18px}
+  .dash-head h1{font-size:25px;margin:0 0 6px;line-height:1.15}
+  .dash-sub{font-size:14px}
+  .dash-cta{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:16px;border-radius:14px}
+  .dashstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .dashstat{min-height:118px;padding:14px;border-radius:18px;box-shadow:0 1px 2px rgba(20,35,70,.05),0 8px 20px rgba(20,35,70,.05)}
+  .dashstat strong{font-size:28px;letter-spacing:-.02em}
+  .stat-icon{width:36px;height:36px;margin-bottom:10px;border-radius:12px}
+  .dashgrid{grid-template-columns:1fr;gap:0}
+  .dashpanel{padding:16px;border-radius:18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,35,70,.05),0 8px 20px rgba(20,35,70,.04)}
+  .panel-title{margin-bottom:12px}
+  .panel-title b{font-size:15px}
+  .panel-title>a{font-size:12px;padding:6px 0}
+  .up-row{padding:12px 0}.up-avatar{width:40px;height:40px;border-radius:13px}.up-main b{font-size:14px}.up-date{font-size:13px}
+  .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .quick-actions a{padding:14px;border-radius:14px;min-height:88px}.quick-actions b{font-size:13px}
+
+  /* --- filtrat dhe kërkimi --- */
+  #stat.card{padding:14px 16px}
+  .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+  .chip{flex:none;min-width:0;min-height:46px;padding:8px 6px;border-radius:14px;font-size:12.5px;line-height:1.2;white-space:normal;
+    box-shadow:0 1px 2px rgba(20,35,70,.04)}
+  .chip.freechip{grid-column:1/-1;min-height:84px;border-radius:20px;padding:12px 16px;order:-1}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .tools #q,.tools #kq,.tools #hq{grid-column:1/-1}
+  #v-klientet .tools,#v-historiku .tools{grid-template-columns:1fr 1fr!important}
+  #v-historiku .tools{grid-template-columns:1fr auto!important}
+
+  /* --- fusha dhe butona (16px = pa zoom në iPhone) --- */
+  input,select,textarea,main input,main select,main textarea{font-size:16px;min-height:48px;padding:10px 14px;border-radius:14px;border-color:#e1e6ef;max-width:100%}
+  textarea{min-height:0}
+  input[type=checkbox]{min-height:0;width:22px;height:22px;flex:none}
+  select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='none'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23748096' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+  button,a.btn{min-height:46px;padding:10px 16px;border-radius:14px;font-size:15px}
+  button:active,a.btn:active{transform:scale(.98)}
+  .f{font-size:13px;gap:6px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .card{padding:16px;border-radius:18px;box-shadow:0 1px 2px rgba(20,35,70,.05),0 8px 20px rgba(20,35,70,.04)}
+  .btns{gap:8px}
+  .row{gap:8px}
+  .row button{flex:none}
+  #v-lista>.btns>button{width:100%}
+  #v-konfigurimi .card>button,#v-krijo .card>button,#v-krijo .card>#add{width:100%;margin:0 0 8px!important}
+  #v-konfigurimi .card>button.ghost{margin-bottom:8px!important}
+  #v-krijo #addmsg{display:block;margin:6px 0 0!important}
+  .card code,.meta code{word-break:break-all}
+  details>summary{min-height:44px;display:flex;align-items:center}
+
+  /* --- lista: kartela --- */
+  body .item{border-radius:20px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,35,70,.05),0 8px 22px rgba(20,35,70,.05);border-color:#e9edf4}
+  body .item[data-p]{border-left:1px solid #e9edf4;box-shadow:inset 6px 0 0 var(--pc),0 1px 2px rgba(20,35,70,.05),0 8px 22px rgba(20,35,70,.05)}
+  body .item .head{padding:14px 14px 14px 20px;gap:8px 10px}
+  body .item .nm{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .head .c-state{font-size:12.5px;padding:5px 12px;border-radius:999px;font-weight:800}
+  .head .c-panel{font-size:11px}
+  .head .c-date{font-size:13px}
+  .rdel{min-height:40px;min-width:40px;padding:0 8px;font-size:20px}
+  .expgrp{padding:12px 14px;border-radius:14px;margin:6px 0 10px;border:1px solid var(--line)}
+  #more{min-height:50px}
+
+  /* --- abonimi i hapur: ekran i plotë --- */
+  .sedit{padding:0 16px calc(32px + env(safe-area-inset-bottom,0px));font-size:15px;background:#f5f7fb;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .sehd{margin:0 -16px 16px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:17px}
+  .sehd button{min-height:42px;border-radius:12px}
+  .sc{padding:18px;border-radius:20px}
+  .sh{font-size:24px;letter-spacing:-.02em}
+  .big{font-size:24px}
+  .sct{font-size:16px}
+  .sr{font-size:15px;padding:12px 0;gap:14px}
+  .sbar{gap:8px}
+  .sbar button{flex:1 1 calc(50% - 8px);min-height:48px;font-size:15px}
+  .seg{grid-template-columns:repeat(2,1fr)}
+  .seg button{min-height:50px;font-size:15px;border-radius:14px}
+  .payopts button{flex:1 1 100%;min-height:50px;border-radius:14px}
+  .sedit .btns button,.sedit .btns a.btn{flex:1 1 100%;min-height:50px;font-size:16px}
+  .pair-summary{border-radius:16px}
+
+  /* --- historiku --- */
+  #hlist.list{border-radius:18px;box-shadow:0 1px 2px rgba(20,35,70,.05),0 8px 20px rgba(20,35,70,.04)}
+  .hrow{padding:12px 14px}
+
+  /* --- alarmi (mbi menunë) --- */
+  #alertbox{right:12px;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  #alertbox .ap{width:auto;border-radius:20px;max-height:60vh;box-shadow:0 16px 40px rgba(20,35,70,.2)}
+  #alertbox.min{left:auto}
+  #alertbox .ah button{width:40px;height:40px;min-height:0;border-radius:12px}
+  #alertbox .ab{width:56px;height:56px}
+
+  /* --- PIN --- */
+  #pinbox{padding:max(24px,env(safe-area-inset-top,0px)) 24px max(24px,env(safe-area-inset-bottom,0px))!important}
+  #pininp{max-width:260px!important;min-height:56px}
+  #pinbtn{min-height:50px;min-width:160px}
+}
+@media (max-width:360px){
+  main{padding-left:10px;padding-right:10px}
+  .top a{font-size:9.5px}.top a i{font-size:18px}
+  .chip{font-size:12px;padding:8px 4px}
+  .dashstat strong{font-size:24px}
+  .sh,.big{font-size:22px}
+}
+
+a.btn.dash-cta,a.dash-cta{background:#3769d6;color:#fff;border-color:#3769d6;box-shadow:0 6px 16px rgba(55,105,214,.28)}
+a.btn.dash-cta:hover{background:#2e5bc0}
+@media (max-width:759px){
+  .chip.freechip{min-height:56px}
+  .chip.freechip.has{min-height:84px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -452,12 +602,12 @@ input,select,textarea{background:#fff;border-color:#e1e6ef}
 
 <header class="top"><div class="top-in">
   <span class="brand">📋 Promemori <small style="font-weight:400;opacity:.6">v11</small></span>
-  <a href="#dashboard" data-v="dashboard">▦ Dashboard</a>
-  <a href="#lista" data-v="lista">▤ Abonimet</a>
-  <a href="#klientet" data-v="klientet">👥 Klientët</a>
-  <a href="#krijo" data-v="krijo">＋ Krijo abonim</a>
-  <a href="#konfigurimi" data-v="konfigurimi">⚙ Konfigurimi</a>
-  <a href="#historiku" data-v="historiku">◷ Historiku</a>
+  <a href="#dashboard" data-v="dashboard"><i>▦</i><span>Dashboard</span></a>
+  <a href="#lista" data-v="lista"><i>▤</i><span>Abonimet</span></a>
+  <a href="#klientet" data-v="klientet"><i>👥</i><span>Klientët</span></a>
+  <a href="#krijo" data-v="krijo"><i>＋</i><span>Krijo<b class="dk"> abonim</b></span></a>
+  <a href="#konfigurimi" data-v="konfigurimi"><i>⚙</i><span>Konfigurimi</span></a>
+  <a href="#historiku" data-v="historiku"><i>◷</i><span>Historiku</span></a>
 </div></header>
 
 <main>
@@ -467,12 +617,12 @@ input,select,textarea{background:#fff;border-color:#e1e6ef}
 <section id="v-dashboard" class="view">
   <div class="dash-head"><div><div class="eyebrow">PËRMBLEDHJE</div><h1>Mirë se erdhe në Promemori</h1><p class="dash-sub">Gjendja e abonimeve dhe aktiviteti yt në një pamje të vetme.</p></div><a class="btn dash-cta" href="#krijo">＋ Krijo abonim</a></div>
   <div id="dashstats" class="dashstats"></div>
-  <div class="dashpanel" style="margin-bottom:18px;padding:16px 18px"><div class="panel-title"><div><b>Diferencat Lion ↔ Mega</b><small id="dashdiffsub">Sa mungojnë, sa ka më shumë, dhe ku është pjesa e dhënë</small></div><a href="#klientet">Shiko të gjitha →</a></div><div id="dashdiff"></div></div>
   <div class="dashgrid">
     <div class="dashpanel"><div class="panel-title"><div><b>Afatet e abonimeve</b><small>Shpërndarja sipas statusit</small></div><a href="#lista">Shiko listën →</a></div><div id="dashbars" class="dashbars"></div></div>
     <div class="dashpanel"><div class="panel-title"><div><b>Panelet</b><small>Abonime sipas panelit</small></div></div><div id="dashpanels" class="dashpanels"></div></div>
   </div>
   <div class="dashpanel dash-upcoming"><div class="panel-title"><div><b>Skadojnë së shpejti</b><small>Abonimet që kërkojnë vëmendje</small></div><a href="#lista" onclick="setTimeout(()=>{document.getElementById('ch-soon')?.click()},80)">Shiko të gjitha →</a></div><div id="dashupcoming"></div></div>
+  <div class="dashpanel"><div class="panel-title"><div><b>Plus / Minus</b><small id="dashpmsub">Lion ↔ Mega</small></div><a href="#klientet" onclick="setTimeout(()=>{const f=document.getElementById('kf');f.value='diff';f.dispatchEvent(new Event('change'))},80)">Shiko të gjithë →</a></div><div id="dashpm"></div></div>
   <div class="dashpanel"><div class="panel-title"><div><b>Veprime të shpejta</b><small>Shkurtore për menaxhimin e përditshëm</small></div></div><div class="quick-actions"><a href="#krijo"><span>＋</span><b>Krijo abonim</b><small>Regjistro klient të ri</small></a><a href="#lista"><span>▤</span><b>Menaxho abonimet</b><small>Kërko dhe filtro listën</small></a><a href="#klientet"><span>♙</span><b>Klientët</b><small>Shiko profilet e klientëve</small></a><a href="#konfigurimi"><span>⚙</span><b>Konfigurimi</b><small>Panele dhe sinkronizim</small></a></div></div>
 </section>
 
@@ -664,10 +814,36 @@ function schedSync() { if (typeof sync === "undefined" || !sync.auto || !sync.to
 let needDev = null;
 let items = ld(KEY, []);
 /* ---------- historiku i modifikimeve (ruhet në këtë pajisje, max 800 ndryshime) ---------- */
-const HK = "hist-v1", HF = {name: "Emri", client: "Klienti", username: "Username", panel: "Paneli", start: "Fillimi", date: "Skadimi", time: "Ora", months: "Muaj", free: "I lirë", unpaid: "Pa paguar", falas: "Falas", app: "Aplikacioni", mac: "MAC", app2: "Aplikacioni 2", mac2: "MAC 2", note: "Shënim", tp: "Kujtesa deri", bs: "Lion filloi"};
+const HK = "hist-v1", HF = {name: "Emri", client: "Klienti", username: "Username", panel: "Paneli", start: "Fillimi", date: "Skadimi", time: "Ora", months: "Muaj", free: "I lirë", unpaid: "Pa paguar", falas: "Falas", app: "Aplikacioni", mac: "MAC", app2: "Aplikacioni 2", mac2: "MAC 2", note: "Shënim", tp: "Kujtesa deri", bs: "Lion filloi", gt: "Ia dhashë kujt"};
 const hsnapOf = a => { const m = {}; (a || []).forEach(x => { if (!x) return; const o = {}; Object.keys(HF).forEach(k => { o[k] = x[k] == null || x[k] === false || x[k] === 0 ? "" : String(x[k]); }); m[x.id] = o; }); return m; };
 let hsnap = hsnapOf(items);
 function hv(k, v) { if (!v) return "—"; if (["start", "date", "tp", "bs"].includes(k)) return fmt(v); if (["free", "unpaid", "falas"].includes(k)) return "Po"; return v; }
+/* ---- PLUS / MINUS: diferenca në ditë mes panelit kryesor dhe tjetrit, për çdo klient (llogaritet gjithmonë nga datat) ---- */
+function pmList() {
+  const pk = primKey(), m = {}, out = [];
+  items.forEach(x => { const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
+  Object.keys(m).forEach(k => {
+    const g = m[k], P = g.find(y => pkey(y.panel) === pk);
+    if (!P || !LM(P)) return;
+    g.filter(y => LM(y) && y !== P && pkey(y.panel) !== pk).forEach(o => {
+      out.push({k, name: P.client || P.name, d: Math.round((parse(o.date) - parse(P.date)) / 864e5), P, o, gt: [P, o].map(y => y.gt).find(Boolean) || ""});
+    });
+  });
+  return out;
+}
+function pmLog(out, t) {
+  try {
+    const pm = {}, fd = d => d > 0 ? "+" + d : d < 0 ? "−" + (-d) : "0";
+    pmList().forEach(z => { pm[z.k + "|" + pkey(z.o.panel)] = {d: z.d, n: z.name, p: z.o.panel}; });
+    const old = ld("pm-v1", null);
+    if (old) for (const key in pm) {
+      const o = old[key], n = pm[key];
+      if (o && o.d !== n.d) out.push({t, n: n.n, p: n.p, a: "± Diferenca: " + fd(o.d) + " → " + fd(n.d) + " ditë"});
+      else if (!o && n.d !== 0) out.push({t, n: n.n, p: n.p, a: "± Diferenca e re: " + fd(n.d) + " ditë"});
+    }
+    localStorage.setItem("pm-v1", JSON.stringify(pm));
+  } catch (e) {}
+}
 function histLog() {
   try {
     const now = hsnapOf(items), out = [], t = Date.now();
@@ -678,6 +854,7 @@ function histLog() {
       if (ch.length) out.push({t, i: id, n: n.name, p: n.panel, a: ch.join(" · ")});
     }
     for (const id in hsnap) if (!now[id]) out.push({t, n: hsnap[id].name, p: hsnap[id].panel, a: "🗑 U fshi · skadonte më " + hv("date", hsnap[id].date)});
+    pmLog(out, t);
     hsnap = now;
     if (out.length) localStorage.setItem(HK, JSON.stringify(ld(HK, []).concat(out).slice(-800)));
   } catch (e) {}
@@ -832,7 +1009,7 @@ function renderKl() {
     const el = document.createElement("div"); el.className = "kc" + (bad ? " bad" : plus ? " plus" : "");
     const mn = c.lanes.map(y => y.start || addMonths(y.date, -(y.months || 12))).concat(td).sort()[0], mx = c.lanes.map(y => y.date).concat(td).sort().pop(), span = Math.max(1, Math.round((parse(mx) - parse(mn)) / 864e5));
     const pc = d => Math.max(0, Math.min(100, Math.round((parse(d) - parse(mn)) / 864e5 / span * 100)));
-    let h = '<div class="kh"><b>' + esc(c.name) + '</b>' + c.lanes.map(y => '<span class="kt">' + esc(y.panel || "?") + '</span>').join("") + '</div>';
+    let h = '<div class="kh"><b>' + esc(c.name) + '</b>' + c.lanes.map(y => '<span class="kt">' + esc(y.panel || "?") + '</span>').join("") + (c.lanes.some(y => y.gt) ? '<span class="kt">→ ' + esc(c.lanes.find(y => y.gt).gt) + '</span>' : '') + '</div>';
     c.diffs.forEach(z => { h += '<div class="kd" style="color:var(' + (z.d > 0 ? "--green" : "--red") + ')">' + (z.d > 0 ? "＋" + z.d + " ditë: " + esc(z.o.panel) + " ka " + z.d + " ditë më shumë se " + esc(c.P.panel) : "− " + (-z.d) + " ditë: mungojnë te " + esc(z.o.panel) + " për të arritur " + esc(c.P.panel)) + " (" + esc(c.P.panel) + " mbaron " + fmt(c.P.date) + ", " + esc(z.o.panel) + " " + fmt(z.o.date) + ")</div>"; });
     c.lanes.forEach(y => {
       const a = pc(y.start || addMonths(y.date, -(y.months || 12))), b = pc(y.date), l = day(y.date);
@@ -951,7 +1128,7 @@ function refreshHead(el, it) {
   if (pkey(it.panel)) el.dataset.p = pkey(it.panel); else delete el.dataset.p;
   el.classList.toggle("isfree", !!fr);
   el.classList.toggle("unpaid", !!it.unpaid); el.classList.toggle("falas", !!it.falas); el.classList.toggle("isnew", isNew(it));
-  el.querySelector(".sub").textContent = [it.username ? "@" + it.username : "", apps(it), macs(it)].filter(Boolean).join(" · ");
+  el.querySelector(".sub").textContent = [it.username ? "@" + it.username : "", it.gt ? "→ " + it.gt : "", apps(it), macs(it)].filter(Boolean).join(" · ");
   el.querySelector(".lnk").textContent = linked(it).map(o => "🔗 " + (o.panel || "?") + (o.free ? " (i lirë)" : "") + ": " + daysTxt(o) + " (" + fmt(o.date) + ")").join("  ·  ");
   el.querySelector(".c-start").textContent = it.start ? fmt(it.start) : "—";
   el.querySelector(".c-date").textContent = fmt(it.date) + (it.time ? " " + it.time : "");
@@ -972,13 +1149,31 @@ function fillInfo(it) {
   const sb = document.createElement("div"); sb.className = "meta"; sb.style.cssText = "margin:4px 0 14px;font-size:15px";
   sb.textContent = g.length > 1 ? "ka " + g.length + " abonime: " + g.map(x => x.panel || "?").join(" + ") : "ka 1 abonim";
   info.append(h, sb);
+  /* Krahasimi i dy abonimeve Lion/Mega për të njëjtin klient */
+  const primary = g.find(x => pkey(x.panel) === primKey()) || g.find(x => LM(x));
+  const secondary = primary ? g.find(x => x !== primary && LM(x) && pkey(x.panel) !== pkey(primary.panel)) : null;
+  if (primary && secondary) {
+    const delta = Math.round((parse(secondary.date) - parse(primary.date)) / 864e5);
+    const cmp = document.createElement("div");
+    cmp.className = "pair-summary " + (delta > 0 ? "more" : delta < 0 ? "less" : "equal");
+    const lead = document.createElement("strong");
+    if (delta > 0) lead.textContent = "+" + delta + " ditë te " + (secondary.panel || "paneli tjetër");
+    else if (delta < 0) lead.textContent = "+" + Math.abs(delta) + " ditë te " + (primary.panel || "paneli kryesor");
+    else lead.textContent = "Të dy abonimet skadojnë në të njëjtën ditë";
+    const detail = document.createElement("span");
+    detail.textContent = (primary.panel || "Paneli kryesor") + " skadon " + fmt(primary.date) + (primary.time ? " " + primary.time : "") + " · " + (secondary.panel || "Paneli tjetër") + " skadon " + fmt(secondary.date) + (secondary.time ? " " + secondary.time : "");
+    const explanation = document.createElement("span");
+    explanation.textContent = delta > 0 ? secondary.panel + " ka " + delta + " ditë më shumë se " + primary.panel + "." : delta < 0 ? secondary.panel + " ka " + Math.abs(delta) + " ditë mangët krahasuar me " + primary.panel + "." : "Nuk ka diferencë mes paneleve.";
+    cmp.append(lead, detail, explanation);
+    info.appendChild(cmp);
+  }
   g.forEach(x => {
     const s = state(x), dl = daysLeft(x), c = document.createElement("div");
     const ed = editing && x === it && editEl;
     c.className = "sc" + (g.length === 1 && !ed ? " solo" : "") + (x === it ? " cur" : "") + (x.free ? " free" : "");
     if (pkey(x.panel)) c.dataset.p = pkey(x.panel);
     const big = s.over ? "mbaroi" : dl === 0 ? "SOT" : dl + " ditë";
-    const rows = [["Fillimi", x.start ? fmt(x.start) : ""], ["Skadon", fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Shënim", x.note]];
+    const rows = [["Fillimi", x.start ? fmt(x.start) : ""], ["Skadon", fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
     c.innerHTML = '<div class="sct"><b>' + esc(x.panel || "?") + '</b>' + (x.free ? '<span class="bd">I LIRË</span>' : '') + (isNew(x) ? '<span class="bd">NEW</span>' : '') + (x.unpaid ? '<span class="bd" style="color:var(--red);border-color:var(--red)">PA PAGUAR</span>' : '') + (x.falas ? '<span class="bd" style="color:var(--green);border-color:var(--green)">FALAS</span>' : '') + '<span class="big" style="color:' + (x.free && !s.over ? "var(--accent)" : s.c) + '">' + big + '</span></div>' +
       rows.filter(r => r[1]).map(r => '<div class="sr"><span>' + r[0] + '</span><span>' + esc(r[1]) + '</span></div>').join("");
     /* klikimi i parë: kartela zgjidhet (pamje e ngrirë); klikimi i dytë: modifikohet aty në vend */
@@ -1386,6 +1581,8 @@ function buildEditor(it, box) {
   const mopts = MONTHS.some(x => x[0] === it.months) ? MONTHS : [...MONTHS, [it.months, it.months + " muaj"]];
   monI = mk("Kohëzgjatja (kliko: 1 vit / 6 muaj / 3 muaj / 1 muaj)", sel(mopts, it.months || 0, v => { it.months = +v; if (!autoTp()) recalcStart(); }));
   segify(monI);
+  const gtI = inp("text", it.gt, v => { it.gt = v.trim(); if (!it.gt) delete it.gt; }); gtI.setAttribute("list", "clientsdl"); gtI.placeholder = "p.sh. emri i personit që e ka marrë";
+  mk("Ia dhashë kujt (kush e ka këtë abonim)", gtI, "wide");
   const ta = document.createElement("textarea"); ta.rows = 2; ta.value = it.note || "";
   ta.addEventListener("change", () => { it.note = ta.value.trim(); save(); });
   mk("Shënim", ta, "wide");
@@ -1473,12 +1670,6 @@ function buildEditor(it, box) {
       items.push(n); sv(KEY, items); openId = n.id; render();
     };
     b.appendChild(x);
-  }
-  if (pkey(it.panel) === "lion2") {
-    const lm = items.find(x => x !== it && (x.panel || "").toLowerCase() === "lion" && nz(x.name) && nz(x.name) === nz(it.name));
-    if (lm) { const gb = document.createElement("button"); gb.type = "button"; gb.className = "ghost"; gb.textContent = "⇩ Merr nga Lion (emër, aplikacion, MAC)";
-      gb.onclick = () => { if (!confirm("Të merren nga Lion «" + lm.name + "»: emri, aplikacioni, MAC dhe shënimi?")) return; ["note", "app", "mac", "app2", "mac2"].forEach(k => { if (lm[k]) it[k] = lm[k]; }); it.name = lm.name; sv(KEY, items); render(); };
-      b.appendChild(gb); }
   }
   const a = document.createElement("a"); a.className = "btn ghost"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Në kalendar";
   a.onclick = () => { a.href = calUrl(it); };
@@ -1572,29 +1763,24 @@ function renderDashboard() {
   const expired = items.filter(x => state(x).over).length;
   const unpaid = items.filter(x => x.unpaid).length;
   const free = items.filter(x => x.free && !state(x).over).length;
-  const rowsD = repRows(localStorage.getItem("prim-v1") || "Lion"), nMiss = rowsD.filter(r => r.worst > 0).length, nPlus = rowsD.filter(r => r.worst < 0).length;
-  const nCl = new Set(items.map(x => ckey(x)).filter(Boolean)).size;
   const stats = [
-    ["Klientë", nCl, total + " abonime gjithsej", "♙", "blue", "#klientet"],
+    ["Klientë / abonime", total, "Gjithsej në sistem", "♙", "blue", "#lista"],
+    ["Aktive", active, "Abonime në vazhdim", "✓", "green", "#lista"],
     ["Skadojnë ≤ 7 ditë", soon, "Kërkojnë vëmendje", "◷", "amber", "#lista"],
-    ["Dopio me mungesë", nMiss, nPlus + " me ditë shtesë (+)", "⚠", "red", "#klientet"],
     ["Të papaguara", unpaid, "Kërkojnë ndjekje", "€", "red", "#lista"]
   ];
-  { const bx = $("dashdiff"); if (bx) {
-    const shown = rowsD.filter(r => r.worst !== 0).slice(0, 10);
-    bx.innerHTML = shown.length ? shown.map(r => {
-      const z = r.others.slice().sort((a, b) => Math.abs(b.miss) - Math.abs(a.miss))[0];
-      const cls = r.worst > 0 ? "m" : "p", lab = r.worst > 0 ? "mungojnë " + z.miss + " ditë" : "+" + (-z.miss) + " ditë";
-      const ln = esc(r.p.label) + " " + r.p.days + " d (" + fmt(r.p.date) + ") · " + r.others.map(o => esc(o.label) + " " + o.days + " d (" + fmt(o.date) + ")").join(" · ");
-      return '<a class="dd" href="#klientet"><b>' + esc(r.name) + (r.kind === "maybe" ? ' <small class="meta">(jo i lidhur)</small>' : "") + '</b><span class="dl">' + ln + '</span><span class="dm ' + cls + '">' + lab + '</span>' + (r.kind === "given" ? '<span class="dg">Lion i këtij abonimi: ' + esc(r.p.note) + '</span>' : "") + '</a>';
-    }).join("") : '<div class="empty">Asnjë diferencë: të gjitha janë në rregull ✓</div>';
-  } }
   const box = $("dashstats"); if (!box) return;
   box.innerHTML = stats.map(x => '<a class="dashstat '+x[4]+'" href="'+x[5]+'"><span class="stat-icon">'+x[3]+'</span><span class="stat-label">'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></a>').join("");
   const bars = $("dashbars");
   const groups = [["Aktive",active,"var(--green)"],["Skadojnë ≤ 7 ditë",soon,"var(--amber)"],["Të skaduara",expired,"var(--muted)"],["Falas / të lira",free,"var(--accent)"]];
   const max = Math.max(1,...groups.map(x=>x[1]));
   bars.innerHTML = groups.map(x=>'<div class="bar-row"><div><span>'+x[0]+'</span><b>'+x[1]+'</b></div><i><u style="width:'+Math.round(x[1]/max*100)+'%;background:'+x[2]+'"></u></i></div>').join("");
+  const pmBox = $("dashpm");
+  if (pmBox) {
+    const pl = pmList().filter(z => z.d !== 0).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)), pos = pl.filter(z => z.d > 0).length;
+    $("dashpmsub").textContent = pl.length ? pos + " me plus · " + (pl.length - pos) + " me minus" : "Lion ↔ Mega";
+    pmBox.innerHTML = pl.length ? pl.slice(0, 8).map(z => '<div class="pm-row"><div class="pm-main"><b>' + esc(z.name) + '</b><small>' + esc(z.o.panel || "?") + ' kundrejt ' + esc(z.P.panel || "?") + (z.gt ? ' · ia dhashë: ' + esc(z.gt) : '') + '</small></div><span class="pm-d ' + (z.d > 0 ? "pos" : "neg") + '">' + (z.d > 0 ? "＋" + z.d : "−" + (-z.d)) + ' ditë</span></div>').join("") : '<div class="empty">Nuk ka diferenca mes paneleve.</div>';
+  }
   const panelBox = $("dashpanels");
   const counts = allPanels().map(p=>[p,items.filter(x=>x.panel===p).length]).sort((a,b)=>b[1]-a[1]);
   panelBox.innerHTML = counts.length ? counts.map(x=>'<div class="panel-count"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div>').join("") : '<div class="empty">Nuk ka panele të regjistruara.</div>';
@@ -1620,7 +1806,7 @@ function render() {
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.f === flt));
   const q = $("q").value.trim().toLowerCase(), pf = $("pf").value, sb = $("sb").value;
   const rows = all.filter(x => (!pf || x.it.panel === pf) &&
-    (!q || (x.it.name + " " + (x.it.client || "") + " " + (x.it.username || "") + " " + (x.it.note || "") + " " + (x.it.app || "") + " " + (x.it.mac || "") + " " + (x.it.mac2 || "") + " " + (x.it.app2 || "")).toLowerCase().includes(q)) &&
+    (!q || (x.it.name + " " + (x.it.client || "") + " " + (x.it.username || "") + " " + (x.it.note || "") + " " + (x.it.gt || "") + " " + (x.it.app || "") + " " + (x.it.mac || "") + " " + (x.it.mac2 || "") + " " + (x.it.app2 || "")).toLowerCase().includes(q)) &&
     (flt === "all" || (flt === "over" ? x.s.over : flt === "free" ? (x.it.free && !x.s.over) : flt === "unpaid" ? !!x.it.unpaid : flt === "falas" ? !!x.it.falas : soon(x))));
   rows.sort((a, b) => {
     if (sb === "name") return a.it.name.localeCompare(b.it.name, "sq", {sensitivity: "base"});
@@ -1674,7 +1860,7 @@ $("q").oninput = resetLim; $("pf").onchange = resetLim; $("sb").onchange = reset
 document.querySelectorAll(".chip").forEach(c => c.onclick = () => { flt = c.dataset.f; resetLim(); });
 
 /* ---------- alarmi i javës së fundit (shfaqet kur hapet programi) ---------- */
-let alertGone = false, alertMin = innerWidth < 760;
+let alertGone = false, alertMin = false;
 function updAlert() {
   const bx = $("alertbox"); if (!bx) return;
   const soon = items.filter(it => !it.free && !state(it).over && daysLeft(it) <= 7);
@@ -2124,6 +2310,7 @@ async function tpNotify() {
     try { localStorage.setItem("tgsent-v1", JSON.stringify(sent)); } catch (e) {}
   } finally { tgBusy = false; }
 }
+try { if (!localStorage.getItem("pm-v1")) pmLog([], 0); } catch (e) {}
 tpNotify(); setInterval(tpNotify, 600000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tpNotify(); });
 /* ---------- rifreskim kur ndryshon dita (numërimi "pas X ditësh") ---------- */
