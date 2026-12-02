@@ -645,6 +645,18 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 .dpt .ddf.pos{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
 .dpt .ddf.zero{color:var(--muted);background:color-mix(in srgb,var(--muted) 12%,transparent)}
 @media (max-width:700px){table.dpt{min-width:0}.dpt thead{display:none}.dpt tr.dr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.dpt td{display:block;border:0;padding:5px 12px}.dpt td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}}
+
+/* ---- Forma më e thjeshtë: fushat shtesë të palosura (nga index-i Transferime) ---- */
+.extra-fields{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.extra-fields>summary{cursor:pointer;list-style:none;font-weight:700;color:var(--muted);font-size:13px}
+.extra-fields>summary::-webkit-details-marker{display:none}
+.extra-fields>summary:after{content:"＋";float:right;color:var(--accent);font-size:16px}
+.extra-fields[open]>summary:after{content:"−"}
+.extra-fields summary span{font-weight:400;color:var(--muted);margin-left:5px}
+.extra-grid{margin-top:14px}
+.edit-extra{width:100%;box-sizing:border-box}
+.edit-extra .grid{margin-top:12px}
+.ktrans{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--line);background:var(--bg)}
 </style>
 </head>
 <body>
@@ -750,6 +762,9 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
       <label class="f">Paneli<select id="p"></select></label>
       <label class="f">Data e krijimit (fillimit)<input id="d" type="date"></label>
       <label class="f">Kohëzgjatja<select id="m"></select></label>
+    </div>
+    <details class="extra-fields"><summary>⚙ Të dhëna shtesë <span>ora, aplikacion, MAC, pajisje të dyta, kujtesa</span></summary>
+    <div class="grid extra-grid">
       <label class="f">Ora e skadimit<input id="h" type="time"></label>
       <label class="f">Aplikacioni<input id="ap" list="appsdl" placeholder="p.sh. SmartOne" autocapitalize="none"></label>
       <label class="f">MAC adresa<input id="mc" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none"></label>
@@ -761,6 +776,7 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
       <label class="f" id="tpdw" style="display:none">Ditë gjithsej (p.sh. 344)<input id="tpd" type="number" min="1" max="364" value="344"></label>
       <label class="f wide">Shënim (opsionale)<input id="t"></label>
     </div>
+    </details>
     <div id="prev" class="meta" style="margin:10px 0"></div>
     <button id="add">Shto</button>
     <span id="addmsg" class="meta" style="margin-left:8px"></span>
@@ -1128,7 +1144,7 @@ function renderKl() {
     ".ks{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.ks b{color:var(--text)}";
     document.head.appendChild(st); }
   const q = ($("kq").value || "").trim().toLowerCase(), f = $("kf").value, td = todayIso(), pk = primKey(), box = $("klist");
-  const m = {}; items.forEach(x => { const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
+  const m = {}; items.forEach(x => { if (state(x).over) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });   // të skaduarit nuk shfaqen këtu
   const day = n => Math.round((parse(n) - parse(td)) / 864e5);
   let cards = Object.values(m).map(g => {
     const lanes = g.slice().sort((a, b) => ({lion: 0, mega: 1}[pkey(a.panel)] ?? 2) - ({lion: 0, mega: 1}[pkey(b.panel)] ?? 2));
@@ -1149,11 +1165,24 @@ function renderKl() {
       const a = pc(y.start || addMonths(y.date, -(y.months || 12))), b = pc(y.date), l = day(y.date);
       h += '<div class="kl" data-id="' + y.id + '" data-p="' + (pkey(y.panel) || "") + '"><div class="pn">' + esc(y.panel || "?") + '<big>' + (l < 0 ? "✕" : l) + '</big><small>' + (l < 0 ? "mbaroi" : l === 0 ? "SOT" : "ditë") + '</small></div><div class="kr"><div class="kb"><i style="left:' + a + '%;width:' + Math.max(2, b - a) + '%"></i><u style="left:' + pc(td) + '%"></u></div><div class="ks"><span>fillon <b>' + (y.start ? fmt(y.start) : "—") + '</b></span><span>mbaron <b>' + fmt(y.date) + '</b></span></div></div></div>';
     });
+    h += '<div class="ktrans">' + c.lanes.map(y => '<button type="button" class="ghost ktr" data-id="' + esc(y.id) + '">Transfero ' + esc(y.panel || "abonimin") + '</button>').join("") + '</div>';
     el.innerHTML = h;
+    el.querySelectorAll(".ktr").forEach(b => b.onclick = e => { e.stopPropagation(); const it = items.find(x => String(x.id) === b.dataset.id); if (it) doTransfer(it); });
     el.querySelector(".kdel").onclick = e => { e.stopPropagation(); delClient(c.name, c.lanes); };
     el.querySelectorAll(".kl").forEach(r => r.onclick = () => { openId = +r.dataset.id || r.dataset.id; const it = items.find(x => String(x.id) === r.dataset.id); if (it) openId = it.id; location.hash = "#lista"; render(); });
     box.appendChild(el);
   });
+}
+function doTransfer(it) {
+  const next = prompt("Emri i klientit të ri:"); if (!next || !next.trim()) return;
+  const raw = prompt("Sa ditë mangut t’i kalohen këtij abonimi? Shkruaj 0 nëse nuk ka mangut.", "30"); if (raw === null) return;
+  const deficit = Number(raw); if (!Number.isInteger(deficit) || deficit < 0 || deficit > 3650) { alert("Vendos një numër të vlefshëm ditësh."); return; }
+  const old = it.client || it.name, before = it.date;
+  it.own = (it.own || []).concat({n: old, to: todayIso(), t: it.start || ""});
+  it.transfers = (it.transfers || []).concat({from: old, to: next.trim(), date: todayIso(), deficit, panel: it.panel || "", previousExpiry: before});
+  if (deficit) it.date = addDays(it.date, -deficit);
+  it.client = next.trim(); it.name = next.trim(); it.dual = false; delete it.free; clearDev(it);
+  sv(KEY, items); render(); renderKl();
 }
 $("kq").addEventListener("input", renderKl); $("kf").addEventListener("change", renderKl);
 /* ---------- TABELA: dopio abonime & kalime ---------- */
@@ -1373,7 +1402,7 @@ function fillInfo(it) {
   sb.textContent = g.length > 1 ? "ka " + g.length + " abonime: " + g.map(x => x.panel || "?").join(" + ") : "ka 1 abonim";
   info.append(h, sb);
   transferBanners(it).forEach(b => info.appendChild(b));
-  if (nPanels(g) > 1) info.appendChild(primSecBox(it, g));
+  if (LM(it) && !editing) info.appendChild(primSecBox(it, grpOf(it)));
   { const sg = lionSuggest(it); if (sg) info.appendChild(sg); }
   /* Krahasimi i dy abonimeve Lion/Mega për të njëjtin klient */
   const pkc = primOfGroup(g), primary = g.find(x => LM(x) && pkey(x.panel) === pkc) || g.find(x => LM(x));
@@ -1511,6 +1540,7 @@ function primSecBox(it, g) {
     b.onclick = e => { e.stopPropagation(); if (!ip) setClientPrim(it, pn); }; row.appendChild(b);
   });
   const h = document.createElement("div"); h.className = "prh";
+  if (seen.size < 2) h.textContent = "Ky klient ka vetëm një server (" + (it.panel || "?") + "), pra është primar. Për të pasur sekondar, shtoje edhe në serverin tjetër (butoni «➕ Shto edhe në…» më poshtë) ose lidhe me abonimin tjetër me të njëjtin emër; pastaj këtu zgjidh cili është primar."; else
   h.textContent = "Primari llogarit ditët; sekondari duhet ta arrijë (mangut) ose e kalon (tepër). " + (custom ? "Zgjedhja vlen vetëm për këtë klient." : "Tani po ndiqet primari i përgjithshëm; kliko një panel për ta ndryshuar vetëm për këtë klient.");
   if (custom) { const r = document.createElement("button"); r.type = "button"; r.className = "ghost"; r.textContent = "↺ Kthe te i përgjithshmi"; r.onclick = e => { e.stopPropagation(); resetClientPrim(it); }; h.appendChild(r); }
   box.append(t, row, h); return box;
@@ -1783,6 +1813,7 @@ function histDetail(it) {
   const add = (k, v, c) => rows.push([k, v, c]);
   add("Abonimi", (it.panel || "?") + " · filloi " + (it.start ? fmt(it.start) : "—") + " · skadon " + fmt(it.date) + " (" + daysTxt(it) + ")");
   (it.own || []).forEach(o => add("Pronari i mëparshëm", "«" + o.n + "» deri " + fmt(o.to)));
+  (it.transfers || []).forEach(o => add("Transferim", "«" + o.from + "» → «" + o.to + "» më " + fmt(o.date) + (o.deficit ? " · " + o.deficit + " ditë mangut" : "") + " · " + (o.panel || it.panel || "Abonim")));
   if (it.own && it.own.length) add("Tani", "«" + (it.client || it.name) + "»");
   const g = [it, ...linked(it)], base = g.find(y => pkey(y.panel) === pk && y.start) || (it.bs ? {start: it.bs, panel: "Lion"} : null);
   linked(it).forEach(o => add("I lidhur me", (o.panel || "?") + " · skadon " + fmt(o.date) + " (" + daysTxt(o) + ")"));
@@ -1825,6 +1856,7 @@ function buildEditor(it, box) {
     nb.textContent = "🔗 " + groupMsg(it);
     box.appendChild(nb);
   }
+  if (LM(it)) box.appendChild(primSecBox(it, grpOf(it)));
   const g = document.createElement("div"); g.className = "grid";
   const mk = (lab, node, cls) => {
     const w = document.createElement("label"); w.className = "f " + (cls || "");
@@ -1945,7 +1977,13 @@ function buildEditor(it, box) {
   const ta = document.createElement("textarea"); ta.rows = 2; ta.value = it.note || "";
   ta.addEventListener("change", () => { it.note = ta.value.trim(); save(); });
   mk("Shënim", ta, "wide");
+  const extraTerms = ["Klienti (shkruaj", "Aplikacioni", "MAC adresa", "Ora e skadimit", "Data e krijimit", "Fillimi nga skadimi", "Shënim", "Aplikacioni 2", "MAC adresa 2"];
+  const extra = document.createElement("details"); extra.className = "extra-fields edit-extra";
+  const sm = document.createElement("summary"); sm.textContent = "⚙ Të dhëna shtesë · aplikacion, MAC, pajisje dhe shënime"; extra.appendChild(sm);
+  const eg = document.createElement("div"); eg.className = "grid"; extra.appendChild(eg);
+  [...g.children].forEach(w => { const label = (w.querySelector("span")?.textContent || "").trim(); if (extraTerms.some(t => label.startsWith(t))) eg.appendChild(w); });
   box.appendChild(g);
+  if (eg.children.length) box.appendChild(extra);
   const sumEl = document.createElement("div");
   sumEl.style.cssText = "padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;font-weight:600;background:var(--bg)";
   function updSum() {
@@ -2319,7 +2357,7 @@ $("addp").onclick = () => { const p = $("newp").value.trim(); if (p) { addPanel(
 function apps(x) { return [x.app, x.app2].filter(Boolean).join(" · "); }
 function macs(x) { return [x.mac, x.mac2].filter(Boolean).join(" · "); }
 function remindersJson() {
-  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || "", gt: x.gt || "", ym: x.ym || 0, pr: x.pr || "", own: x.own || []})), null, 2);
+  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || "", gt: x.gt || "", ym: x.ym || 0, pr: x.pr || "", own: x.own || [], transfers: x.transfers || []})), null, 2);
 }
 $("exp").onclick = () => {
   const box = $("expbox"); box.value = remindersJson(); box.style.display = "block"; box.focus(); box.select();
@@ -2351,6 +2389,7 @@ function adoptRemote(j) {
     if (x.ym) o.ym = x.ym;
     if (x.pr) o.pr = x.pr;
     if (Array.isArray(x.own) && x.own.length) o.own = x.own;
+    if (Array.isArray(x.transfers) && x.transfers.length) o.transfers = x.transfers;
     if (x.free) o.free = true;
     if (x.unpaid) o.unpaid = true;
     if (x.falas) o.falas = true;
@@ -2375,6 +2414,7 @@ function mergeRemote(j) {
     const r = {id: x.id || Date.now() + Math.random(), name: x.name || "", client: x.client || "", username: x.username || "", panel: x.panel || "", dual: !!x.dual, date: x.date, start: x.start || "", months: x.months || 0, time: x.time || cfg.time, note: x.note || "", app: x.app || "", mac: (x.mac || "").toUpperCase(), mac2: (x.mac2 || "").toUpperCase(), app2: x.app2 || "", mig: 1};
     ["free", "unpaid", "falas", "pnm", "pnt", "cr", "bs", "pr", "gt"].forEach(k => { if (x[k]) r[k] = x[k]; });
     if (Array.isArray(x.own) && x.own.length) r.own = x.own;
+    if (Array.isArray(x.transfers) && x.transfers.length) r.transfers = x.transfers;
     if (x.tp) { r.tp = x.tp; r.tpk = x.tpk || 0; }
     if (!r.date) return;
     const ex = items.find(y => y.id === r.id) || items.find(y => low(y.panel) === low(r.panel) && (r.username ? low(y.username) === low(r.username) : low(y.name) === low(r.name) && y.date === r.date));
@@ -2383,6 +2423,7 @@ function mergeRemote(j) {
     ["free", "unpaid", "falas"].forEach(k => { if (r[k] && !ex[k]) { ex[k] = true; ch = true; } });
     ["client", "app", "mac", "app2", "mac2", "note", "start", "pnm", "pnt", "username", "bs", "pr", "gt"].forEach(k => { if (r[k] && !ex[k]) { ex[k] = r[k]; ch = true; } });
     if (r.own && !(ex.own && ex.own.length)) { ex.own = r.own; ch = true; }
+    if (r.transfers && r.transfers.length > (ex.transfers || []).length) { ex.transfers = r.transfers; ch = true; }
     if (r.dual && !ex.dual) { ex.dual = true; ch = true; }
     if (r.tp && ex.tp && (r.tpk || 0) > (ex.tpk || 0)) { ex.tpk = r.tpk; ch = true; }
     if (r.cr && !ex.cr) { ex.cr = r.cr; ch = true; }
