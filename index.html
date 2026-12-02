@@ -657,6 +657,41 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 .edit-extra{width:100%;box-sizing:border-box}
 .edit-extra .grid{margin-top:12px}
 .ktrans{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--line);background:var(--bg)}
+
+/* ---- Klientët: pamje e lehtë, «xham» i tejdukshëm, pa ngjyra që shpojnë sytë ---- */
+#v-klientet{position:relative;border-radius:20px}
+#v-klientet::before{content:"";position:absolute;inset:-6px;z-index:-1;border-radius:24px;pointer-events:none;
+  background:radial-gradient(60% 40% at 8% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),
+             radial-gradient(50% 40% at 100% 30%,color-mix(in srgb,var(--green) 10%,transparent),transparent 70%),
+             radial-gradient(60% 40% at 30% 100%,color-mix(in srgb,#db2777 8%,transparent),transparent 70%)}
+#v-klientet .kc{background:color-mix(in srgb,var(--card) 58%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid color-mix(in srgb,var(--text) 9%,transparent);border-radius:20px;
+  box-shadow:0 6px 22px color-mix(in srgb,var(--text) 7%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
+#v-klientet .kc .kh{background:color-mix(in srgb,var(--card) 35%,transparent);color:var(--text);
+  border-bottom:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+#v-klientet .kc.bad .kh{background:color-mix(in srgb,var(--red) 11%,transparent)}
+#v-klientet .kc.plus .kh{background:color-mix(in srgb,var(--green) 11%,transparent)}
+#v-klientet .kc .kh b{font-size:17px;font-weight:700}
+#v-klientet .kc .kt{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--muted);font-weight:600}
+#v-klientet .kc .kdel{background:transparent;color:var(--muted);opacity:.7}
+#v-klientet .kc .kdel:hover,#v-klientet .kc .kdel:active{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);opacity:1}
+#v-klientet .kc .kd{background:color-mix(in srgb,currentColor 7%,transparent);font-weight:600;font-size:13px}
+#v-klientet .kc .kl,#v-klientet .kc .kl:nth-child(even){background:transparent;border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent);transition:background .15s}
+#v-klientet .kc .kl:hover{background:color-mix(in srgb,var(--pc,var(--accent)) 7%,transparent)}
+#v-klientet .kc .kl .pn{background:color-mix(in srgb,var(--pc,var(--accent)) 14%,transparent);
+  color:color-mix(in srgb,var(--pc,var(--accent)) 78%,var(--text));border-right:3px solid color-mix(in srgb,var(--pc,var(--accent)) 45%,transparent)}
+#v-klientet .kc .kl .pn big{font-weight:700}
+#v-klientet .kc .kb{background:color-mix(in srgb,var(--text) 8%,transparent);height:10px}
+#v-klientet .kc .kb i{background:color-mix(in srgb,var(--pc,var(--accent)) 55%,transparent)}
+#v-klientet .kc .kb u{background:color-mix(in srgb,var(--text) 55%,transparent);width:2px}
+#v-klientet .kc .ktrans{background:color-mix(in srgb,var(--card) 30%,transparent);border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent)}
+#v-klientet .kc .ktrans button{background:color-mix(in srgb,var(--card) 50%,transparent);border-color:color-mix(in srgb,var(--text) 12%,transparent)}
+
+.kprim{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent);font-size:13px;font-weight:700;color:var(--muted)}
+.kprim .kpb{min-height:34px;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;background:transparent;color:var(--pc,var(--text));border:1px solid color-mix(in srgb,var(--pc,var(--text)) 45%,transparent);box-shadow:none}
+.kprim .kpb.on{background:color-mix(in srgb,var(--pc,var(--accent)) 20%,transparent);border-color:var(--pc,var(--accent))}
+.kprim .kpr0{min-height:34px;padding:4px 10px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -1150,7 +1185,7 @@ function renderKl() {
     const lanes = g.slice().sort((a, b) => ({lion: 0, mega: 1}[pkey(a.panel)] ?? 2) - ({lion: 0, mega: 1}[pkey(b.panel)] ?? 2));
     const pkg = primOfGroup(lanes), P = lanes.find(y => pkey(y.panel) === pkg), O = lanes.filter(y => LM(y) && y !== P && pkey(y.panel) !== pkg && P && LM(P));
     const diffs = O.map(o => ({o, d: Math.round((parse(o.date) - parse(P.date)) / 864e5)})).filter(z => z.d !== 0);
-    return {name: g[0].client || g[0].name, lanes, P, diffs, soon: lanes.some(y => day(y.date) <= 1 && day(y.date) >= 0)};
+    return {name: g[0].client || g[0].name, lanes, P, pk: pkg, diffs, soon: lanes.some(y => day(y.date) <= 1 && day(y.date) >= 0)};
   }).filter(c => (!q || (c.name + " " + c.lanes.map(y => (y.username || "") + y.panel).join(" ")).toLowerCase().includes(q)) && (f === "all" || (f === "diff" && c.diffs.length) || (f === "today" && c.soon)));
   cards.sort((a, b) => (b.diffs.length > 0) - (a.diffs.length > 0) || Math.min(...a.lanes.map(y => y.date.localeCompare(td) < 0 ? "9" : y.date).map(d => day(d === "9" ? td : d))) - Math.min(...b.lanes.map(y => y.date.localeCompare(td) < 0 ? "9" : y.date).map(d => day(d === "9" ? td : d))));
   box.innerHTML = cards.length ? "" : '<div class="empty">Asnjë klient.</div>';
@@ -1160,6 +1195,8 @@ function renderKl() {
     const mn = c.lanes.map(y => y.start || addMonths(y.date, -(y.months || 12))).concat(td).sort()[0], mx = c.lanes.map(y => y.date).concat(td).sort().pop(), span = Math.max(1, Math.round((parse(mx) - parse(mn)) / 864e5));
     const pc = d => Math.max(0, Math.min(100, Math.round((parse(d) - parse(mn)) / 864e5 / span * 100)));
     let h = '<div class="kh"><b>' + esc(c.name) + '</b>' + c.lanes.map(y => '<span class="kt">' + esc(y.panel || "?") + '</span>').join("") + (c.lanes.some(y => y.gt) ? '<span class="kt">→ ' + esc(c.lanes.find(y => y.gt).gt) + '</span>' : '') + '<button type="button" class="kdel" title="Fshi klientin" aria-label="Fshi klientin">🗑</button></div>';
+    { const lmP = [...new Set(c.lanes.filter(LM).map(y => pkey(y.panel)))];
+      if (lmP.length > 1) h += '<div class="kprim"><span>⚖️ Primar:</span>' + lmP.map(k => { const y = c.lanes.find(z => pkey(z.panel) === k); return '<button type="button" class="kpb' + (k === c.pk ? " on" : "") + '" data-p="' + k + '" data-k="' + k + '" data-id="' + esc(y.id) + '">' + esc(y.panel) + (k === c.pk ? " · primar" : "") + '</button>'; }).join("") + (c.lanes.some(y => y.pr) ? '<button type="button" class="ghost kpr0" data-id="' + esc(c.lanes[0].id) + '">↺</button>' : "") + '</div>'; }
     c.diffs.forEach(z => { h += '<div class="kd" style="color:var(' + (z.d > 0 ? "--green" : "--red") + ')">' + (z.d > 0 ? "＋" + z.d + " ditë: " + esc(z.o.panel) + " ka " + z.d + " ditë më shumë se " + esc(c.P.panel) : "− " + (-z.d) + " ditë: mungojnë te " + esc(z.o.panel) + " për të arritur " + esc(c.P.panel)) + " (" + esc(c.P.panel) + " mbaron " + fmt(c.P.date) + ", " + esc(z.o.panel) + " " + fmt(z.o.date) + ")</div>"; });
     c.lanes.forEach(y => {
       const a = pc(y.start || addMonths(y.date, -(y.months || 12))), b = pc(y.date), l = day(y.date);
@@ -1168,6 +1205,8 @@ function renderKl() {
     h += '<div class="ktrans">' + c.lanes.map(y => '<button type="button" class="ghost ktr" data-id="' + esc(y.id) + '">Transfero ' + esc(y.panel || "abonimin") + '</button>').join("") + '</div>';
     el.innerHTML = h;
     el.querySelectorAll(".ktr").forEach(b => b.onclick = e => { e.stopPropagation(); const it = items.find(x => String(x.id) === b.dataset.id); if (it) doTransfer(it); });
+    el.querySelectorAll(".kpb").forEach(b => b.onclick = e => { e.stopPropagation(); const it = items.find(x => String(x.id) === b.dataset.id); if (it && b.dataset.k !== c.pk) setClientPrim(it, b.dataset.k); });
+    el.querySelectorAll(".kpr0").forEach(b => b.onclick = e => { e.stopPropagation(); const it = items.find(x => String(x.id) === b.dataset.id); if (it) resetClientPrim(it); });
     el.querySelector(".kdel").onclick = e => { e.stopPropagation(); delClient(c.name, c.lanes); };
     el.querySelectorAll(".kl").forEach(r => r.onclick = () => { openId = +r.dataset.id || r.dataset.id; const it = items.find(x => String(x.id) === r.dataset.id); if (it) openId = it.id; location.hash = "#lista"; render(); });
     box.appendChild(el);
@@ -1370,6 +1409,10 @@ function refreshHead(el, it) {
   if (tpActive(it)) { const tb = document.createElement("span"); tb.className = "pay"; tb.style.setProperty("--c", "var(--amber)"); tb.textContent = "⏳ −" + tpMiss(it) + " d"; nmEl.appendChild(tb); }
   if (it.own && it.own.length) { const z = transferInfo(it)[0]; if (z) { const tb = document.createElement("span"); tb.className = "pay"; tb.style.setProperty("--c", z.d != null && z.d < 0 ? "var(--red)" : "var(--accent)"); tb.textContent = "↩ " + z.who + (z.d != null && z.d < 0 ? " · −" + (-z.d) + " d" : ""); tb.title = "Marrë nga " + z.who; nmEl.appendChild(tb); } }
   if (LM(it) && nPanels(grpOf(it)) > 1) { const pb = document.createElement("span"), ip = isPrimIt(it); pb.className = "pay"; pb.style.setProperty("--c", ip ? "var(--accent)" : "var(--muted)"); pb.textContent = ip ? "PRIMAR" : "SEKONDAR"; nmEl.appendChild(pb); }
+  if (LM(it) && nPanels(grpOf(it)) > 1 && !isPrimIt(it) && !s.over) { /* diferenca e datës kundrejt primarit të klientit */
+    const gg = grpOf(it), pk0 = primOfGroup(gg), PP = gg.find(y => LM(y) && pkey(y.panel) === pk0 && !state(y).over);
+    if (PP) { const d = Math.round((parse(it.date) - parse(PP.date)) / 864e5);
+      if (d) { const xb = document.createElement("span"); xb.className = "pay"; xb.style.setProperty("--c", d > 0 ? "var(--green)" : "var(--red)"); xb.textContent = (d > 0 ? "＋" : "−") + Math.abs(d) + " d vs " + PP.panel; xb.title = (d > 0 ? "Ka " + d + " ditë më shumë se " : "Mungojnë " + (-d) + " ditë për të arritur ") + PP.panel + " (primar)"; nmEl.appendChild(xb); } } }
   { /* ditë shtesë: abonim jo-Lion që mbaron pas mbarimit të Lion (viti nga fillimi i Lion) */
     const lb = pkey(it.panel) !== primEff(it) && !state(it).over ? ([it, ...linked(it)].find(y => pkey(y.panel) === primEff(it) && y.start) || (it.bs ? {start: it.bs} : null)) : null;
     if (lb) { const ex = Math.round((parse(it.date) - parse(addMonths(lb.start, planM(it)))) / 864e5);
