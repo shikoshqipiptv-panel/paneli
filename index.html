@@ -716,6 +716,50 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 .kprim .kpb{min-height:34px;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;background:transparent;color:var(--pc,var(--text));border:1px solid color-mix(in srgb,var(--pc,var(--text)) 45%,transparent);box-shadow:none}
 .kprim .kpb.on{background:color-mix(in srgb,var(--pc,var(--accent)) 20%,transparent);border-color:var(--pc,var(--accent))}
 .kprim .kpr0{min-height:34px;padding:4px 10px;border-radius:999px}
+
+/* ===== EDITORI I ABONIMIT — organizim i qartë ===== */
+.sedit{background:#fff;border:1px solid #e5eaf2;border-radius:16px;padding:18px;box-shadow:0 8px 26px rgba(28,48,82,.06)}
+.sedit .sehd{border-radius:0 0 12px 12px}
+.sedit .grid.editmain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px;border:1px solid #e7edf6;border-radius:14px;background:#fbfcff}
+.sedit .grid.editmain .f{min-width:0}
+.sedit .grid.editmain .f>span{font-size:12px;font-weight:700;color:#59677d}
+.sedit .grid.editmain input,.sedit .grid.editmain select{min-height:44px;border-radius:10px;border-color:#dfe6f1;background:#fff}
+.sedit .grid.editmain .f:first-child{grid-column:1/-1}
+.sedit .grid.editmain .appchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sedit .grid.editmain .appchips button{min-height:30px;padding:4px 9px;font-size:11px;border-radius:8px}
+.sedit .prsec{margin:0 0 15px;padding:14px 16px;border:1px solid #dce6f7;border-radius:14px;background:linear-gradient(135deg,#f4f7ff,#fff)}
+.sedit .prsec .prt{font-size:13px;font-weight:800;color:#263b62;margin-bottom:9px}
+.sedit .prsec .prr{display:flex;flex-wrap:wrap;gap:8px}
+.sedit .prsec .prr button{min-height:38px;padding:7px 13px;border-radius:10px}
+.sedit .prsec .prr button.on{background:#eaf0ff;border-color:#b9cdf8;color:#2858bb;font-weight:800}
+.sedit .prsec .prh{font-size:11px;line-height:1.5;color:#738096;margin-top:9px}
+.sedit .prsec .prh button{margin-left:8px}
+.sedit .edit-extra{margin-top:14px;border:1px solid #e2e8f1;border-radius:13px;background:#fff;overflow:hidden}
+.sedit .edit-extra>summary{padding:13px 15px;cursor:pointer;list-style:none;font-size:13px;font-weight:800;color:#355a9f;background:#f7f9fd}
+.sedit .edit-extra>summary::-webkit-details-marker{display:none}
+.sedit .edit-extra>summary:after{content:"＋";float:right;color:#5574ad;font-size:17px}
+.sedit .edit-extra[open]>summary:after{content:"−"}
+.sedit .edit-extra>div{padding:14px}
+.sedit .edit-extra .grid{gap:12px}
+.sedit .edit-extra .f{min-width:0}
+.sedit .edit-extra .btns{display:flex;flex-wrap:wrap;gap:8px}
+.sedit .edit-extra .btns button,.sedit .edit-extra .btns a{min-height:38px}
+.sedit .edit-extra .renewrow{padding:12px;border-radius:12px;background:#f7f9fd;border:1px solid #e8edf5}
+.sedit .edit-extra .xt{font-size:13px;font-weight:800;margin-bottom:9px;color:#34445f}
+.sedit .edit-extra .seg{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.sedit .edit-extra .seg button{font-size:12px;min-height:38px}
+.sedit .edit-extra .sr{font-size:13px}
+.sedit .edit-extra .hist-detail{margin-top:10px}
+.sedit .edit-summary{margin:12px 0 0;padding:12px 14px;border:1px solid #dce6f7;border-radius:12px;background:#f5f8ff;color:#2c4779;font-size:13px;font-weight:700}
+.sedit .edit-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:759px){
+ .sedit{padding:0 14px calc(28px + env(safe-area-inset-bottom,0px));border-radius:0}
+ .sedit .grid.editmain{grid-template-columns:1fr;padding:13px;gap:12px}
+ .sedit .grid.editmain .f:first-child{grid-column:auto}
+ .sedit .edit-extra>div{padding:12px}
+ .sedit .edit-extra .seg{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
@@ -1474,8 +1518,18 @@ function refreshHead(el, it) {
   const t = s.over ? "mbaroi" : dl === 0 ? "SOT" + (it.time ? " " + it.time : "") : dl + " ditë";
   const st = el.querySelector(".c-state"); st.textContent = fr ? "I LIRË · " + t : t; st.style.color = fr ? "var(--accent)" : s.c;
 }
-function fillApps() { $("appsdl").innerHTML = [...new Set(items.map(x => x.app).filter(Boolean))].map(x => '<option value="' + esc(x) + '">').join(""); }
-function topApps() { const cnt = {}; items.forEach(x => { if (x.app) cnt[x.app] = (cnt[x.app] || 0) + 1; }); return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8); }
+function allAppNames() {
+  const names = new Map();
+  items.forEach(x => [x.app, x.app2].forEach(v => {
+    const name = String(v || "").trim();
+    if (!name) return;
+    const key = name.toLocaleLowerCase();
+    if (!names.has(key)) names.set(key, name);
+  }));
+  return [...names.values()].sort((a, b) => a.localeCompare(b, "sq", {sensitivity: "base"}));
+}
+function fillApps() { $("appsdl").innerHTML = allAppNames().map(x => '<option value="' + esc(x) + '">').join(""); }
+function topApps() { return allAppNames(); }
 let editMoreOpen = false;
 function fillAppChips() {
   const box = $("appchips"); if (!box) return;
@@ -1508,7 +1562,6 @@ function fillInfo(it) {
   info.append(h, sb);
   transferBanners(it).forEach(b => info.appendChild(b));
   if (LM(it) && !editing) info.appendChild(primSecBox(it, grpOf(it)));
-  { const sg = lionSuggest(it); if (sg) info.appendChild(sg); }
   /* Krahasimi i dy abonimeve Lion/Mega për të njëjtin klient */
   const pkc = primOfGroup(g), primary = g.find(x => LM(x) && pkey(x.panel) === pkc) || g.find(x => LM(x));
   const secondary = primary ? g.find(x => x !== primary && LM(x) && pkey(x.panel) !== pkey(primary.panel)) : null;
@@ -1551,7 +1604,7 @@ function fillInfo(it) {
       ub.onclick = e => { e.stopPropagation(); x.name = x.pnm; if (x.pnt) x.note = x.pnt; sv(KEY, items); render(); };
       c.appendChild(ub);
     }
-    if (x === it && !editing) { const h = document.createElement("div"); h.className = "hint meta"; h.textContent = "✏️ Kliko sërish për ta modifikuar këtu"; c.appendChild(h); }
+    if (x === it && !editing) { const h = document.createElement("div"); h.className = "hint meta"; h.textContent = "✏️ Për të ndryshuar të dhënat, përdor butonin «Modifiko të dhënat» sipër.";  c.appendChild(h); }
     if (ed) c.appendChild(editEl);
     info.appendChild(c);
   });
@@ -1573,32 +1626,8 @@ function renderSide() {
   side.append(bar, info);
   if (editEl) buildEditor(it, editEl);
   fillInfo(it);
-  /* ⏰ kujtesa për plotësim: e dukshme, menjëherë poshtë të dhënave */
-  const tz = document.createElement("div"); tz.className = "payzone"; tz.style.marginTop = "20px";
-  const tt = document.createElement("div"); tt.className = "ptitle"; tt.textContent = "⏰ Kujtesa për plotësim";
-  const ti = document.createElement("div"); ti.className = "meta"; ti.style.marginBottom = "10px";
-  const to = document.createElement("div"); to.className = "payopts";
-  const base = it.start || todayIso();
-  if (tpActive(it)) {
-    ti.textContent = "✅ Aktive. Duhet plotësuar deri më " + fmt(it.tp) + " (mungojnë " + tpMiss(it) + " ditë). " + (tpMiss(it) <= 31 ? "Do të të kujtoj kur të mbeten ≤7 ditë deri në skadim" : "Do të të kujtoj më " + fmt(addMonths(base, 1 + (it.tpk || 0))) + " dhe pastaj çdo muaj, si dhe kur mbeten ≤7 ditë") + ": në alertin e aplikacionit dhe në Telegram.";
-    const bd = document.createElement("button"); bd.type = "button"; bd.className = "del"; bd.textContent = "Hiq kujtesën"; bd.onclick = () => { delete it.tp; delete it.tpk; sv(KEY, items); render(); };
-    [1, 3, 6, 12].forEach(n => { const ba = document.createElement("button"); ba.type = "button"; ba.textContent = "➕ Shtova " + n + (n === 1 ? " muaj" : " muaj"); ba.onclick = () => tpExtend(it, n); to.appendChild(ba); });
-    to.appendChild(bd);
-  } else {
-    ti.textContent = "Pa kujtesë. Zgjidh sa muaj gjithsej duhet të ketë ky abonim (nga fillimi); do të të kujtoj çdo muaj derisa ta plotësosh.";
-    [1, 3, 6, 12].forEach(n => {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = "⏳ Plotëso në " + n + " muaj";
-      b.onclick = () => {
-        const tp = addMonths(base, n);
-        if (it.date >= tp) { alert("Ky abonim i ka tashmë " + n + " muaj ose më shumë."); return; }
-        if (!it.start) it.start = base;
-        let k = 1; while (addMonths(it.start, k) <= todayIso()) k++;
-        it.tp = tp; it.tpk = k - 1; sv(KEY, items); render();
-      };
-      to.appendChild(b);
-    });
-  }
-  tz.append(tt, ti, to); side.appendChild(tz);
+  /* Sugjerimet për marrjen e aplikacionit/MAC vendosen poshtë abonimit. */
+  { const sg = lionSuggest(it); if (sg) side.appendChild(sg); }
   /* butoni i pagesës: veçmas, në fund, larg butonit të modifikimit */
   const pz = document.createElement("div"); pz.className = "payzone";
   const pt = document.createElement("div"); pt.className = "ptitle"; pt.textContent = "Pagesa";
@@ -1717,7 +1746,7 @@ function lionSuggest(it) {
   const pool = items.filter(x => x !== it && LM(x) && pkey(x.panel) !== pkey(it.panel) && hasDev(x));
   if (!cands.length && !msg && !pool.length) return null;
   const box = document.createElement("div"); box.className = "lsg";
-  const t = document.createElement("div"); t.className = "lst"; t.textContent = "⬇ Merr vetëm aplikacionin + MAC (pa e bërë dopio)"; box.appendChild(t);
+  const t = document.createElement("div"); t.className = "lst"; t.textContent = "⬇ Merr aplikacionin + MAC (pa krijuar abonim dopio)"; box.appendChild(t);
   if (msg) { const o = document.createElement("div"); o.className = "lsok"; o.textContent = msg; box.appendChild(o); }
   cands.forEach(x => {
     const r = document.createElement("div"); r.className = "lsr";
@@ -1725,7 +1754,7 @@ function lionSuggest(it) {
     const b0 = document.createElement("b"); b0.textContent = (x.panel || "?") + " · «" + x.name + "»"; d.appendChild(b0);
     d.appendChild(document.createTextNode(" · skadon " + fmt(x.date) + " — " + devKeys.filter(k => x[k]).map(k => devLab[k] + ": " + x[k]).join(" · ")));
     const bs = document.createElement("div"); bs.className = "lsb";
-    if (devDiff(x, it).length) { const g1 = document.createElement("button"); g1.type = "button"; g1.textContent = "⬇ Merr aplikacionin + MAC"; g1.onclick = e => { e.stopPropagation(); takeFromLion(it, x); }; bs.appendChild(g1); }
+    if (devDiff(x, it).length) { const g1 = document.createElement("button"); g1.type = "button"; g1.textContent = "Merr këto të dhëna"; g1.onclick = e => { e.stopPropagation(); takeFromLion(it, x); }; bs.appendChild(g1); }
     else { const ok = document.createElement("span"); ok.className = "lsd"; ok.textContent = "Aplikacioni dhe MAC janë tashmë njësoj."; bs.appendChild(ok); }
     if (ckey(x) !== ckey(it)) { const g2 = document.createElement("button"); g2.type = "button"; g2.className = "ghost"; g2.textContent = "🔗 Lidh si dopio (" + (x.panel || "") + " primar)"; g2.onclick = e => { e.stopPropagation(); linkToLion(it, x); setClientPrim(x, pkey(x.panel)); }; bs.appendChild(g2); }
     r.append(d, bs); box.appendChild(r);
@@ -1734,7 +1763,7 @@ function lionSuggest(it) {
     const dt = document.createElement("details"), sm = document.createElement("summary"); sm.textContent = cands.length ? "Kërko një abonim tjetër (edhe i skaduar)" : "S'gjeta të ngjashëm automatikisht — kërko një abonim tjetër (edhe i skaduar)"; if (!cands.length) dt.open = true;
     const inp = document.createElement("input"); inp.setAttribute("list", "lnsdl"); inp.placeholder = "Emri ose username-i i abonimit tjetër"; inp.autocapitalize = "none"; inp.style.marginTop = "6px";
     const dl = document.createElement("datalist"); dl.id = "lnsdl"; dl.innerHTML = pool.map(x => '<option value="' + esc(x.name) + '">' + esc((x.panel || "") + (x.username ? " · @" + x.username : "")) + '</option>').join("");
-    const go = document.createElement("button"); go.type = "button"; go.style.marginTop = "6px"; go.textContent = "⬇ Merr aplikacionin + MAC";
+    const go = document.createElement("button"); go.type = "button"; go.style.marginTop = "6px"; go.textContent = "Merr aplikacionin + MAC";
     const mm = document.createElement("div"); mm.className = "lsd"; mm.style.marginTop = "4px";
     go.onclick = e => { e.stopPropagation(); const v = nz(inp.value); if (!v) return; const hit = x => [nz(x.name), nz(x.username)].filter(Boolean); const src = pool.find(x => hit(x).includes(v)) || pool.find(x => v.length >= 3 && hit(x).some(s => s.startsWith(v) || s.includes(v))); if (!src) { mm.textContent = "S'gjeta abonim me këtë emër/username (që ka aplikacion/MAC)."; return; } if (!devDiff(src, it).length) { mm.textContent = "Nuk ka asgjë të re për të marrë nga ky abonim."; return; } takeFromLion(it, src); };
     dt.append(sm, inp, dl, go, mm); box.appendChild(dt);
@@ -2059,7 +2088,7 @@ function buildEditor(it, box) {
   mk("Username", inp("text", it.username, v => { it.username = v.trim(); }));
   const appI = inp("text", it.app, v => { it.app = v.trim(); }); appI.setAttribute("list", "appsdl"); mk("Aplikacioni", appI);
   { const ac = document.createElement("div"); ac.className = "appchips";
-    const mark = () => [...ac.children].forEach(b => b.classList.toggle("on", b.textContent.toLowerCase() === appI.value.trim().toLowerCase()));
+    const mark = () => [...ac.children].forEach(b => b.classList.toggle("on", b.textContent.trim().toLocaleLowerCase() === appI.value.trim().toLocaleLowerCase()));
     topApps().forEach(name => { const b = document.createElement("button"); b.type = "button"; b.textContent = name;
       b.onclick = () => { appI.value = name; it.app = name; save(); mark(); }; ac.appendChild(b); });
     appI.addEventListener("input", mark); mark(); appI.parentNode.insertBefore(ac, appI); }
@@ -2094,16 +2123,16 @@ function buildEditor(it, box) {
   const lab = w => (w.querySelector("span") && w.querySelector("span").textContent || "").trim();
   const gm = document.createElement("div"); gm.className = "grid editmain";
   const kids = [...g.children];
-  ["Emri i abonentit", "Aplikacioni", "MAC adresa", "Sa kohë", "Skadon më", "Paneli"].forEach(t => { const w = kids.find(x => lab(x) === t); if (w) gm.appendChild(w); });
+  ["Emri i abonentit", "Aplikacioni", "MAC adresa", "Sa kohë", "Filloi më", "Skadon më"].forEach(t => { const w = kids.find(x => lab(x) === t); if (w) gm.appendChild(w); });
   const extra = document.createElement("details"); extra.className = "extra-fields edit-extra"; extra.open = editMoreOpen;
   extra.addEventListener("toggle", () => { editMoreOpen = extra.open; });
-  const sm = document.createElement("summary"); sm.innerHTML = "Opsione të tjera <span>(klienti, aparati i dytë, shënim, kopjo, kalendar…)</span>"; extra.appendChild(sm);
+  const sm = document.createElement("summary"); sm.innerHTML = "＋ Serveri tjetër dhe opsionet e avancuara <span>(lidhje, kopjim, aparati i dytë, shënime, rinovim, histori…)</span>"; extra.appendChild(sm);
   const eb = document.createElement("div"); extra.appendChild(eb);
   const eg = document.createElement("div"); eg.className = "grid"; eb.appendChild(eg);
   kids.forEach(w => { if (!gm.contains(w)) eg.appendChild(w); });
   box.appendChild(gm);
   const sumEl = document.createElement("div");
-  sumEl.style.cssText = "padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;font-weight:600;background:var(--bg)";
+  sumEl.className = "edit-summary";
   function updSum() {
     const mt = it.months ? " (" + (it.months === 12 ? "1 vit" : it.months + " muaj") + ")" : "";
     sumEl.textContent = "▶ Fillon " + (it.start ? fmt(it.start) : "—") + "  →  ⏹ Mbaron " + fmt(it.date) + (it.time ? " " + it.time : "") + mt;
