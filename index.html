@@ -598,7 +598,53 @@ a.panel-count.pclick:hover{background:#f8faff}
 a.panel-count.pclick[data-p]>span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc);margin-right:8px}
 a.panel-count.pclick b i{font-style:normal;color:#9aa7bd;margin-left:4px}
 @media (max-width:759px){.primbar{border-radius:18px;padding:12px 14px}.primbar button{min-height:42px}.pnlpills button{min-height:44px}a.panel-count.pclick{min-height:48px}}
+.kc .kdel{flex:none;min-height:36px;min-width:36px;padding:0 10px;border-radius:10px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:16px;line-height:1}
+.kc .kdel:hover,.kc .kdel:active{background:rgba(220,38,38,.85)}
+@media (max-width:759px){.kc .kdel{min-height:42px;min-width:42px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---- v12: primar/sekondar për klient, banderola e kalimit, të dhëna nga Lion, tabela Dopio ---- */
+.prsec{margin:0 0 14px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.prsec .prt{font-weight:800;font-size:14px;margin-bottom:8px}
+.prsec .prr{display:flex;gap:8px;flex-wrap:wrap}
+.prsec .prr button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card);color:var(--pc,var(--text));border:1px solid var(--pc,var(--line));box-shadow:none}
+.prsec .prr button.on{background:var(--pc,var(--accent));color:#fff}
+.prsec .prh{margin-top:8px;font-size:12px;color:var(--muted)}
+.prsec .prh button{min-height:0;padding:3px 10px;font-size:12px;margin-left:6px}
+.tbn{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;padding:13px 15px;border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;background:color-mix(in srgb,var(--amber) 9%,var(--card))}
+.tbn.bad{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.tbn.ok{border-left-color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--card))}
+.tbn strong{font-size:16px}.tbn span{font-size:13px;color:var(--muted)}
+.tbn em{font-style:normal;font-weight:800;font-size:15px}.tbn.bad em{color:var(--red)}.tbn.ok em{color:var(--green)}
+.lsg{margin:0 0 14px;padding:13px 15px;border:1px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--card))}
+.lsg .lst{font-weight:800;font-size:14px;margin-bottom:8px}
+.lsg .lsr{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.lsg .lsr:first-of-type{border-top:0}
+.lsg .lsd{font-size:13px;color:var(--muted)}.lsg .lsd b{color:var(--text)}
+.lsg .lsb{display:flex;gap:6px;flex-wrap:wrap}.lsg .lsb button{min-height:38px;font-size:13px}
+.lsg .lsok{color:var(--green);font-weight:700;font-size:13px;margin-bottom:6px}
+.lsg details{margin-top:6px}.lsg summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.bd.prm{border:0;color:#fff;background:var(--accent)}
+.bd.sek{border:0;color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.dpsum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.dppill{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.dpchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.dpchip{flex:0 1 auto;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--text);border:1px solid var(--line);font-size:14px;font-weight:600}
+.dpchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dptw{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+.dpt th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--text) 3%,var(--card));white-space:nowrap}
+.dpt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.dpt tr:last-child td{border-bottom:0}
+.dpt tr.dr{cursor:pointer}.dpt tr.dr:hover td{background:color-mix(in srgb,var(--accent) 5%,var(--card))}
+.dpt .dnm b{display:block;font-size:15px}
+.dpt .dtg{display:inline-block;margin:3px 4px 0 0;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.dpt .dpp{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:999px;background:var(--pc,var(--accent));color:#fff}
+.dpt .dsm{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.dpt .ddf{display:inline-block;font-weight:800;padding:4px 10px;border-radius:8px;white-space:nowrap}
+.dpt .ddf.neg{color:var(--red);background:color-mix(in srgb,var(--red) 11%,transparent)}
+.dpt .ddf.pos{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.dpt .ddf.zero{color:var(--muted);background:color-mix(in srgb,var(--muted) 12%,transparent)}
+@media (max-width:700px){table.dpt{min-width:0}.dpt thead{display:none}.dpt tr.dr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.dpt td{display:block;border:0;padding:5px 12px}.dpt td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}}
 </style>
 </head>
 <body>
@@ -617,10 +663,11 @@ a.panel-count.pclick b i{font-style:normal;color:#9aa7bd;margin-left:4px}
 </div><button type="button" class="ab" id="alertbub" title="Hap alarmin">⏰<em id="alertcnt"></em></button></div>
 
 <header class="top"><div class="top-in">
-  <span class="brand">📋 Promemori <small style="font-weight:400;opacity:.6">v11</small></span>
+  <span class="brand">📋 Promemori <small style="font-weight:400;opacity:.6">v12</small></span>
   <a href="#dashboard" data-v="dashboard"><i>▦</i><span>Dashboard</span></a>
   <a href="#lista" data-v="lista"><i>▤</i><span>Abonimet</span></a>
   <a href="#klientet" data-v="klientet"><i>👥</i><span>Klientët</span></a>
+  <a href="#dopio" data-v="dopio"><i>⇄</i><span>Dopio</span></a>
   <a href="#krijo" data-v="krijo"><i>＋</i><span>Krijo<b class="dk"> abonim</b></span></a>
   <a href="#konfigurimi" data-v="konfigurimi"><i>⚙</i><span>Konfigurimi</span></a>
   <a href="#historiku" data-v="historiku"><i>◷</i><span>Historiku</span></a>
@@ -646,7 +693,7 @@ a.panel-count.pclick b i{font-style:normal;color:#9aa7bd;margin-left:4px}
   <h1>Lista e abonimeve</h1>
   <div id="stat" class="card"></div>
   <div class="primbar" data-pb></div>
-  <div class="btns" style="margin:0 0 12px"><button type="button" id="duprep">📊 Raporti i dopio abonimeve (Lion ↔ Mega)</button></div>
+  <div class="btns" style="margin:0 0 12px"><button type="button" id="duprep">📊 Raporti i dopio abonimeve (Lion ↔ Mega)</button> <a class="btn ghost" href="#dopio">⇄ Tabela: dopio &amp; kalime</a></div>
   <div class="lay" id="lay"><aside id="side"></aside><div class="lmain">
   <div class="pnlpills" id="pnlpills"></div>
   <div class="chips">
@@ -681,6 +728,17 @@ a.panel-count.pclick b i{font-style:normal;color:#9aa7bd;margin-left:4px}
   <div class="primbar" data-pb></div>
   <div class="tools" style="grid-template-columns:2fr 1fr"><input id="kq" placeholder="Kërko klient" autocapitalize="none"><select id="kf"><option value="all">Të gjithë</option><option value="diff">Vetëm me diferencë</option><option value="today">Mbarojnë sot / nesër</option></select></div>
   <div id="klist"></div>
+</section>
+
+<section id="v-dopio" class="view">
+  <h1>Dopio abonime &amp; kalime</h1>
+  <div class="primbar" data-pb></div>
+  <p class="meta" style="margin:0 0 10px">Çdo klient me dy ose më shumë serverë, çdo abonim i marrë nga dikush dhe çdo Lion që i është dhënë dikujt. <b>Mangut</b> = sekondari (ose viti i plotë) duhet ta arrijë primarin; <b>tepër</b> = ka më shumë ditë se primari. Kliko një rresht për ta hapur abonimin.</p>
+  <div id="dpsum" class="dpsum"></div>
+  <div id="dpchips" class="dpchips"></div>
+  <div class="tools" style="grid-template-columns:2fr 1fr"><input id="dpq" placeholder="Kërko klient, panel ose emrin e personit" autocapitalize="none"><select id="dps"><option value="neg">Rendit: më shumë mangut</option><option value="pos">Rendit: më shumë tepër</option><option value="name">Rendit: emri</option></select></div>
+  <div class="dptw"><table class="dpt"><thead><tr><th>Klienti</th><th>Primar</th><th>Sekondar</th><th>Diferenca</th><th>Marrë nga / Ia dhashë</th></tr></thead><tbody id="dpbody"></tbody></table></div>
+  <div class="btns"><button type="button" class="ghost" id="dpcopy">📋 Kopjo tabelën</button><button type="button" class="ghost" id="dptg">✈️ Dërgo në Telegram</button></div>
 </section>
 
 <section id="v-krijo" class="view">
@@ -833,7 +891,7 @@ function schedSync() { if (typeof sync === "undefined" || !sync.auto || !sync.to
 let needDev = null;
 let items = ld(KEY, []);
 /* ---------- historiku i modifikimeve (ruhet në këtë pajisje, max 800 ndryshime) ---------- */
-const HK = "hist-v1", HF = {name: "Emri", client: "Klienti", username: "Username", panel: "Paneli", start: "Fillimi", date: "Skadimi", time: "Ora", months: "Muaj", free: "I lirë", unpaid: "Pa paguar", falas: "Falas", app: "Aplikacioni", mac: "MAC", app2: "Aplikacioni 2", mac2: "MAC 2", note: "Shënim", tp: "Kujtesa deri", bs: "Lion filloi", gt: "Ia dhashë kujt"};
+const HK = "hist-v1", HF = {name: "Emri", client: "Klienti", username: "Username", panel: "Paneli", start: "Fillimi", date: "Skadimi", time: "Ora", months: "Muaj", free: "I lirë", unpaid: "Pa paguar", falas: "Falas", app: "Aplikacioni", mac: "MAC", app2: "Aplikacioni 2", mac2: "MAC 2", note: "Shënim", tp: "Kujtesa deri", bs: "Lion filloi", gt: "Ia dhashë kujt", pr: "Serveri primar"};
 const hsnapOf = a => { const m = {}; (a || []).forEach(x => { if (!x) return; const o = {}; Object.keys(HF).forEach(k => { o[k] = x[k] == null || x[k] === false || x[k] === 0 ? "" : String(x[k]); }); m[x.id] = o; }); return m; };
 let hsnap = hsnapOf(items);
 function hv(k, v) { if (!v) return "—"; if (["start", "date", "tp", "bs"].includes(k)) return fmt(v); if (["free", "unpaid", "falas"].includes(k)) return "Po"; return v; }
@@ -843,7 +901,7 @@ function pmList() {
   items.forEach(x => { const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
   /* 1) çifti Lion+Mega i të njëjtit klient: sa ditë ka më shumë (+) ose i mungojnë (−) tjetri kundrejt primarit */
   Object.keys(m).forEach(k => {
-    const g = m[k], P = g.find(y => pkey(y.panel) === pk);
+    const g = m[k], pk = primOfGroup(g), P = g.find(y => pkey(y.panel) === pk);
     if (P && LM(P)) g.filter(y => LM(y) && y !== P && pkey(y.panel) !== pk).forEach(o => {
       out.push({kind: "pair", key: k + "|" + pkey(o.panel), k, name: P.client || P.name, d: Math.round((parse(o.date) - parse(P.date)) / 864e5), P, o,
         gt: [P, o].map(y => y.gt).find(Boolean) || "", sub: (o.panel || "?") + " kundrejt " + (P.panel || "?")});
@@ -1041,7 +1099,7 @@ function renderPills() {
 }
 
 /* ---------- pamjet (menuja lart) ---------- */
-const VIEWS = ["dashboard", "lista", "klientet", "krijo", "konfigurimi", "historiku"];
+const VIEWS = ["dashboard", "lista", "klientet", "dopio", "krijo", "konfigurimi", "historiku"];
 function showView() {
   let v = location.hash.slice(1);
   if (!VIEWS.includes(v)) v = "dashboard";
@@ -1053,6 +1111,7 @@ function showView() {
   if (v === "dashboard") renderDashboard();
   if (v === "historiku") renderHist();
   if (v === "klientet") renderKl();
+  if (v === "dopio") renderDopio();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", showView);
@@ -1073,7 +1132,7 @@ function renderKl() {
   const day = n => Math.round((parse(n) - parse(td)) / 864e5);
   let cards = Object.values(m).map(g => {
     const lanes = g.slice().sort((a, b) => ({lion: 0, mega: 1}[pkey(a.panel)] ?? 2) - ({lion: 0, mega: 1}[pkey(b.panel)] ?? 2));
-    const P = lanes.find(y => pkey(y.panel) === pk), O = lanes.filter(y => LM(y) && y !== P && pkey(y.panel) !== pk && P && LM(P));
+    const pkg = primOfGroup(lanes), P = lanes.find(y => pkey(y.panel) === pkg), O = lanes.filter(y => LM(y) && y !== P && pkey(y.panel) !== pkg && P && LM(P));
     const diffs = O.map(o => ({o, d: Math.round((parse(o.date) - parse(P.date)) / 864e5)})).filter(z => z.d !== 0);
     return {name: g[0].client || g[0].name, lanes, P, diffs, soon: lanes.some(y => day(y.date) <= 1 && day(y.date) >= 0)};
   }).filter(c => (!q || (c.name + " " + c.lanes.map(y => (y.username || "") + y.panel).join(" ")).toLowerCase().includes(q)) && (f === "all" || (f === "diff" && c.diffs.length) || (f === "today" && c.soon)));
@@ -1084,18 +1143,97 @@ function renderKl() {
     const el = document.createElement("div"); el.className = "kc" + (bad ? " bad" : plus ? " plus" : "");
     const mn = c.lanes.map(y => y.start || addMonths(y.date, -(y.months || 12))).concat(td).sort()[0], mx = c.lanes.map(y => y.date).concat(td).sort().pop(), span = Math.max(1, Math.round((parse(mx) - parse(mn)) / 864e5));
     const pc = d => Math.max(0, Math.min(100, Math.round((parse(d) - parse(mn)) / 864e5 / span * 100)));
-    let h = '<div class="kh"><b>' + esc(c.name) + '</b>' + c.lanes.map(y => '<span class="kt">' + esc(y.panel || "?") + '</span>').join("") + (c.lanes.some(y => y.gt) ? '<span class="kt">→ ' + esc(c.lanes.find(y => y.gt).gt) + '</span>' : '') + '</div>';
+    let h = '<div class="kh"><b>' + esc(c.name) + '</b>' + c.lanes.map(y => '<span class="kt">' + esc(y.panel || "?") + '</span>').join("") + (c.lanes.some(y => y.gt) ? '<span class="kt">→ ' + esc(c.lanes.find(y => y.gt).gt) + '</span>' : '') + '<button type="button" class="kdel" title="Fshi klientin" aria-label="Fshi klientin">🗑</button></div>';
     c.diffs.forEach(z => { h += '<div class="kd" style="color:var(' + (z.d > 0 ? "--green" : "--red") + ')">' + (z.d > 0 ? "＋" + z.d + " ditë: " + esc(z.o.panel) + " ka " + z.d + " ditë më shumë se " + esc(c.P.panel) : "− " + (-z.d) + " ditë: mungojnë te " + esc(z.o.panel) + " për të arritur " + esc(c.P.panel)) + " (" + esc(c.P.panel) + " mbaron " + fmt(c.P.date) + ", " + esc(z.o.panel) + " " + fmt(z.o.date) + ")</div>"; });
     c.lanes.forEach(y => {
       const a = pc(y.start || addMonths(y.date, -(y.months || 12))), b = pc(y.date), l = day(y.date);
       h += '<div class="kl" data-id="' + y.id + '" data-p="' + (pkey(y.panel) || "") + '"><div class="pn">' + esc(y.panel || "?") + '<big>' + (l < 0 ? "✕" : l) + '</big><small>' + (l < 0 ? "mbaroi" : l === 0 ? "SOT" : "ditë") + '</small></div><div class="kr"><div class="kb"><i style="left:' + a + '%;width:' + Math.max(2, b - a) + '%"></i><u style="left:' + pc(td) + '%"></u></div><div class="ks"><span>fillon <b>' + (y.start ? fmt(y.start) : "—") + '</b></span><span>mbaron <b>' + fmt(y.date) + '</b></span></div></div></div>';
     });
     el.innerHTML = h;
+    el.querySelector(".kdel").onclick = e => { e.stopPropagation(); delClient(c.name, c.lanes); };
     el.querySelectorAll(".kl").forEach(r => r.onclick = () => { openId = +r.dataset.id || r.dataset.id; const it = items.find(x => String(x.id) === r.dataset.id); if (it) openId = it.id; location.hash = "#lista"; render(); });
     box.appendChild(el);
   });
 }
 $("kq").addEventListener("input", renderKl); $("kf").addEventListener("change", renderKl);
+/* ---------- TABELA: dopio abonime & kalime ---------- */
+let dpF = "all";
+const lastOwner = x => x.own && x.own.length ? x.own[x.own.length - 1] : null;
+function dopioRows() {
+  const rows = [], used = new Set(), m = {};
+  items.forEach(x => { if (!LM(x)) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
+  Object.values(m).forEach(g => {
+    const byP = {}; g.forEach(x => { const k = pkey(x.panel); if (!byP[k] || x.date > byP[k].date) byP[k] = x; });
+    const u = Object.values(byP); if (u.length < 2) return;
+    g.forEach(x => used.add(x));
+    const pk = primOfGroup(g), P = u.find(x => pkey(x.panel) === pk) || u[0];
+    u.filter(x => x !== P).forEach(S => rows.push({kind: "dopio", name: P.client || P.name, P, S, d: dBetween(P.date, S.date), custom: g.some(y => y.pr)}));
+  });
+  items.forEach(x => {
+    if (used.has(x)) return;
+    if (lastOwner(x)) { used.add(x); const full = x.start ? addMonths(x.start, planM(x)) : ""; rows.push({kind: "marre", name: x.client || x.name, P: x, S: null, d: full ? dBetween(full, x.date) : null, full}); return; }
+    if (x.bs && LM(x) && pkey(x.panel) !== "lion") {
+      const end = addMonths(x.bs, planM(x)), giver = items.find(y => y !== x && pkey(y.panel) === "lion" && y.start === x.bs);
+      used.add(x); rows.push({kind: "dhene", name: x.client || x.name, P: null, S: x, d: dBetween(end, x.date), end, bs: x.bs, who: x.gt || (giver ? (giver.client || giver.name) : "")});
+    }
+  });
+  return rows;
+}
+function dpInfo(r) {
+  const cellOf = x => ({panel: x.panel || "?", pk: pkey(x.panel), t: (state(x).over ? "mbaroi " : "skadon ") + fmt(x.date) + (state(x).over ? "" : " · " + Math.max(daysLeft(x), 0) + " ditë")});
+  let pc = null, sc = null, dnote = "", fr = null, to = "";
+  if (r.kind === "dopio") {
+    pc = cellOf(r.P); sc = cellOf(r.S); fr = lastOwner(r.P) || lastOwner(r.S); to = r.P.gt || r.S.gt || "";
+    dnote = r.d < 0 ? r.S.panel + " duhet të skadojë më " + fmt(r.P.date) : r.d > 0 ? r.S.panel + " ka " + r.d + " ditë më shumë se " + r.P.panel : "";
+  } else if (r.kind === "marre") {
+    pc = cellOf(r.P); fr = lastOwner(r.P); to = r.P.gt || "";
+    dnote = r.full ? "për vitin e plotë (" + fmt(r.full) + ")" : "s'ka datë fillimi";
+  } else {
+    pc = {panel: "Lion", pk: "lion", t: "filloi " + fmt(r.bs) + " · mbaron " + fmt(r.end)}; sc = cellOf(r.S); to = r.who || "diku (s'është regjistruar)";
+    dnote = r.d < 0 ? "për të arritur " + fmt(r.end) : r.d > 0 ? "mbi mbarimin e Lion" : "";
+  }
+  const dTxt = r.d == null ? "—" : r.d < 0 ? "− " + (-r.d) + " ditë mangut" : r.d > 0 ? "+ " + r.d + " ditë tepër" : "✓ në rregull";
+  const frTxt = fr ? "← " + fr.n + (fr.to ? " (" + fmt(fr.to) + ")" : "") : "", toTxt = to ? "→ " + to : "";
+  return {pc, sc, dnote, dTxt, frTxt, toTxt, tag: r.kind === "dopio" ? "Dopio" : r.kind === "marre" ? "Marrë nga dikush" : "Lion iu dha dikujt"};
+}
+function dpLine(r) {
+  const i = dpInfo(r);
+  return "• " + r.name + " [" + i.tag + "]" + (i.pc ? " — " + i.pc.panel + " " + i.pc.t : "") + (i.sc ? " | " + i.sc.panel + " " + i.sc.t : "") + " | " + i.dTxt + (i.frTxt ? " | " + i.frTxt : "") + (i.toTxt ? " | " + i.toTxt : "");
+}
+let dpCur = "";
+function renderDopio() {
+  const body = $("dpbody"); if (!body) return;
+  const q = ($("dpq").value || "").trim().toLowerCase(), so = $("dps").value;
+  const all = dopioRows().map(r => ({r, i: dpInfo(r)}));
+  const isF = {all: () => true, neg: z => z.r.d != null && z.r.d < 0, pos: z => z.r.d != null && z.r.d > 0, from: z => !!z.i.frTxt, to: z => !!z.i.toTxt};
+  const labs = [["all", "Të gjitha"], ["neg", "− Mangut"], ["pos", "＋ Tepër"], ["from", "← Marrë nga"], ["to", "→ Dhënë"]];
+  const chips = $("dpchips"); chips.textContent = "";
+  labs.forEach(([k, l]) => { const b = document.createElement("button"); b.type = "button"; b.className = "dpchip" + (dpF === k ? " on" : ""); b.textContent = l + " · " + all.filter(isF[k]).length; b.onclick = () => { dpF = k; renderDopio(); }; chips.appendChild(b); });
+  const neg = all.filter(isF.neg), pos = all.filter(isF.pos);
+  $("dpsum").innerHTML = '<span class="dppill" style="color:var(--red)">− ' + neg.reduce((a, z) => a - z.r.d, 0) + ' ditë mangut në ' + neg.length + ' raste</span><span class="dppill" style="color:var(--green)">+ ' + pos.reduce((a, z) => a + z.r.d, 0) + ' ditë tepër në ' + pos.length + ' raste</span><span class="dppill">' + all.filter(isF.from).length + ' marrë nga dikush</span><span class="dppill">' + all.filter(isF.to).length + ' dhënë</span>';
+  let rows = all.filter(isF[dpF]).filter(z => !q || (z.r.name + " " + [z.r.P, z.r.S].filter(Boolean).map(x => (x.panel || "") + " " + (x.username || "") + " " + x.name).join(" ") + " " + z.i.frTxt + " " + z.i.toTxt).toLowerCase().includes(q));
+  const dv = z => z.r.d == null ? 1e9 : z.r.d;
+  rows.sort((a, b) => so === "name" ? a.r.name.localeCompare(b.r.name, "sq", {sensitivity: "base"}) : so === "pos" ? (z => z)(dv(b) === 1e9 ? -1e9 : b.r.d) - (dv(a) === 1e9 ? -1e9 : a.r.d) : dv(a) - dv(b));
+  dpCur = "⇄ Dopio abonime & kalime · " + rows.length + " raste\n" + rows.map(z => dpLine(z.r)).join("\n");
+  body.textContent = "";
+  if (!rows.length) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 5; td.className = "empty"; td.textContent = "Asnjë rast."; tr.appendChild(td); body.appendChild(tr); return; }
+  const pill = c => '<span class="dpp" data-p="' + (c.pk || "") + '">' + esc(c.panel) + '</span><span class="dsm">' + esc(c.t) + '</span>';
+  rows.slice(0, 300).forEach(({r, i}) => {
+    const tr = document.createElement("tr"); tr.className = "dr";
+    const cls = r.d == null ? "zero" : r.d < 0 ? "neg" : r.d > 0 ? "pos" : "zero";
+    tr.innerHTML = '<td class="dnm"><b>' + esc(r.name) + '</b><span class="dtg">' + esc(i.tag) + '</span>' + (r.custom ? '<span class="dtg">primar i zgjedhur</span>' : '') + '</td>' +
+      '<td data-l="Primar">' + (i.pc ? pill(i.pc) : "—") + '</td>' +
+      '<td data-l="Sekondar">' + (i.sc ? pill(i.sc) : "—") + '</td>' +
+      '<td data-l="Diferenca"><span class="ddf ' + cls + '">' + esc(i.dTxt) + '</span>' + (i.dnote ? '<span class="dsm">' + esc(i.dnote) + '</span>' : '') + '</td>' +
+      '<td data-l="Marrë nga / Ia dhashë">' + (i.frTxt ? '<b>' + esc(i.frTxt) + '</b>' : '') + (i.toTxt ? '<span class="dsm" style="margin-top:' + (i.frTxt ? 4 : 0) + 'px">' + esc(i.toTxt) + '</span>' : (i.frTxt ? '' : '—')) + '</td>';
+    tr.onclick = () => { const t = r.P || r.S; openId = t.id; editing = false; render(); if (location.hash !== "#lista") location.hash = "#lista"; window.scrollTo(0, 0); };
+    body.appendChild(tr);
+  });
+}
+$("dpq").addEventListener("input", renderDopio); $("dps").addEventListener("change", renderDopio);
+$("dpcopy").onclick = async function () { try { await navigator.clipboard.writeText(dpCur); this.textContent = "✓ U kopjua"; } catch (e) { this.textContent = "✗ S'u kopjua"; } };
+$("dptg").onclick = async function () { this.textContent = (await tgSend(dpCur)) ? "✓ U dërgua" : "✗ Telegram s'është vendosur"; };
+
 /* ---------- panelet ---------- */
 const allPanels = () => [...new Set([...panels, ...items.map(x => x.panel).filter(Boolean)])];
 function addPanel(p) { if (!panels.includes(p)) { panels.push(p); sv(PKEY, panels); } }
@@ -1161,6 +1299,14 @@ function addGone(o) { const k = goneKey(o); const d = gList("del-v1"); if (!d.in
 function delGone(o) { const k = goneKey(o); gSave("del-v1", gList("del-v1").filter(x => x !== k)); gSave("decl-v1", gList("decl-v1").filter(x => x !== k)); }
 function updGoneTxt() { const e = $("gonetxt"); if (e) e.textContent = "Të fshirë të mbajtur mend: " + gList("del-v1").length + " (nuk ngarkohen nga Lion/Mega pa të pyetur)."; }
 /* fshirje me pyetje konfirmimi */
+function delClient(name, lanes) {
+  const lines = lanes.map(x => "• " + (x.panel || "?") + (x.username ? "  @" + x.username : "") + (x.date ? "  · skadon " + fmt(x.date) : "")).join("\n");
+  if (!confirm("🗑 Të fshihet klienti «" + name + "» me " + lanes.length + " abonim" + (lanes.length > 1 ? "e" : "") + "?\n\n" + lines + "\n\nKy veprim nuk kthehet.")) return;
+  lanes.forEach(x => addGone(x));
+  const ids = new Set(lanes.map(x => x.id)); items = items.filter(x => !ids.has(x.id));
+  if (ids.has(openId)) { openId = null; editing = false; }
+  sv(KEY, items); refreshPanels(); render(); renderKl();
+}
 function delItem(it) {
   const lk = linked(it).length;
   const msg = "🗑 A je i sigurt që dëshiron ta fshish këtë abonent?\n\n«" + it.name + "»" + (it.username ? "  (@" + it.username + ")" : "") + (it.panel ? "  ·  " + it.panel : "") + (it.date ? "\nSkadon: " + fmt(it.date) : "") +
@@ -1193,8 +1339,10 @@ function refreshHead(el, it) {
   if (it.falas) { const fb = document.createElement("span"); fb.className = "pay fal"; fb.textContent = "FALAS"; nmEl.appendChild(fb); }
   if (isNew(it)) { const nb = document.createElement("span"); nb.className = "pay nw"; nb.textContent = "NEW"; nmEl.appendChild(nb); }
   if (tpActive(it)) { const tb = document.createElement("span"); tb.className = "pay"; tb.style.setProperty("--c", "var(--amber)"); tb.textContent = "⏳ −" + tpMiss(it) + " d"; nmEl.appendChild(tb); }
+  if (it.own && it.own.length) { const z = transferInfo(it)[0]; if (z) { const tb = document.createElement("span"); tb.className = "pay"; tb.style.setProperty("--c", z.d != null && z.d < 0 ? "var(--red)" : "var(--accent)"); tb.textContent = "↩ " + z.who + (z.d != null && z.d < 0 ? " · −" + (-z.d) + " d" : ""); tb.title = "Marrë nga " + z.who; nmEl.appendChild(tb); } }
+  if (LM(it) && nPanels(grpOf(it)) > 1) { const pb = document.createElement("span"), ip = isPrimIt(it); pb.className = "pay"; pb.style.setProperty("--c", ip ? "var(--accent)" : "var(--muted)"); pb.textContent = ip ? "PRIMAR" : "SEKONDAR"; nmEl.appendChild(pb); }
   { /* ditë shtesë: abonim jo-Lion që mbaron pas mbarimit të Lion (viti nga fillimi i Lion) */
-    const lb = pkey(it.panel) !== primKey() && !state(it).over ? ([it, ...linked(it)].find(y => pkey(y.panel) === primKey() && y.start) || (it.bs ? {start: it.bs} : null)) : null;
+    const lb = pkey(it.panel) !== primEff(it) && !state(it).over ? ([it, ...linked(it)].find(y => pkey(y.panel) === primEff(it) && y.start) || (it.bs ? {start: it.bs} : null)) : null;
     if (lb) { const ex = Math.round((parse(it.date) - parse(addMonths(lb.start, planM(it)))) / 864e5);
       if (ex > 0) { const xb = document.createElement("span"); xb.className = "pay"; xb.style.setProperty("--c", "var(--green)"); xb.textContent = "＋" + ex + " d"; xb.title = "Ditë mbi mbarimin e Lion"; nmEl.appendChild(xb); } } }
   const cd = el.querySelector(".c-del"); cd.textContent = "";
@@ -1224,8 +1372,11 @@ function fillInfo(it) {
   const sb = document.createElement("div"); sb.className = "meta"; sb.style.cssText = "margin:4px 0 14px;font-size:15px";
   sb.textContent = g.length > 1 ? "ka " + g.length + " abonime: " + g.map(x => x.panel || "?").join(" + ") : "ka 1 abonim";
   info.append(h, sb);
+  transferBanners(it).forEach(b => info.appendChild(b));
+  if (nPanels(g) > 1) info.appendChild(primSecBox(it, g));
+  { const sg = lionSuggest(it); if (sg) info.appendChild(sg); }
   /* Krahasimi i dy abonimeve Lion/Mega për të njëjtin klient */
-  const primary = g.find(x => pkey(x.panel) === primKey()) || g.find(x => LM(x));
+  const pkc = primOfGroup(g), primary = g.find(x => LM(x) && pkey(x.panel) === pkc) || g.find(x => LM(x));
   const secondary = primary ? g.find(x => x !== primary && LM(x) && pkey(x.panel) !== pkey(primary.panel)) : null;
   if (primary && secondary) {
     const delta = Math.round((parse(secondary.date) - parse(primary.date)) / 864e5);
@@ -1254,9 +1405,10 @@ function fillInfo(it) {
     c.className = "sc" + (g.length === 1 && !ed ? " solo" : "") + (x === it ? " cur" : "") + (x.free ? " free" : "");
     if (pkey(x.panel)) c.dataset.p = pkey(x.panel);
     const big = s.over ? "mbaroi" : dl === 0 ? "SOT" : dl + " ditë";
-    const rows = [["Fillimi", x.start ? fmt(x.start) : ""], ["Skadon", fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
+    const rows = [["Fillimi", x.start ? fmt(x.start) : ""], ["Skadon", fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : ""], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
     c.innerHTML = '<div class="sct"><b>' + esc(x.panel || "?") + '</b>' + (x.free ? '<span class="bd">I LIRË</span>' : '') + (isNew(x) ? '<span class="bd">NEW</span>' : '') + (x.unpaid ? '<span class="bd" style="color:var(--red);border-color:var(--red)">PA PAGUAR</span>' : '') + (x.falas ? '<span class="bd" style="color:var(--green);border-color:var(--green)">FALAS</span>' : '') + '<span class="big" style="color:' + (x.free && !s.over ? "var(--accent)" : s.c) + '">' + big + '</span></div>' +
       rows.filter(r => r[1]).map(r => '<div class="sr"><span>' + r[0] + '</span><span>' + esc(r[1]) + '</span></div>').join("");
+    if (LM(x) && nPanels(g) > 1) { const pb = document.createElement("span"), ip = isPrimIt(x); pb.className = "bd " + (ip ? "prm" : "sek"); pb.textContent = ip ? "PRIMAR" : "SEKONDAR"; const ct = c.querySelector(".sct"); if (ct) ct.appendChild(pb); }
     /* klikimi i parë: kartela zgjidhet (pamje e ngrirë); klikimi i dytë: modifikohet aty në vend */
     c.onclick = () => { if (x.id !== openId) { openId = x.id; editing = false; } else if (!editing) editing = true; else return; render(); };
     if (x.pnm && nz(x.pnm) && x.pnm !== x.name) {
@@ -1331,10 +1483,131 @@ function groupMsg(it) {
 }
 /* ---- LION → MEGA: viti numërohet nga fillimi i Lion; Mega merr vetëm ditët që mungojnë për ta plotësuar vitin ---- */
 const primKey = () => pkey(localStorage.getItem("prim-v1") || "Lion") || "lion";
+
+/* ---- PRIMAR / SEKONDAR PËR KLIENT: zgjedhja e klientit (x.pr) ka përparësi mbi zgjedhjen globale ---- */
+const grpOf = it => { const k = ckey(it); return k ? [it, ...items.filter(y => y !== it && LM(y) && ckey(y) === k)] : [it]; };
+const clientPr = it => { const g = grpOf(it).filter(LM), v = g.map(y => y.pr).find(Boolean); return v && g.some(y => pkey(y.panel) === v) ? v : ""; };
+const primEff = it => clientPr(it) || primKey();   // ruan sjelljen e vjetër kur klienti s'ka zgjedhje të vetën
+function primOfGroup(g) {
+  const lm = (g || []).filter(LM), has = k => lm.some(y => pkey(y.panel) === k);
+  const own = lm.map(y => y.pr).find(Boolean);
+  if (own && has(own)) return own;
+  const gl = primKey(); if (has(gl)) return gl;
+  return ["lion", "lion2", "mega"].find(has) || gl;
+}
+const nPanels = g => new Set(g.filter(LM).map(y => pkey(y.panel))).size;
+const isPrimIt = it => LM(it) && primOfGroup(grpOf(it)) === pkey(it.panel);
+function setClientPrim(it, key) { grpOf(it).filter(LM).forEach(y => { y.pr = key; }); sv(KEY, items); render(); renderKl(); }
+function resetClientPrim(it) { grpOf(it).forEach(y => { delete y.pr; }); sv(KEY, items); render(); renderKl(); }
+function primSecBox(it, g) {
+  const lm = g.filter(LM), cur = primOfGroup(lm), seen = new Set(), custom = lm.some(y => y.pr);
+  const box = document.createElement("div"); box.className = "prsec";
+  const t = document.createElement("div"); t.className = "prt"; t.textContent = "⚖️ Serveri primar / sekondar i këtij klienti";
+  const row = document.createElement("div"); row.className = "prr";
+  lm.forEach(x => {
+    const pn = pkey(x.panel); if (seen.has(pn)) return; seen.add(pn);
+    const ip = pn === cur, b = document.createElement("button"); b.type = "button"; b.dataset.p = pn; b.className = ip ? "on" : "";
+    b.textContent = (x.panel || "?") + " · " + (ip ? "PRIMAR" : "sekondar");
+    b.onclick = e => { e.stopPropagation(); if (!ip) setClientPrim(it, pn); }; row.appendChild(b);
+  });
+  const h = document.createElement("div"); h.className = "prh";
+  h.textContent = "Primari llogarit ditët; sekondari duhet ta arrijë (mangut) ose e kalon (tepër). " + (custom ? "Zgjedhja vlen vetëm për këtë klient." : "Tani po ndiqet primari i përgjithshëm; kliko një panel për ta ndryshuar vetëm për këtë klient.");
+  if (custom) { const r = document.createElement("button"); r.type = "button"; r.className = "ghost"; r.textContent = "↺ Kthe te i përgjithshmi"; r.onclick = e => { e.stopPropagation(); resetClientPrim(it); }; h.appendChild(r); }
+  box.append(t, row, h); return box;
+}
+/* ---- KALIMET: «marrë nga X · mungojnë N ditë» (d < 0 mungojnë, d > 0 tepër, krahasuar me vitin e plotë) ---- */
+function transferInfo(it) {
+  const out = [];
+  if (it.own && it.own.length) {
+    const last = it.own[it.own.length - 1], full = it.start ? addMonths(it.start, planM(it)) : "";
+    out.push({kind: "from", who: last.n, when: last.to, chain: it.own.length > 1 ? it.own.map(o => o.n).concat(it.client || it.name).join(" → ") : "", start: it.start, full, d: full ? dBetween(full, it.date) : null});
+  }
+  if (it.bs && LM(it) && pkey(it.panel) !== "lion" && !grpOf(it).some(y => y !== it && pkey(y.panel) === "lion")) {
+    const end = addMonths(it.bs, planM(it)), giver = items.find(y => y !== it && pkey(y.panel) === "lion" && y.start === it.bs);
+    out.push({kind: "gave", who: it.gt || (giver ? (giver.client || giver.name) : ""), start: it.bs, full: end, d: dBetween(end, it.date)});
+  }
+  return out;
+}
+function transferBanners(it) {
+  return transferInfo(it).map(z => {
+    const el = document.createElement("div"), a = document.createElement("strong"), e = document.createElement("em"), b = document.createElement("span");
+    const miss = z.d != null && z.d < 0;
+    el.className = "tbn " + (miss ? "bad" : z.d != null ? "ok" : "");
+    if (z.kind === "from") {
+      a.textContent = "↩ Ky abonim është marrë nga «" + z.who + "»";
+      b.textContent = (z.when ? "Kaloi më " + fmt(z.when) + ". " : "") + (z.chain ? "Rruga: " + z.chain + ". " : "") + (z.full ? "Filloi " + fmt(z.start) + " · viti plotësohet më " + fmt(z.full) + "." : "S'ka datë fillimi për ta llogaritur vitin.");
+      e.textContent = z.d == null ? "" : miss ? "Mungojnë " + (-z.d) + " ditë" : z.d > 0 ? "+" + z.d + " ditë mbi vitin e plotë" : "Viti është i plotë ✓";
+    } else {
+      a.textContent = "➜ Lion i këtij klienti iu dha «" + (z.who || "dikujt (s'është regjistruar)") + "»";
+      b.textContent = "Lion filloi " + fmt(z.start) + " · viti mbaron " + fmt(z.full) + ".";
+      e.textContent = miss ? "Mungojnë " + (-z.d) + " ditë te ky abonim për ta plotësuar vitin" : z.d > 0 ? "+" + z.d + " ditë mbi vitin" : "Viti është i plotë ✓";
+    }
+    el.append(a); if (e.textContent) el.append(e); el.append(b); return el;
+  });
+}
+/* ---- MERR APLIKACIONIN + MAC NGA LION (p.sh. Eldi i shtuar te Lion2) ---- */
+const lionMsgs = {}, devKeys = ["app", "mac", "app2", "mac2"], devLab = {app: "Aplikacioni", mac: "MAC", app2: "Aplikacioni 2", mac2: "MAC 2"};
+const devDiff = (src, it) => devKeys.filter(k => src[k] && src[k] !== it[k]);
+const hasDev = x => devKeys.some(k => x[k]);
+function lionMatches(it) {
+  if (!LM(it) || pkey(it.panel) === "lion") return [];
+  const nn = nz(it.name), cn = nz(it.client), un = nz(it.username), fn = nz((it.name || "").trim().split(/\s+/)[0]);
+  return items.filter(x => x !== it && pkey(x.panel) === "lion" && hasDev(x)).map(x => {
+    const xn = nz(x.name), xu = nz(x.username); let sc = 0;
+    if (ckey(x) && ckey(x) === ckey(it)) sc = 4;
+    else if ((xn && (xn === nn || xn === un || xn === cn)) || (xu && (xu === un || xu === nn))) sc = 3;
+    else if (xn.length >= 3 && nn.length >= 3 && (xn.startsWith(nn) || nn.startsWith(xn))) sc = 2;
+    else if (fn.length >= 3 && xn.startsWith(fn)) sc = 1;
+    return {x, sc};
+  }).filter(z => z.sc > 0).sort((a, b) => b.sc - a.sc).map(z => z.x);
+}
+function takeFromLion(it, src) {
+  const ks = devDiff(src, it); if (!ks.length) return;
+  const over = ks.filter(k => it[k]);
+  if (over.length && !confirm("Te «" + it.name + "» ekzistojnë: " + over.map(k => devLab[k] + " = " + it[k]).join(", ") + ".\nTë zëvendësohen me ato të Lion («" + src.name + "»)?")) return;
+  ks.forEach(k => { it[k] = src[k]; });
+  lionMsgs[it.id] = {t: Date.now(), m: "✓ U morën nga Lion («" + src.name + "»): " + ks.map(k => devLab[k] + " " + src[k]).join(" · ")};
+  sv(KEY, items); render();
+}
+function linkToLion(it, src) {
+  const cn = src.client || src.name; src.client = cn; it.client = cn; src.dual = true; it.dual = true;
+  sv(KEY, items); render();
+}
+function lionSuggest(it) {
+  if (!LM(it) || pkey(it.panel) === "lion") return null;
+  const cands = lionMatches(it).filter(x => devDiff(x, it).length || ckey(x) !== ckey(it)).slice(0, 4), lm = lionMsgs[it.id], msg = lm && Date.now() - lm.t < 20000 ? lm.m : "";
+  const need = !it.app || !it.mac;
+  if (!cands.length && !msg && !need) return null;
+  const box = document.createElement("div"); box.className = "lsg";
+  const t = document.createElement("div"); t.className = "lst"; t.textContent = "⬇ Të dhënat nga Lion"; box.appendChild(t);
+  if (msg) { const o = document.createElement("div"); o.className = "lsok"; o.textContent = msg; box.appendChild(o); }
+  cands.forEach(x => {
+    const r = document.createElement("div"); r.className = "lsr";
+    const d = document.createElement("div"); d.className = "lsd";
+    const b0 = document.createElement("b"); b0.textContent = "Lion · «" + x.name + "»"; d.appendChild(b0);
+    d.appendChild(document.createTextNode(" · skadon " + fmt(x.date) + " — " + devKeys.filter(k => x[k]).map(k => devLab[k] + ": " + x[k]).join(" · ")));
+    const bs = document.createElement("div"); bs.className = "lsb";
+    if (devDiff(x, it).length) { const g1 = document.createElement("button"); g1.type = "button"; g1.textContent = "⬇ Merr aplikacionin + MAC"; g1.onclick = e => { e.stopPropagation(); takeFromLion(it, x); }; bs.appendChild(g1); }
+    else { const ok = document.createElement("span"); ok.className = "lsd"; ok.textContent = "Aplikacioni dhe MAC janë tashmë njësoj si te Lion."; bs.appendChild(ok); }
+    if (ckey(x) !== ckey(it)) { const g2 = document.createElement("button"); g2.type = "button"; g2.className = "ghost"; g2.textContent = "🔗 Lidh si dopio (Lion primar)"; g2.onclick = e => { e.stopPropagation(); linkToLion(it, x); setClientPrim(x, "lion"); }; bs.appendChild(g2); }
+    r.append(d, bs); box.appendChild(r);
+  });
+  if (need || !cands.length) {
+    const dt = document.createElement("details"), sm = document.createElement("summary"); sm.textContent = cands.length ? "Kërko një emër tjetër te Lion" : "S'gjeta të ngjashëm automatikisht — kërko te Lion";
+    const inp = document.createElement("input"); inp.setAttribute("list", "lnsdl"); inp.placeholder = "Emri te Lion"; inp.autocapitalize = "none"; inp.style.marginTop = "6px";
+    const dl = document.createElement("datalist"); dl.id = "lnsdl"; dl.innerHTML = items.filter(x => pkey(x.panel) === "lion" && hasDev(x)).map(x => '<option value="' + esc(x.name) + '">').join("");
+    const go = document.createElement("button"); go.type = "button"; go.style.marginTop = "6px"; go.textContent = "⬇ Merr nga ky Lion";
+    const mm = document.createElement("div"); mm.className = "lsd"; mm.style.marginTop = "4px";
+    go.onclick = e => { e.stopPropagation(); const v = inp.value.trim().toLowerCase(), src = items.find(x => pkey(x.panel) === "lion" && (x.name || "").trim().toLowerCase() === v && hasDev(x)); if (!src) { mm.textContent = "S'gjeta Lion me këtë emër (që ka aplikacion/MAC)."; return; } if (!devDiff(src, it).length) { mm.textContent = "Nuk ka asgjë të re për të marrë nga ky Lion."; return; } takeFromLion(it, src); };
+    dt.append(sm, inp, dl, go, mm); box.appendChild(dt);
+  }
+  return box;
+}
 const planM = it => [it, ...linked(it)].map(y => y.ym).find(Boolean) || 12;   // kohëzgjatja e zgjedhur (muaj) për çiftin Lion+Mega
 function yearPlan(it, panel, from) {
-  if (pkey(panel) === primKey()) return null;                               // baza është primari (Lion ose Mega)
-  const b0 = [it, ...linked(it)].find(y => pkey(y.panel) === primKey() && y.start);
+  const pkp = primEff(it);
+  if (pkey(panel) === pkp) return null;                               // baza është primari (Lion ose Mega)
+  const b0 = [it, ...linked(it)].find(y => pkey(y.panel) === pkp && y.start);
   const base = b0 || (it.bs ? {start: it.bs, panel: "Lion"} : null);   // bs = kur filloi Lion-i që i kaloi dikujt tjetër
   if (!base) return null;
   const end = addMonths(base.start, planM(it)), days = Math.round((parse(end) - parse(from)) / 864e5);
@@ -1372,7 +1645,7 @@ function repRows(prim) {
     const k = ckey(x); if (seen.has(k)) return; seen.add(k);
     const g = items.filter(y => y.dual && LM(y) && ckey(y) === k); if (g.length < 2) return;
     g.forEach(y => used.add(y));
-    const pr = g.filter(isP).sort((a, b) => b.date.localeCompare(a.date))[0] || g.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
+    const cp = clientPr(g[0]), pr = (cp && g.filter(y => pkey(y.panel) === cp).sort((a, b) => b.date.localeCompare(a.date))[0]) || g.filter(isP).sort((a, b) => b.date.localeCompare(a.date))[0] || g.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
     rows.push({kind: "dual", name: g[0].client || g[0].name, p: {label: pl(pr), date: pr.date, days: Math.max(daysLeft(pr), 0)}, others: g.filter(y => y !== pr).map(o => mkOther(o, pr.date))});
   });
   /* 2) Lion iu dha dikujt tjetër: Mega mbetet; tregon kujt iu dha */
@@ -1506,7 +1779,7 @@ function applyRename(it, nv, both) {
 function histDetail(it) {
   const w = document.createElement("details"); w.style.cssText = "margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)";
   const sm = document.createElement("summary"); sm.style.cssText = "cursor:pointer;font-weight:700"; sm.textContent = "🕘 Historiku i detajuar"; w.appendChild(sm);
-  const td = todayIso(), pk = primKey(), rows = [];
+  const td = todayIso(), pk = primEff(it), rows = [];
   const add = (k, v, c) => rows.push([k, v, c]);
   add("Abonimi", (it.panel || "?") + " · filloi " + (it.start ? fmt(it.start) : "—") + " · skadon " + fmt(it.date) + " (" + daysTxt(it) + ")");
   (it.own || []).forEach(o => add("Pronari i mëparshëm", "«" + o.n + "» deri " + fmt(o.to)));
@@ -1648,6 +1921,11 @@ function buildEditor(it, box) {
   mk("MAC adresa", inp("text", it.mac, v => { it.mac = v.trim().toUpperCase(); }));
   const appI2 = inp("text", it.app2, v => { it.app2 = v.trim(); }); appI2.setAttribute("list", "appsdl"); mk("Aplikacioni 2 (aparati i dytë)", appI2);
   mk("MAC adresa 2 (aparati i dytë)", inp("text", it.mac2, v => { it.mac2 = v.trim().toUpperCase(); }));
+  { const w = document.createElement("div"); w.className = "f wide"; const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.textContent = "↻ Merr emrin e programit + MAC (nga shënimi ose «" + (it.name || "") + " smart»)";
+    b.onclick = () => { const d = autoDev(it); let n = 0; if (!it.app && d.app) { it.app = d.app; n++; } if (!it.mac && d.mac) { it.mac = d.mac; n++; }
+      if (!n) { alert(it.app && it.mac ? "Programi dhe MAC janë tashmë të plotësuara." : "S'gjeta asgjë për «" + (it.name || "") + "» te shënimi ose te një abonim «" + (it.name || "") + " smart»."); return; }
+      sv(KEY, items); render(); };
+    w.appendChild(b); g.appendChild(w); }
   mk("Paneli", sel(allPanels().map(x => [x, x]), it.panel || "", v => { it.panel = v; addPanel(v); refreshPanels(); }));
   dateI = mk("Data e skadimit", inp("date", it.date, v => { if (v) it.date = v; else dateI.value = it.date; }));
   mk("Ora e skadimit", inp("time", it.time, v => { it.time = v || cfg.time; }));
@@ -1873,7 +2151,7 @@ function renderDashboard() {
 function render() {
   autoLink();
   updGoneTxt();
-  rowEls.clear(); fillApps(); renderSide(); updStat(); renderPills(); if (typeof updAlert === "function") updAlert(); if (location.hash === "#dashboard") renderDashboard();
+  rowEls.clear(); fillApps(); renderSide(); updStat(); renderPills(); if (typeof updAlert === "function") updAlert(); if (location.hash === "#dashboard") renderDashboard(); if (location.hash === "#dopio") renderDopio();
   const all = items.map(it => ({it, s: state(it)}));
   const soon = x => !x.s.over && daysLeft(x.it) <= 7;
   $("ch-all").textContent = "Të gjithë " + all.length;
@@ -2041,7 +2319,7 @@ $("addp").onclick = () => { const p = $("newp").value.trim(); if (p) { addPanel(
 function apps(x) { return [x.app, x.app2].filter(Boolean).join(" · "); }
 function macs(x) { return [x.mac, x.mac2].filter(Boolean).join(" · "); }
 function remindersJson() {
-  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || "", gt: x.gt || "", ym: x.ym || 0, own: x.own || []})), null, 2);
+  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || "", gt: x.gt || "", ym: x.ym || 0, pr: x.pr || "", own: x.own || []})), null, 2);
 }
 $("exp").onclick = () => {
   const box = $("expbox"); box.value = remindersJson(); box.style.display = "block"; box.focus(); box.select();
@@ -2071,6 +2349,7 @@ function adoptRemote(j) {
     if (x.bs) o.bs = x.bs;
     if (x.gt) o.gt = x.gt;
     if (x.ym) o.ym = x.ym;
+    if (x.pr) o.pr = x.pr;
     if (Array.isArray(x.own) && x.own.length) o.own = x.own;
     if (x.free) o.free = true;
     if (x.unpaid) o.unpaid = true;
@@ -2094,14 +2373,16 @@ function mergeRemote(j) {
   let add = 0, upd = 0;
   arr.forEach(x => {
     const r = {id: x.id || Date.now() + Math.random(), name: x.name || "", client: x.client || "", username: x.username || "", panel: x.panel || "", dual: !!x.dual, date: x.date, start: x.start || "", months: x.months || 0, time: x.time || cfg.time, note: x.note || "", app: x.app || "", mac: (x.mac || "").toUpperCase(), mac2: (x.mac2 || "").toUpperCase(), app2: x.app2 || "", mig: 1};
-    ["free", "unpaid", "falas", "pnm", "pnt", "cr", "bs"].forEach(k => { if (x[k]) r[k] = x[k]; });
+    ["free", "unpaid", "falas", "pnm", "pnt", "cr", "bs", "pr", "gt"].forEach(k => { if (x[k]) r[k] = x[k]; });
+    if (Array.isArray(x.own) && x.own.length) r.own = x.own;
     if (x.tp) { r.tp = x.tp; r.tpk = x.tpk || 0; }
     if (!r.date) return;
     const ex = items.find(y => y.id === r.id) || items.find(y => low(y.panel) === low(r.panel) && (r.username ? low(y.username) === low(r.username) : low(y.name) === low(r.name) && y.date === r.date));
     if (!ex) { if (isGone(r)) return; items.push(r); add++; return; }
     let ch = false;
     ["free", "unpaid", "falas"].forEach(k => { if (r[k] && !ex[k]) { ex[k] = true; ch = true; } });
-    ["client", "app", "mac", "app2", "mac2", "note", "start", "pnm", "pnt", "username", "bs"].forEach(k => { if (r[k] && !ex[k]) { ex[k] = r[k]; ch = true; } });
+    ["client", "app", "mac", "app2", "mac2", "note", "start", "pnm", "pnt", "username", "bs", "pr", "gt"].forEach(k => { if (r[k] && !ex[k]) { ex[k] = r[k]; ch = true; } });
+    if (r.own && !(ex.own && ex.own.length)) { ex.own = r.own; ch = true; }
     if (r.dual && !ex.dual) { ex.dual = true; ch = true; }
     if (r.tp && ex.tp && (r.tpk || 0) > (ex.tpk || 0)) { ex.tpk = r.tpk; ch = true; }
     if (r.cr && !ex.cr) { ex.cr = r.cr; ch = true; }
@@ -2350,14 +2631,44 @@ items.forEach(x => {
   else if (m && x.note && !rest) x.note = "";
 });
 if (mg) sv(KEY, items);
+/* ---------- emri i programit + MAC nga shënimi, ose nga abonimi «Emri smart» ---------- */
+const DEVRE = /(smart\s*one|smart\s*iptv|smarters|smart\s*stb|smart\s*tv|smart|ibo\s*(?:pro|player|tv)?|tivimate|xciptv|xtream|extreme|ott\s*(?:player|navigator)?|net\s*iptv|set\s*iptv|ss\s*iptv|lazy\s*iptv|flix\s*iptv|duplex|televizo|gse|iptv)/i;
+function devFrom(txt) {
+  txt = String(txt || "");
+  const m = txt.match(MACRE), known = [...new Set(items.map(x => x.app).filter(Boolean))].sort((a, b) => b.length - a.length);
+  const app = known.find(k => txt.toLowerCase().includes(k.toLowerCase())) || ((txt.replace(MACRE, "").match(DEVRE) || [])[0] || "");
+  const ap = app.trim();
+  return {mac: m ? m[0].toUpperCase().replace(/-/g, ":") : "", app: known.includes(ap) ? ap : ap.charAt(0).toUpperCase() + ap.slice(1)};
+}
+function autoDev(x) {
+  const out = {app: "", mac: "", from: ""};
+  [x.pnt, x.note, x.pnm].forEach(t => { if (!t) return; const d = devFrom(t); if (!out.mac && d.mac) { out.mac = d.mac; out.from = "shënimi"; } if (!out.app && d.app) { out.app = d.app; out.from = out.from || "shënimi"; } });
+  if (!out.app || !out.mac) {
+    const xn = (x.name || "").trim().toLowerCase();
+    const sib = xn.length >= 3 && items.find(y => { const yn = (y.name || "").trim().toLowerCase(); return y !== x && yn.length > xn.length && yn.startsWith(xn) && DEVRE.test(yn.slice(xn.length)); });
+    if (sib) { const d = devFrom(sib.name + " " + (sib.note || "") + " " + (sib.pnt || "")); const a = sib.app || d.app, mc = sib.mac || d.mac; if (!out.app && a) { out.app = a; out.from = "«" + sib.name + "»"; } if (!out.mac && mc) { out.mac = mc; out.from = out.from || "«" + sib.name + "»"; } }
+  }
+  return out;
+}
+function autoDevAll() {
+  let n = 0;
+  items.forEach(x => {
+    if ((x.app && x.mac) || (x.own && x.own.length) || x.id === needDev) return;
+    const d = autoDev(x);
+    if (!x.app && d.app) { x.app = d.app; n++; }
+    if (!x.mac && d.mac) { x.mac = d.mac; n++; }
+  });
+  if (n) { sv(KEY, items); render(); }
+  return n;
+}
 /* ---------- nisja ---------- */
 fillSelect($("m"), MONTHS.filter(x => x[0]).map(([v, l]) => [v, l]));
 segify($("m"));
 fillSelect($("cmonths"), MONTHS.filter(x => x[0]).map(([v, l]) => [v, l]));
 segify($("cmonths"));
 $("d").value = todayIso();
-applyCfg(); refreshPanels(); render(); showView();
-const pullAll = async () => { await pullNow(false); await pullLion(false); };
+applyCfg(); refreshPanels(); render(); showView(); autoDevAll();
+const pullAll = async () => { await pullNow(false); await pullLion(false); autoDevAll(); };
 pullAll();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) pullAll(); });
 setInterval(() => { if (!document.hidden) pullAll(); }, 120000);
