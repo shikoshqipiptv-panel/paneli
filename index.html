@@ -187,7 +187,7 @@ button.paybtn.ok{background:var(--green)}
 /* ---- Lion = portokalli, Mega = vjollcë ---- */
 :root{--lion:#ea580c;--mega:#7c3aed;--p3:#0891b2}
 @media (prefers-color-scheme:dark){:root{--lion:#fb923c;--mega:#a78bfa}}
-[data-p="lion"]{--pc:var(--lion)}[data-p="mega"]{--pc:var(--mega)}[data-p="p3"]{--pc:var(--p3)}
+[data-p="lion"]{--pc:var(--lion)}[data-p="mega"]{--pc:var(--mega)}[data-p="p3"]{--pc:var(--p3)}[data-p="lion2"]{--pc:#db2777}
 .item[data-p]{border-left:6px solid var(--pc)}
 .item[data-p] .head .c-panel{display:block;justify-self:start;padding:2px 12px;border-radius:999px;border:0;background:var(--pc);color:#fff;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .item[data-p] .head .c-panel:empty{display:none}
@@ -599,9 +599,9 @@ function histLog() {
     const now = hsnapOf(items), out = [], t = Date.now();
     for (const id in now) {
       const n = now[id], o = hsnap[id];
-      if (!o) { out.push({t, n: n.name, p: n.panel, a: "➕ U shtua · skadon " + hv("date", n.date)}); continue; }
+      if (!o) { out.push({t, i: id, n: n.name, p: n.panel, a: "➕ U shtua · skadon " + hv("date", n.date)}); continue; }
       const ch = Object.keys(HF).filter(k => n[k] !== o[k]).map(k => HF[k] + ": " + hv(k, o[k]) + " → " + hv(k, n[k]));
-      if (ch.length) out.push({t, n: n.name, p: n.panel, a: ch.join(" · ")});
+      if (ch.length) out.push({t, i: id, n: n.name, p: n.panel, a: ch.join(" · ")});
     }
     for (const id in hsnap) if (!now[id]) out.push({t, n: hsnap[id].name, p: hsnap[id].panel, a: "🗑 U fshi · skadonte më " + hv("date", hsnap[id].date)});
     hsnap = now;
@@ -775,9 +775,12 @@ function renew(it, mo) {
   it.start = base; it.months = mo; it.date = addMonths(base, mo);
   sv(KEY, items); render();
 }
+const LM = x => ["lion", "mega"].includes(pkey(x.panel));
+function autoLink() { const m = {}; items.forEach(x => { if (!LM(x)) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
+  Object.values(m).forEach(g => { if (new Set(g.map(x => pkey(x.panel))).size > 1) g.forEach(x => { if (!x.dual) x.dual = true; }); }); }
 const ckey = x => (x.client || x.name || "").trim().toLowerCase();
-const linked = it => !it.dual ? [] : items.filter(x => x !== it && x.dual && ckey(x) === ckey(it));
-const pkey = p => /lion/i.test(p || "") ? "lion" : /mega/i.test(p || "") ? "mega" : /orange/i.test(p || "") ? "p3" : "";
+const linked = it => !it.dual || !LM(it) ? [] : items.filter(x => x !== it && x.dual && LM(x) && ckey(x) === ckey(it));
+const pkey = p => /lion\s*2/i.test(p || "") ? "lion2" : /lion/i.test(p || "") ? "lion" : /mega/i.test(p || "") ? "mega" : /orange/i.test(p || "") ? "p3" : "";
 let editEl = null;   // kutia e modifikimit: rri brenda kartelës së abonimit që po modifikohet
 const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const isNew = it => !!it.cr && Date.now() - it.cr < 864e5;   // «NEW» për 24 orë
@@ -824,8 +827,8 @@ function refreshHead(el, it) {
   if (isNew(it)) { const nb = document.createElement("span"); nb.className = "pay nw"; nb.textContent = "NEW"; nmEl.appendChild(nb); }
   if (tpActive(it)) { const tb = document.createElement("span"); tb.className = "pay"; tb.style.setProperty("--c", "var(--amber)"); tb.textContent = "⏳ −" + tpMiss(it) + " d"; nmEl.appendChild(tb); }
   { /* ditë shtesë: abonim jo-Lion që mbaron pas mbarimit të Lion (viti nga fillimi i Lion) */
-    const lb = pkey(it.panel) !== "lion" && !state(it).over ? ([it, ...linked(it)].find(y => pkey(y.panel) === "lion" && y.start) || (it.bs ? {start: it.bs} : null)) : null;
-    if (lb) { const ex = Math.round((parse(it.date) - parse(addMonths(lb.start, 12))) / 864e5);
+    const lb = pkey(it.panel) !== primKey() && !state(it).over ? ([it, ...linked(it)].find(y => pkey(y.panel) === primKey() && y.start) || (it.bs ? {start: it.bs} : null)) : null;
+    if (lb) { const ex = Math.round((parse(it.date) - parse(addMonths(lb.start, planM(it)))) / 864e5);
       if (ex > 0) { const xb = document.createElement("span"); xb.className = "pay"; xb.style.setProperty("--c", "var(--green)"); xb.textContent = "＋" + ex + " d"; xb.title = "Ditë mbi mbarimin e Lion"; nmEl.appendChild(xb); } } }
   const cd = el.querySelector(".c-del"); cd.textContent = "";
   const rd = document.createElement("button"); rd.type = "button"; rd.className = "rdel"; rd.textContent = "🗑"; rd.title = "Fshi"; rd.setAttribute("aria-label", "Fshi abonentin");
@@ -936,12 +939,14 @@ function groupMsg(it) {
   return (it.client || it.name) + ": " + g.map(x => (x.panel || "?") + (x.free ? " (i lirë)" : "") + " " + daysTxt(x)).join(" · ");
 }
 /* ---- LION → MEGA: viti numërohet nga fillimi i Lion; Mega merr vetëm ditët që mungojnë për ta plotësuar vitin ---- */
+const primKey = () => pkey(localStorage.getItem("prim-v1") || "Lion") || "lion";
+const planM = it => [it, ...linked(it)].map(y => y.ym).find(Boolean) || 12;   // kohëzgjatja e zgjedhur (muaj) për çiftin Lion+Mega
 function yearPlan(it, panel, from) {
-  if (pkey(panel) === "lion") return null;                                  // baza është gjithmonë Lion
-  const b0 = [it, ...linked(it)].find(y => pkey(y.panel) === "lion" && y.start);
+  if (pkey(panel) === primKey()) return null;                               // baza është primari (Lion ose Mega)
+  const b0 = [it, ...linked(it)].find(y => pkey(y.panel) === primKey() && y.start);
   const base = b0 || (it.bs ? {start: it.bs, panel: "Lion"} : null);   // bs = kur filloi Lion-i që i kaloi dikujt tjetër
   if (!base) return null;
-  const end = addMonths(base.start, 12), days = Math.round((parse(end) - parse(from)) / 864e5);
+  const end = addMonths(base.start, planM(it)), days = Math.round((parse(end) - parse(from)) / 864e5);
   return days > 0 ? {base, end, days, time: base.time || cfg.time} : null;
 }
 /* dritare me disa zgjedhje (confirm() ka vetëm 2) */
@@ -972,9 +977,9 @@ function repRows(prim) {
   const mkOther = (o, endDate) => { const from = o.date > td ? o.date : td; return {label: pl(o), date: o.date, days: Math.max(daysLeft(o), 0), miss: dBetween(from, endDate)}; };
   /* 1) të lidhur (dopio) */
   const seen = new Set();
-  items.filter(x => x.dual).forEach(x => {
+  items.filter(x => x.dual && LM(x)).forEach(x => {
     const k = ckey(x); if (seen.has(k)) return; seen.add(k);
-    const g = items.filter(y => y.dual && ckey(y) === k); if (g.length < 2) return;
+    const g = items.filter(y => y.dual && LM(y) && ckey(y) === k); if (g.length < 2) return;
     g.forEach(y => used.add(y));
     const pr = g.filter(isP).sort((a, b) => b.date.localeCompare(a.date))[0] || g.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
     rows.push({kind: "dual", name: g[0].client || g[0].name, p: {label: pl(pr), date: pr.date, days: Math.max(daysLeft(pr), 0)}, others: g.filter(y => y !== pr).map(o => mkOther(o, pr.date))});
@@ -982,12 +987,12 @@ function repRows(prim) {
   /* 2) Lion iu dha dikujt tjetër: Mega mbetet; tregon kujt iu dha */
   items.filter(o => o.bs && !used.has(o) && !(o.dual && linked(o).length)).forEach(o => {
     used.add(o);
-    const end = addMonths(o.bs, 12), giver = items.find(x => x !== o && pkey(x.panel) === "lion" && x.start === o.bs);
+    const end = addMonths(o.bs, planM(o)), giver = items.find(x => x !== o && pkey(x.panel) === "lion" && x.start === o.bs);
     const who = o.gt || (giver ? (giver.name || giver.client) : "");
     rows.push({kind: "given", name: o.client || o.name, p: {label: "Lion", date: end, days: Math.max(dBetween(td, end), 0), note: "filloi " + fmt(o.bs) + " · iu dha: " + (who || "diku (s'është regjistruar)")}, others: [mkOther(o, end)]});
   });
   /* 3) mund të jenë i njëjti klient por nuk janë lidhur */
-  const lions = items.filter(x => !used.has(x) && pkey(x.panel) === "lion"), rest = items.filter(x => !used.has(x) && pkey(x.panel) !== "lion" && pkey(x.panel));
+  const lions = items.filter(x => !used.has(x) && pkey(x.panel) === "lion"), rest = items.filter(x => !used.has(x) && pkey(x.panel) === "mega");
   rest.forEach(o => {
     const on = nz(o.name), ou = nz(o.username);
     const m = lions.find(l => { const ln = nz(l.name); return ln && on && (ln === on || (ln.length >= 4 && on.length >= 4 && (ln.startsWith(on) || on.startsWith(ln)))) || (ou && nz(l.username) === ou); });
@@ -1080,7 +1085,7 @@ async function askGive(it, newName, fromName) {
   if (newName.trim().toLowerCase() === ckey(it)) return true;
   const old = it.client || it.name, lab = (it.panel || "Abonimi") + " i «" + old + "»";
   const giveTxt = "👤 Ia jap «" + newName + "» (klient i ri)";
-  const doGive = async () => { await orphanMega(it, oth); oth.forEach(o => { if (o.bs) o.gt = newName; }); it.client = ""; it.dual = false; delete it.free; clearDev(it); };
+  const doGive = async () => { it.own = (it.own || []).concat({n: old, to: todayIso(), t: it.start || ""}); await orphanMega(it, oth); oth.forEach(o => { if (o.bs) o.gt = newName; }); it.client = ""; it.dual = false; delete it.free; clearDev(it); };
   if (fromName && it.free) {
     const q = "🆓 " + lab + " është abonim i lirë.\nKe shkruar emrin «" + newName + "». Çfarë po bën?\n\n• Ia jap «" + newName + "»: abonimi kalon te klienti i ri; aplikacioni dhe MAC fshihen që t'i plotësosh ti.\n• Vetëm ndryshoj emrin: është i njëjti klient, po e korrigjoj." + (oth.length ? "\n\n" + groupMsg(it) : "");
     const a = await choose(q, [["give", giveTxt], ["rename", "✏️ Vetëm ndryshoj emrin", "ghost"], [null, "Anulo", "ghost"]]);
@@ -1105,6 +1110,39 @@ function applyRename(it, nv, both) {
   if (!both && grp.length && !it.client) it.client = it.name;
   it.name = nv;
   if (both) [it, ...grp].forEach(x => { x.name = nv; if (x.client && x.client.trim().toLowerCase() === old) x.client = nv; });
+}
+/* ---- HISTORIKU I DETAJUAR I NJË ABONIMI: kush e ka pasur, ku janë pjesët e tjera, sa ditë mungojnë ---- */
+function histDetail(it) {
+  const w = document.createElement("details"); w.style.cssText = "margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)";
+  const sm = document.createElement("summary"); sm.style.cssText = "cursor:pointer;font-weight:700"; sm.textContent = "🕘 Historiku i detajuar"; w.appendChild(sm);
+  const td = todayIso(), pk = primKey(), rows = [];
+  const add = (k, v, c) => rows.push([k, v, c]);
+  add("Abonimi", (it.panel || "?") + " · filloi " + (it.start ? fmt(it.start) : "—") + " · skadon " + fmt(it.date) + " (" + daysTxt(it) + ")");
+  (it.own || []).forEach(o => add("Pronari i mëparshëm", "«" + o.n + "» deri " + fmt(o.to)));
+  if (it.own && it.own.length) add("Tani", "«" + (it.client || it.name) + "»");
+  const g = [it, ...linked(it)], base = g.find(y => pkey(y.panel) === pk && y.start) || (it.bs ? {start: it.bs, panel: "Lion"} : null);
+  linked(it).forEach(o => add("I lidhur me", (o.panel || "?") + " · skadon " + fmt(o.date) + " (" + daysTxt(o) + ")"));
+  if (base) {
+    const end = addMonths(base.start, planM(it));
+    add("Viti nga " + (base.panel || "primari"), "filloi " + fmt(base.start) + " → mbaron " + fmt(end));
+    g.filter(y => pkey(y.panel) !== pk && !(it.bs && y === it && !linked(it).length && false)).forEach(y => { if (y.panel === base.panel) return; const m = Math.round((parse(end) - parse(y.date > td ? y.date : td)) / 864e5); add((y.panel || "?") + " " + (m > 0 ? "mungojnë" : "viti i plotë"), m > 0 ? m + " ditë (" + mdBetween(y.date > td ? y.date : td, end) + ") për ta plotësuar vitin" : "ka arritur fundin e vitit", m > 0 ? "var(--red)" : "var(--green)"); });
+  }
+  if (it.bs && !linked(it).length) {
+    const gv = items.find(x => x !== it && pkey(x.panel) === "lion" && x.start === it.bs);
+    add("Lion i këtij abonimi", "filloi " + fmt(it.bs) + " · iu dha: " + (it.gt || (gv ? gv.name : "diku (s'është regjistruar)")));
+  }
+  items.filter(o => o !== it && o.bs && it.start && o.bs === it.start && pkey(o.panel) !== "lion").forEach(o => {
+    const m = Math.round((parse(addMonths(it.start, planM(o))) - parse(o.date > td ? o.date : td)) / 864e5);
+    add("Pjesa tjetër e vitit", (o.panel || "?") + " te «" + (o.client || o.name) + "» · skadon " + fmt(o.date) + (m > 0 ? " · mungojnë " + m + " ditë" : ""), m > 0 ? "var(--red)" : "");
+  });
+  const ev = ld(HK, []).filter(e => e.i != null ? String(e.i) === String(it.id) : (e.n === it.name && e.p === it.panel)).reverse();
+  const box = document.createElement("div"); box.style.cssText = "margin-top:8px;display:flex;flex-direction:column;gap:6px";
+  rows.forEach(([k, v, c]) => { const r = document.createElement("div"); r.style.cssText = "display:flex;gap:10px;font-size:14px"; const a = document.createElement("span"); a.style.cssText = "flex:0 0 38%;color:var(--muted)"; a.textContent = k; const b = document.createElement("span"); b.style.cssText = "font-weight:600" + (c ? ";color:" + c : ""); b.textContent = v; r.append(a, b); box.appendChild(r); });
+  if (ev.length) {
+    const h = document.createElement("div"); h.className = "meta"; h.style.cssText = "margin-top:8px;font-weight:700"; h.textContent = "Ndryshimet"; box.appendChild(h);
+    ev.slice(0, 40).forEach(e => { const d = new Date(e.t), r = document.createElement("div"); r.style.cssText = "font-size:13px;border-left:3px solid var(--line);padding-left:8px"; r.textContent = fmt(iso(d)) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()) + " · " + e.a; box.appendChild(r); });
+  }
+  w.appendChild(box); return w;
 }
 function buildEditor(it, box) {
   box.innerHTML = "";
@@ -1183,6 +1221,9 @@ function buildEditor(it, box) {
   const dt = document.createElement("span"); dt.style.fontWeight = "600"; dt.textContent = "🔗 Abonim i dyfishtë (lidhet me panelin tjetër të të njëjtit klient)";
   const dh = document.createElement("span"); dh.className = "meta"; dh.style.cssText = "flex-basis:100%;margin:0";
   const dHint = () => { dh.textContent = !it.dual ? "" : linked(it).length ? "Lidhur: " + groupMsg(it) : "S'u gjet abonim tjetër me emrin «" + (it.client || it.name) + "» që ka tick. Shtoje me butonin ➕ më poshtë ose vendos të njëjtin emër te tjetri."; };
+  const ysel = document.createElement("select"); ysel.style.cssText = "width:auto;min-height:36px";
+  [[0, "Kohëzgjatja: 1 vit (parazgjedhje)"], [6, "6 muaj"], [12, "1 vit"], [18, "1 vit e 6 muaj"], [24, "2 vjet"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; if ((it.ym || 0) === v) o.selected = true; ysel.appendChild(o); });
+  ysel.onchange = () => { const v = +ysel.value; [it, ...linked(it)].forEach(y => { if (v) y.ym = v; else delete y.ym; }); sv(KEY, items); render(); };
   dc.addEventListener("change", () => {
     it.dual = dc.checked; if (!it.dual) delete it.dual;
     if (it.dual) items.forEach(x => { if (x !== it && ckey(x) === ckey(it) && x.panel !== it.panel) x.dual = true; });
@@ -1198,7 +1239,7 @@ function buildEditor(it, box) {
       ds.appendChild(lb);
     });
   }
-  dw.append(dc, dt, dh, ds); g.appendChild(dw);
+  dw.append(dc, dt, dh, ds); if (it.dual && linked(it).length) dw.insertBefore(ysel, ds); g.appendChild(dw);
   const ci = document.createElement("input"); ci.type = "text"; ci.setAttribute("list", "clientsdl"); ci.autocapitalize = "none";
   ci.value = it.client || ""; ci.placeholder = it.name;
   ci.addEventListener("change", async () => {
@@ -1325,6 +1366,7 @@ function buildEditor(it, box) {
   const d = document.createElement("button"); d.className = "del"; d.textContent = "🗑 Fshi abonentin";
   d.onclick = () => delItem(it);
   b.appendChild(d);
+  box.appendChild(histDetail(it));
   box.appendChild(b);
 }
 /* ---------- totali + krahasimi me GitHub ---------- */
@@ -1401,6 +1443,7 @@ function ftCycle() {
 setTimeout(ftCycle, 3500); setInterval(ftCycle, 14000);
 let expOpen = false;
 function render() {
+  autoLink();
   updGoneTxt();
   rowEls.clear(); fillApps(); renderSide(); updStat(); if (typeof updAlert === "function") updAlert();
   const all = items.map(it => ({it, s: state(it)}));
@@ -1570,7 +1613,7 @@ $("addp").onclick = () => { const p = $("newp").value.trim(); if (p) { addPanel(
 function apps(x) { return [x.app, x.app2].filter(Boolean).join(" · "); }
 function macs(x) { return [x.mac, x.mac2].filter(Boolean).join(" · "); }
 function remindersJson() {
-  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || "", gt: x.gt || ""})), null, 2);
+  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || "", gt: x.gt || "", ym: x.ym || 0, own: x.own || []})), null, 2);
 }
 $("exp").onclick = () => {
   const box = $("expbox"); box.value = remindersJson(); box.style.display = "block"; box.focus(); box.select();
@@ -1599,6 +1642,8 @@ function adoptRemote(j) {
       dual: !!x.dual, date: x.date, start: x.start || "", months: x.months || 0, time: x.time || cfg.time, note: x.note || "", app: x.app || "", mac: (x.mac || "").toUpperCase(), mac2: (x.mac2 || "").toUpperCase(), app2: x.app2 || "", mig: 1};
     if (x.bs) o.bs = x.bs;
     if (x.gt) o.gt = x.gt;
+    if (x.ym) o.ym = x.ym;
+    if (Array.isArray(x.own) && x.own.length) o.own = x.own;
     if (x.free) o.free = true;
     if (x.unpaid) o.unpaid = true;
     if (x.falas) o.falas = true;
