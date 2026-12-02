@@ -654,6 +654,30 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 .extra-fields[open]>summary:after{content:"−"}
 .extra-fields summary span{font-weight:400;color:var(--muted);margin-left:5px}
 .extra-grid{margin-top:14px}
+.newsub .f.big{margin-bottom:14px;font-size:14px;font-weight:600;color:var(--text)}
+.newsub .f.big small{font-weight:400;color:var(--muted)}
+.newsub .f.big input{font-size:17px;padding:12px}
+.newsub .f.big .seg{margin-top:2px}
+.newsub .grid.two{grid-template-columns:1fr 1fr}
+.appchips{display:flex;flex-wrap:wrap;gap:8px}
+.appchips:empty{display:none}
+.appchips button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:14px;background:transparent;color:var(--text);border:1px solid var(--line)}
+.appchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.addbig{width:100%;min-height:52px;font-size:17px;margin-top:6px}
+.xgroup{margin-bottom:16px}
+.xgroup .xt{font-weight:700;font-size:13px;margin-bottom:8px;color:var(--text)}
+.xgroup .xt small{font-weight:400;color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:13px;color:var(--text)}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+.chk small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.importbox{margin-top:16px}
+.editmain>.f{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--text)}
+.editmain>.f:nth-child(n+5){grid-column:auto}
+.editmain input,.editmain select{font-size:16px}
+.renewrow{margin:12px 0}
+.renewrow .xt{font-weight:700;font-size:13px;margin-bottom:8px}
+.edit-extra>summary{font-size:14px}
+
 .edit-extra{width:100%;box-sizing:border-box}
 .edit-extra .grid{margin-top:12px}
 .ktrans{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--line);background:var(--bg)}
@@ -790,40 +814,66 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 
 <section id="v-krijo" class="view">
   <h1>Krijo abonim</h1>
-  <div class="card">
-    <div class="grid">
-      <label class="f">Emri<input id="n" placeholder="p.sh. Paolo"></label>
-      <label class="f">Username<input id="u" autocapitalize="none"></label>
+  <div class="card newsub">
+    <label class="f big">Emri i abonentit<input id="n" placeholder="p.sh. Paolo" autocomplete="off"></label>
+
+    <div class="f big"><span>Aplikacioni <small>(zgjidh nga lista ose shkruaj)</small></span>
+      <div id="appchips" class="appchips"></div>
+      <input id="ap" list="appsdl" placeholder="p.sh. Smart IPTV" autocapitalize="none" autocomplete="off">
+    </div>
+
+    <label class="f big">MAC adresa<input id="mc" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none" autocomplete="off" inputmode="text"></label>
+
+    <div class="f big"><span>Sa kohë</span><select id="m"></select></div>
+
+    <div class="grid two">
       <label class="f">Paneli<select id="p"></select></label>
-      <label class="f">Data e krijimit (fillimit)<input id="d" type="date"></label>
-      <label class="f">Kohëzgjatja<select id="m"></select></label>
+      <label class="f">Filloi më<input id="d" type="date"></label>
     </div>
-    <details class="extra-fields"><summary>⚙ Të dhëna shtesë <span>ora, aplikacion, MAC, pajisje të dyta, kujtesa</span></summary>
-    <div class="grid extra-grid">
-      <label class="f">Ora e skadimit<input id="h" type="time"></label>
-      <label class="f">Aplikacioni<input id="ap" list="appsdl" placeholder="p.sh. SmartOne" autocapitalize="none"></label>
-      <label class="f">MAC adresa<input id="mc" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none"></label>
-      <label class="f">Aplikacioni 2 (aparati i dytë, opsionale)<input id="ap2" list="appsdl" placeholder="p.sh. Smart IPTV" autocapitalize="none"></label>
-      <label class="f">MAC 2 (aparati i dytë, opsionale)<input id="mc2" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none"></label>
-      <label class="f wide" style="flex-direction:row;align-items:center;gap:8px"><input id="du" type="checkbox" style="width:22px;height:22px">🔗 Është edhe në panel tjetër (lidhet me abonimin tjetër me të njëjtin emër)</label>
-      <div id="dualopts" class="wide" style="display:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"></div>
-      <label class="f wide" style="flex-direction:row;align-items:center;gap:8px"><input id="tp" type="checkbox" style="width:22px;height:22px">⏳ Abonim i shkurtër (e plotësoj me muaj më vonë, me kujtesë në alert + Telegram)</label>
-      <label class="f" id="tpdw" style="display:none">Ditë gjithsej (p.sh. 344)<input id="tpd" type="number" min="1" max="364" value="344"></label>
-      <label class="f wide">Shënim (opsionale)<input id="t"></label>
-    </div>
-    </details>
+
     <div id="prev" class="meta" style="margin:10px 0"></div>
-    <button id="add">Shto</button>
+
+    <details class="extra-fields"><summary>Opsione të tjera <span>(nuk është e detyrueshme)</span></summary>
+      <div class="extra-grid">
+        <div class="xgroup">
+          <div class="xt">Të dhëna të abonentit</div>
+          <div class="grid">
+            <label class="f">Username<input id="u" autocapitalize="none" autocomplete="off"></label>
+            <label class="f">Ora kur skadon<input id="h" type="time"></label>
+            <label class="f wide">Shënim<input id="t" placeholder="çfarëdo gjë që do ta kujtosh"></label>
+          </div>
+        </div>
+
+        <div class="xgroup">
+          <div class="xt">Aparati i dytë <small>(vetëm nëse ka dy televizorë/aparate)</small></div>
+          <div class="grid">
+            <label class="f">Aplikacioni i aparatit të dytë<input id="ap2" list="appsdl" placeholder="p.sh. Smart IPTV" autocapitalize="none" autocomplete="off"></label>
+            <label class="f">MAC i aparatit të dytë<input id="mc2" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none" autocomplete="off"></label>
+          </div>
+        </div>
+
+        <div class="xgroup">
+          <div class="xt">Raste të veçanta</div>
+          <label class="chk"><input id="du" type="checkbox"><span><b>Ka abonim edhe në panel tjetër</b><small>I lidh me abonimin tjetër me të njëjtin emër (p.sh. Lion + Mega).</small></span></label>
+          <div id="dualopts" style="display:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:8px"></div>
+          <label class="chk"><input id="tp" type="checkbox"><span><b>Abonim i shkurtër (më pak se 1 vit)</b><small>E plotëson me muaj më vonë; programi të kujton në alarm dhe Telegram.</small></span></label>
+          <label class="f" id="tpdw" style="display:none;margin-top:8px">Sa ditë gjithsej (p.sh. 344)<input id="tpd" type="number" min="1" max="364" value="344"></label>
+        </div>
+      </div>
+    </details>
+
+    <button id="add" class="addbig">Shto abonimin</button>
     <span id="addmsg" class="meta" style="margin-left:8px"></span>
   </div>
 
-  <h2>📥 Importo shumë njëherësh</h2>
-  <div class="card">
+  <details class="extra-fields importbox"><summary>📥 Importo shumë abonime njëherësh <span>(e avancuar)</span></summary>
+    <div style="margin-top:12px">
     <p class="meta" style="margin-top:0">Një rresht për abonent: <b>emri; username; paneli; data e krijimit; muaj OSE data e skadimit; shënim; aplikacioni; MAC; MAC 2; aplikacioni 2</b><br>P.sh. <code>Paolo; xjhffahsd; Lion; 09.11.2026; 6</code> ose <code>Shoku Takut; username; Lion; ; 01-11-2027; shënim</code>. Për 1 vit shkruaj 12.</p>
     <textarea id="impbox" rows="6" placeholder="Paolo; xjhffahsd; Lion; 09.11.2026; 6"></textarea>
     <button id="imp" style="margin-top:8px">Importo</button>
     <p id="impmsg" class="meta"></p>
-  </div>
+    </div>
+  </details>
 </section>
 
 <section id="v-historiku" class="view">
@@ -1382,7 +1432,7 @@ function segify(sel) {
   sel.style.display = "none"; sel.after(box);
   sel._sync = () => {
     box.innerHTML = "";
-    [...sel.options].filter(o => +o.value > 0).sort((a, b) => b.value - a.value).forEach(o => {
+    [...sel.options].filter(o => +o.value > 0).sort((a, b) => a.value - b.value).forEach(o => {
       const b = document.createElement("button"); b.type = "button"; b.textContent = o.textContent; b.className = String(o.value) === sel.value ? "on" : "";
       b.onclick = e => { e.preventDefault(); sel.value = o.value; sel.dispatchEvent(new Event("input", {bubbles: true})); sel.dispatchEvent(new Event("change", {bubbles: true})); sel._sync(); };
       box.appendChild(b);
@@ -1425,6 +1475,27 @@ function refreshHead(el, it) {
   const st = el.querySelector(".c-state"); st.textContent = fr ? "I LIRË · " + t : t; st.style.color = fr ? "var(--accent)" : s.c;
 }
 function fillApps() { $("appsdl").innerHTML = [...new Set(items.map(x => x.app).filter(Boolean))].map(x => '<option value="' + esc(x) + '">').join(""); }
+function topApps() { const cnt = {}; items.forEach(x => { if (x.app) cnt[x.app] = (cnt[x.app] || 0) + 1; }); return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8); }
+let editMoreOpen = false;
+function fillAppChips() {
+  const box = $("appchips"); if (!box) return;
+  box.innerHTML = "";
+  topApps().forEach(name => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = name;
+    b.onclick = () => { $("ap").value = $("ap").value === name ? "" : name; markAppChips(); };
+    box.appendChild(b);
+  });
+  markAppChips();
+}
+function markAppChips() { const v = $("ap").value.trim().toLowerCase(); [...$("appchips").children].forEach(b => b.classList.toggle("on", b.textContent.toLowerCase() === v)); }
+$("ap").addEventListener("input", markAppChips);
+/* MAC: shkruan vetëm shkronjat/numrat, vendos vetë ":" dhe shkronja të mëdha */
+function macFmt(el) {
+  const raw = el.value; if (!/^[0-9a-fA-F:\-\s.]*$/.test(raw)) return;
+  const h = raw.replace(/[^0-9a-fA-F]/g, "").toUpperCase().slice(0, 12);
+  el.value = h.match(/.{1,2}/g) ? h.match(/.{1,2}/g).join(":") : "";
+}
+["mc", "mc2"].forEach(i => $(i).addEventListener("input", e => { if (e.inputType && e.inputType.startsWith("delete")) return; macFmt(e.target); }));
 const rowEls = new Map();
 function fillInfo(it) {
   const info = $("sinfo"); if (!info) return;
@@ -1945,16 +2016,16 @@ function buildEditor(it, box) {
     if (!r) { ni.value = it.name; return; }
     applyRename(it, nv, r === "both"); sv(KEY, items); render();
   });
-  mk("Emri", ni);
+  mk("Emri i abonentit", ni);
   const fw = document.createElement("label"); fw.className = "f wide"; fw.style.cssText = "flex-direction:row;align-items:center;gap:8px";
   const fc = document.createElement("input"); fc.type = "checkbox"; fc.checked = !!it.free; fc.style.cssText = "width:22px;height:22px";
   const ft = document.createElement("span"); ft.style.fontWeight = "600";
-  const fi = () => { ft.textContent = it.free ? "Abonim i lirë: mbeten " + Math.max(daysLeft(it), 0) + " ditë (deri më " + fmt(it.date) + "). Për t'ia dhënë një klienti: hiq tick-un dhe ndrysho emrin." : "Abonim i lirë (përdoret për klient tjetër)"; };
+  const fi = () => { ft.textContent = it.free ? "Abonim i lirë: mbeten " + Math.max(daysLeft(it), 0) + " ditë (deri më " + fmt(it.date) + "). Për t'ia dhënë një klienti: hiq tick-un dhe ndrysho emrin." : "Abonim i lirë, pa klient (ia jap dikujt më vonë)"; };
   fc.addEventListener("change", () => { it.free = fc.checked; if (!it.free) delete it.free; fi(); sv(KEY, items); render(); });
   fi(); fw.append(fc, ft); g.appendChild(fw);
   const dw = document.createElement("label"); dw.className = "f wide"; dw.style.cssText = "flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap";
   const dc = document.createElement("input"); dc.type = "checkbox"; dc.checked = !!it.dual; dc.style.cssText = "width:22px;height:22px";
-  const dt = document.createElement("span"); dt.style.fontWeight = "600"; dt.textContent = "🔗 Abonim i dyfishtë (lidhet me panelin tjetër të të njëjtit klient)";
+  const dt = document.createElement("span"); dt.style.fontWeight = "600"; dt.textContent = "Ka abonim edhe në panel tjetër (Lion + Mega)";
   const dh = document.createElement("span"); dh.className = "meta"; dh.style.cssText = "flex-basis:100%;margin:0";
   const dHint = () => { dh.textContent = !it.dual ? "" : linked(it).length ? "Lidhur: " + groupMsg(it) : "S'u gjet abonim tjetër me emrin «" + (it.client || it.name) + "» që ka tick. Shtoje me butonin ➕ më poshtë ose vendos të njëjtin emër te tjetri."; };
   const ysel = document.createElement("select"); ysel.style.cssText = "width:auto;min-height:36px";
@@ -1983,45 +2054,54 @@ function buildEditor(it, box) {
     if (!(await askGive(it, nv || it.name))) { ci.value = it.client || ""; return; }
     it.client = nv; sv(KEY, items); render();
   });
-  mk("Klienti (shkruaj të njëjtin emër në Lion dhe Mega për t'i lidhur)", ci, "wide");
+  mk("Emri i klientit për lidhje (shkruaj të njëjtin emër në Lion dhe Mega)", ci, "wide");
   $("clientsdl").innerHTML = [...new Set(items.map(x => x.client || x.name))].map(x => '<option value="' + x.replace(/"/g, "&quot;") + '">').join("");
   mk("Username", inp("text", it.username, v => { it.username = v.trim(); }));
   const appI = inp("text", it.app, v => { it.app = v.trim(); }); appI.setAttribute("list", "appsdl"); mk("Aplikacioni", appI);
+  { const ac = document.createElement("div"); ac.className = "appchips";
+    const mark = () => [...ac.children].forEach(b => b.classList.toggle("on", b.textContent.toLowerCase() === appI.value.trim().toLowerCase()));
+    topApps().forEach(name => { const b = document.createElement("button"); b.type = "button"; b.textContent = name;
+      b.onclick = () => { appI.value = name; it.app = name; save(); mark(); }; ac.appendChild(b); });
+    appI.addEventListener("input", mark); mark(); appI.parentNode.insertBefore(ac, appI); }
   if (needDev === it.id) { needDev = null; appI.placeholder = "← plotëso aplikacionin e klientit të ri"; appI.style.borderColor = "var(--amber)"; setTimeout(() => appI.focus(), 80); }
-  mk("MAC adresa", inp("text", it.mac, v => { it.mac = v.trim().toUpperCase(); }));
-  const appI2 = inp("text", it.app2, v => { it.app2 = v.trim(); }); appI2.setAttribute("list", "appsdl"); mk("Aplikacioni 2 (aparati i dytë)", appI2);
-  mk("MAC adresa 2 (aparati i dytë)", inp("text", it.mac2, v => { it.mac2 = v.trim().toUpperCase(); }));
+  { const m1 = inp("text", it.mac, v => { it.mac = v.trim().toUpperCase(); }); m1.addEventListener("input", e => { if (!(e.inputType || "").startsWith("delete")) macFmt(m1); }); mk("MAC adresa", m1); }
+  const appI2 = inp("text", it.app2, v => { it.app2 = v.trim(); }); appI2.setAttribute("list", "appsdl"); mk("Aplikacioni i aparatit të dytë", appI2);
+  { const m2 = inp("text", it.mac2, v => { it.mac2 = v.trim().toUpperCase(); }); m2.addEventListener("input", e => { if (!(e.inputType || "").startsWith("delete")) macFmt(m2); }); mk("MAC i aparatit të dytë", m2); }
   { const w = document.createElement("div"); w.className = "f wide"; const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.textContent = "↻ Merr emrin e programit + MAC (nga shënimi ose «" + (it.name || "") + " smart»)";
     b.onclick = () => { const d = autoDev(it); let n = 0; if (!it.app && d.app) { it.app = d.app; n++; } if (!it.mac && d.mac) { it.mac = d.mac; n++; }
       if (!n) { alert(it.app && it.mac ? "Programi dhe MAC janë tashmë të plotësuara." : "S'gjeta asgjë për «" + (it.name || "") + "» te shënimi ose te një abonim «" + (it.name || "") + " smart»."); return; }
       sv(KEY, items); render(); };
     w.appendChild(b); g.appendChild(w); }
   mk("Paneli", sel(allPanels().map(x => [x, x]), it.panel || "", v => { it.panel = v; addPanel(v); refreshPanels(); }));
-  dateI = mk("Data e skadimit", inp("date", it.date, v => { if (v) it.date = v; else dateI.value = it.date; }));
-  mk("Ora e skadimit", inp("time", it.time, v => { it.time = v || cfg.time; }));
-  startI = mk("Data e krijimit", inp("date", it.start, v => { it.start = v; recalc(); }));
+  dateI = mk("Skadon më", inp("date", it.date, v => { if (v) it.date = v; else dateI.value = it.date; }));
+  mk("Ora kur skadon", inp("time", it.time, v => { it.time = v || cfg.time; }));
+  startI = mk("Filloi më", inp("date", it.start, v => { it.start = v; recalc(); }));
   /* abonim ekzistues pa fillim: fillimi = skadimi minus kohëzgjatja (skadimi nuk ndryshon, pa pyetje e pa kujtesë) */
   { const fb = document.createElement("div"); fb.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
     [[1, "1 muaj"], [3, "3 muaj"], [6, "6 muaj"], [12, "1 vit"]].forEach(([m, l]) => {
       const x = document.createElement("button"); x.type = "button"; x.className = "ghost"; x.style.cssText = "min-height:0;padding:6px 10px;font-size:14px"; x.textContent = l;
       x.onclick = () => { if (!it.date) return; it.months = m; it.start = addMonths(it.date, -m); startI.value = it.start; save(); sv(KEY, items); render(); };
       fb.appendChild(x); });
-    const w = document.createElement("div"); w.className = "f wide"; const sp = document.createElement("span"); sp.textContent = "Fillimi nga skadimi: skadimi minus… (vetëm vendos fillimin)"; w.append(sp, fb); g.appendChild(w); }
+    const w = document.createElement("div"); w.className = "f wide"; const sp = document.createElement("span"); sp.textContent = "Vendos datën e fillimit nga skadimi (skadimi minus…)"; w.append(sp, fb); g.appendChild(w); }
   const mopts = MONTHS.some(x => x[0] === it.months) ? MONTHS : [...MONTHS, [it.months, it.months + " muaj"]];
-  monI = mk("Kohëzgjatja (kliko: 1 vit / 6 muaj / 3 muaj / 1 muaj)", sel(mopts, it.months || 0, v => { it.months = +v; if (!autoTp()) recalcStart(); }));
+  monI = mk("Sa kohë", sel(mopts, it.months || 0, v => { it.months = +v; if (!autoTp()) recalcStart(); }));
   segify(monI);
   const gtI = inp("text", it.gt, v => { it.gt = v.trim(); if (!it.gt) delete it.gt; }); gtI.setAttribute("list", "clientsdl"); gtI.placeholder = "p.sh. emri i personit që e ka marrë";
-  mk("Ia dhashë kujt (kush e ka këtë abonim)", gtI, "wide");
+  mk("Ia dhashë kujt", gtI, "wide");
   const ta = document.createElement("textarea"); ta.rows = 2; ta.value = it.note || "";
   ta.addEventListener("change", () => { it.note = ta.value.trim(); save(); });
   mk("Shënim", ta, "wide");
-  const extraTerms = ["Klienti (shkruaj", "Aplikacioni", "MAC adresa", "Ora e skadimit", "Data e krijimit", "Fillimi nga skadimi", "Shënim", "Aplikacioni 2", "MAC adresa 2"];
-  const extra = document.createElement("details"); extra.className = "extra-fields edit-extra";
-  const sm = document.createElement("summary"); sm.textContent = "⚙ Të dhëna shtesë · aplikacion, MAC, pajisje dhe shënime"; extra.appendChild(sm);
-  const eg = document.createElement("div"); eg.className = "grid"; extra.appendChild(eg);
-  [...g.children].forEach(w => { const label = (w.querySelector("span")?.textContent || "").trim(); if (extraTerms.some(t => label.startsWith(t))) eg.appendChild(w); });
-  box.appendChild(g);
-  if (eg.children.length) box.appendChild(extra);
+  const lab = w => (w.querySelector("span") && w.querySelector("span").textContent || "").trim();
+  const gm = document.createElement("div"); gm.className = "grid editmain";
+  const kids = [...g.children];
+  ["Emri i abonentit", "Aplikacioni", "MAC adresa", "Sa kohë", "Skadon më", "Paneli"].forEach(t => { const w = kids.find(x => lab(x) === t); if (w) gm.appendChild(w); });
+  const extra = document.createElement("details"); extra.className = "extra-fields edit-extra"; extra.open = editMoreOpen;
+  extra.addEventListener("toggle", () => { editMoreOpen = extra.open; });
+  const sm = document.createElement("summary"); sm.innerHTML = "Opsione të tjera <span>(klienti, aparati i dytë, shënim, kopjo, kalendar…)</span>"; extra.appendChild(sm);
+  const eb = document.createElement("div"); extra.appendChild(eb);
+  const eg = document.createElement("div"); eg.className = "grid"; eb.appendChild(eg);
+  kids.forEach(w => { if (!gm.contains(w)) eg.appendChild(w); });
+  box.appendChild(gm);
   const sumEl = document.createElement("div");
   sumEl.style.cssText = "padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:10px;font-weight:600;background:var(--bg)";
   function updSum() {
@@ -2068,13 +2148,16 @@ function buildEditor(it, box) {
     });
     if (cps.length > 1) { const x = document.createElement("button"); x.type = "button"; x.className = "ghost"; x.textContent = "→ Të gjitha"; x.onclick = () => doCopy(cps); cbt.appendChild(x); }
     const cm = document.createElement("div"); cm.className = "meta"; cm.style.margin = "8px 0 0"; cm.textContent = copyMsg; copyMsg = "";
-    cb.append(ct, ck, cbt, cm); box.appendChild(cb);
+    cb.append(ct, ck, cbt, cm); eb.appendChild(cb);
   }
 
   const b = document.createElement("div"); b.className = "btns";
-  [[1, "+1 muaj"], [3, "+3 muaj"], [6, "+6 muaj"], [12, "+1 vit"]].forEach(([m, l]) => {
-    const x = document.createElement("button"); x.className = "ghost"; x.textContent = "Rinovo " + l; x.onclick = () => renew(it, m); b.appendChild(x);
-  });
+  const rb = document.createElement("div"); rb.className = "renewrow";
+  { const rt = document.createElement("div"); rt.className = "xt"; rt.textContent = "Rinovo abonimin"; rb.appendChild(rt);
+    const rr = document.createElement("div"); rr.className = "seg";
+    [[1, "+1 muaj"], [3, "+3 muaj"], [6, "+6 muaj"], [12, "+1 vit"]].forEach(([m, l]) => {
+      const x = document.createElement("button"); x.type = "button"; x.textContent = l; x.onclick = () => renew(it, m); rr.appendChild(x);
+    }); rb.appendChild(rr); }
   linked(it).forEach(o => {
     const x = document.createElement("button"); x.className = "ghost"; x.textContent = "Hap " + (o.panel || "?") + " · " + fmt(o.date);
     x.onclick = () => { openId = o.id; render(); }; b.appendChild(x);
@@ -2109,14 +2192,16 @@ function buildEditor(it, box) {
   const a = document.createElement("a"); a.className = "btn ghost"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Në kalendar";
   a.onclick = () => { a.href = calUrl(it); };
   a.href = calUrl(it); b.appendChild(a);
+  const fin = document.createElement("div"); fin.className = "btns";
   const cl = document.createElement("button"); cl.className = "ghost"; cl.textContent = "Mbyll";
   cl.onclick = () => { editing = false; render(); };
-  b.appendChild(cl);
+  fin.appendChild(cl);
   const d = document.createElement("button"); d.className = "del"; d.textContent = "🗑 Fshi abonentin";
   d.onclick = () => delItem(it);
-  b.appendChild(d);
-  box.appendChild(histDetail(it));
-  box.appendChild(b);
+  fin.appendChild(d);
+  eb.appendChild(b);
+  eb.appendChild(histDetail(it));
+  box.append(rb, extra, fin);
 }
 /* ---------- totali + krahasimi me GitHub ---------- */
 const counts = a => { const by = {}; a.forEach(x => { const p = x.panel || "?"; by[p] = (by[p] || 0) + 1; }); return {n: a.length, by, fal: a.filter(x => x.falas).length, up: a.filter(x => x.unpaid).length, fr: a.filter(x => x.free).length}; };
@@ -2227,7 +2312,7 @@ function renderDashboard() {
 function render() {
   autoLink();
   updGoneTxt();
-  rowEls.clear(); fillApps(); renderSide(); updStat(); renderPills(); if (typeof updAlert === "function") updAlert(); if (location.hash === "#dashboard") renderDashboard(); if (location.hash === "#dopio") renderDopio();
+  rowEls.clear(); fillApps(); fillAppChips(); renderSide(); updStat(); renderPills(); if (typeof updAlert === "function") updAlert(); if (location.hash === "#dashboard") renderDashboard(); if (location.hash === "#dopio") renderDopio();
   const all = items.map(it => ({it, s: state(it)}));
   const soon = x => !x.s.over && daysLeft(x.it) <= 7;
   $("ch-all").textContent = "Të gjithë " + all.length;
