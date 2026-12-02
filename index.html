@@ -582,6 +582,22 @@ a.btn.dash-cta:hover{background:#2e5bc0}
   .chip.freechip{min-height:56px}
   .chip.freechip.has{min-height:84px}
 }
+
+.primbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #e7ebf2;border-radius:14px;background:#fff}
+.primbar>span{font-size:12px;font-weight:800;color:#68758a;letter-spacing:.02em}
+.primbar button{min-height:38px;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:700}
+.primbar button.on{background:#edf3ff;color:#315fca;border-color:#bcd0fb;box-shadow:0 0 0 2px rgba(55,105,214,.12)}
+.primbar small{flex:1 1 100%;font-size:11px;color:#97a1b0}
+.pnlpills{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pnlpills::-webkit-scrollbar{display:none}
+.pnlpills button{flex:none;min-height:40px;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.pnlpills button[data-p]::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc);margin-right:7px;vertical-align:1px}
+.pnlpills button.on{background:#edf3ff;color:#315fca;border-color:#bcd0fb;box-shadow:0 0 0 2px rgba(55,105,214,.12)}
+a.panel-count.pclick{text-decoration:none;cursor:pointer;color:#66758b}
+a.panel-count.pclick:hover{background:#f8faff}
+a.panel-count.pclick[data-p]>span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc);margin-right:8px}
+a.panel-count.pclick b i{font-style:normal;color:#9aa7bd;margin-left:4px}
+@media (max-width:759px){.primbar{border-radius:18px;padding:12px 14px}.primbar button{min-height:42px}.pnlpills button{min-height:44px}a.panel-count.pclick{min-height:48px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -622,15 +638,17 @@ a.btn.dash-cta:hover{background:#2e5bc0}
     <div class="dashpanel"><div class="panel-title"><div><b>Panelet</b><small>Abonime sipas panelit</small></div></div><div id="dashpanels" class="dashpanels"></div></div>
   </div>
   <div class="dashpanel dash-upcoming"><div class="panel-title"><div><b>Skadojnë së shpejti</b><small>Abonimet që kërkojnë vëmendje</small></div><a href="#lista" onclick="setTimeout(()=>{document.getElementById('ch-soon')?.click()},80)">Shiko të gjitha →</a></div><div id="dashupcoming"></div></div>
-  <div class="dashpanel"><div class="panel-title"><div><b>Plus / Minus</b><small id="dashpmsub">Lion ↔ Mega</small></div><a href="#klientet" onclick="setTimeout(()=>{const f=document.getElementById('kf');f.value='diff';f.dispatchEvent(new Event('change'))},80)">Shiko të gjithë →</a></div><div id="dashpm"></div></div>
+  <div class="dashpanel"><div class="panel-title"><div><b>Plus / Minus</b><small id="dashpmsub">Lion ↔ Mega</small></div><a href="#klientet" onclick="setTimeout(()=>{const f=document.getElementById('kf');f.value='diff';f.dispatchEvent(new Event('change'))},80)">Shiko të gjithë →</a></div><div class="primbar" data-pb></div><div id="dashpm"></div></div>
   <div class="dashpanel"><div class="panel-title"><div><b>Veprime të shpejta</b><small>Shkurtore për menaxhimin e përditshëm</small></div></div><div class="quick-actions"><a href="#krijo"><span>＋</span><b>Krijo abonim</b><small>Regjistro klient të ri</small></a><a href="#lista"><span>▤</span><b>Menaxho abonimet</b><small>Kërko dhe filtro listën</small></a><a href="#klientet"><span>♙</span><b>Klientët</b><small>Shiko profilet e klientëve</small></a><a href="#konfigurimi"><span>⚙</span><b>Konfigurimi</b><small>Panele dhe sinkronizim</small></a></div></div>
 </section>
 
 <section id="v-lista" class="view">
   <h1>Lista e abonimeve</h1>
   <div id="stat" class="card"></div>
+  <div class="primbar" data-pb></div>
   <div class="btns" style="margin:0 0 12px"><button type="button" id="duprep">📊 Raporti i dopio abonimeve (Lion ↔ Mega)</button></div>
   <div class="lay" id="lay"><aside id="side"></aside><div class="lmain">
+  <div class="pnlpills" id="pnlpills"></div>
   <div class="chips">
     <button class="chip" data-f="all" id="ch-all"></button>
     <button class="chip" data-f="soon" id="ch-soon"></button>
@@ -660,6 +678,7 @@ a.btn.dash-cta:hover{background:#2e5bc0}
 
 <section id="v-klientet" class="view">
   <h1>Klientët · pamje e përbashkët</h1>
+  <div class="primbar" data-pb></div>
   <div class="tools" style="grid-template-columns:2fr 1fr"><input id="kq" placeholder="Kërko klient" autocapitalize="none"><select id="kf"><option value="all">Të gjithë</option><option value="diff">Vetëm me diferencë</option><option value="today">Mbarojnë sot / nesër</option></select></div>
   <div id="klist"></div>
 </section>
@@ -983,6 +1002,44 @@ function fillSelect(sel, opts, keep) {
   if (keep && opts.some(o => String(o[0]) === cur)) sel.value = cur;
 }
 
+/* ---------- SERVERI PRIMAR (një zgjedhje për gjithë aplikacionin) + panelet e klikueshme ---------- */
+function primOptions() { return allPanels().filter(n => ["lion", "lion2", "mega"].includes(pkey(n))); }
+function setPrim(n) {
+  try { localStorage.setItem("prim-v1", n); } catch (e) {}
+  renderPrimBars(); render(); renderKl(); renderDashboard();
+}
+function renderPrimBars() {
+  try {
+    const cur = primKey(), opts = primOptions();
+    document.querySelectorAll("[data-pb]").forEach(box => {
+      box.textContent = "";
+      const lb = document.createElement("span"); lb.textContent = "Serveri primar:"; box.appendChild(lb);
+      opts.forEach(n => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = n; if (pkey(n)) b.dataset.p = pkey(n);
+        if (pkey(n) === cur) b.className = "on";
+        b.onclick = () => setPrim(n); box.appendChild(b);
+      });
+      const h = document.createElement("small"); h.textContent = "Tjetri plotëson ditët nga dita që u vendos me të."; box.appendChild(h);
+    });
+  } catch (e) {}
+}
+function showPanel(name) {
+  $("pf").value = name || ""; $("q").value = ""; flt = "all"; lim = 50;
+  if (location.hash !== "#lista") location.hash = "#lista";
+  render(); window.scrollTo(0, 0);
+}
+function renderPills() {
+  const box = $("pnlpills"); if (!box) return;
+  const cur = $("pf").value, all = allPanels();
+  box.textContent = "";
+  [["", "Të gjitha", items.length], ...all.map(p => [p, p, items.filter(x => x.panel === p).length])].forEach(([v, l, n]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = l + " · " + n;
+    if (v && pkey(v)) b.dataset.p = pkey(v);
+    if (cur === v) b.className = "on";
+    b.onclick = () => showPanel(v); box.appendChild(b);
+  });
+}
+
 /* ---------- pamjet (menuja lart) ---------- */
 const VIEWS = ["dashboard", "lista", "klientet", "krijo", "konfigurimi", "historiku"];
 function showView() {
@@ -992,6 +1049,7 @@ function showView() {
     $("v-" + x).classList.toggle("on", x === v);
     document.querySelector('.top a[data-v="' + x + '"]').classList.toggle("on", x === v);
   });
+  renderPrimBars();
   if (v === "dashboard") renderDashboard();
   if (v === "historiku") renderHist();
   if (v === "klientet") renderKl();
@@ -1084,7 +1142,7 @@ function renew(it, mo) {
   it.start = base; it.months = mo; it.date = addMonths(base, mo);
   sv(KEY, items); render();
 }
-const LM = x => ["lion", "mega"].includes(pkey(x.panel));
+const LM = x => ["lion", "lion2", "mega"].includes(pkey(x.panel));
 function autoLink() { const m = {}; items.forEach(x => { if (!LM(x)) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
   Object.values(m).forEach(g => { if (new Set(g.map(x => pkey(x.panel))).size > 1) g.forEach(x => { if (!x.dual) x.dual = true; }); }); }
 const ckey = x => (x.client || x.name || "").trim().toLowerCase();
@@ -1358,7 +1416,7 @@ function showDualReport() {
     ".rp-r{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}.rp-r .l{color:var(--muted);font-weight:600}.rp-bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.rp-bar i{display:block;height:100%;border-radius:6px;background:var(--accent)}.rp-r.o .rp-bar i{background:var(--amber)}.rp-c.ok .rp-r.o .rp-bar i{background:var(--green)}" +
     ".rp-s{font-size:12px;color:var(--muted);margin-top:6px}.rp-f{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);background:var(--card)}";
     document.head.appendChild(st); }
-  let prim = localStorage.getItem("prim-v1") || "Lion"; if (!["lion", "mega"].includes(pkey(prim))) prim = "Lion";
+  let prim = localStorage.getItem("prim-v1") || "Lion"; if (!["lion", "lion2", "mega"].includes(pkey(prim))) prim = "Lion";
   const ov = document.createElement("div"); ov.className = "rp-ov"; ov.onclick = e => { if (e.target === ov) ov.remove(); };
   const bx = document.createElement("div"); bx.className = "rp";
   const hd = document.createElement("div"); hd.className = "rp-h"; hd.innerHTML = "<b>Abonimet dopio</b>";
@@ -1368,7 +1426,7 @@ function showDualReport() {
   const ft = document.createElement("div"); ft.className = "rp-f";
   let cur = "";
   const draw = () => {
-    seg.innerHTML = ""; panels.filter(n => ["lion", "mega"].includes(pkey(n))).forEach(n => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; if (n.toLowerCase() === prim.toLowerCase()) b.className = "on"; b.onclick = () => { prim = n; try { localStorage.setItem("prim-v1", n); } catch (e) {} draw(); }; seg.appendChild(b); });
+    seg.innerHTML = ""; panels.filter(n => ["lion", "lion2", "mega"].includes(pkey(n))).forEach(n => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; if (n.toLowerCase() === prim.toLowerCase()) b.className = "on"; b.onclick = () => { prim = n; try { localStorage.setItem("prim-v1", n); } catch (e) {} draw(); }; seg.appendChild(b); });
     const rows = repRows(prim); cur = repText(rows, prim);
     const bad = rows.filter(r => r.worst > 0).length;
     sum.innerHTML = '<span class="rp-pill" style="color:var(--red)">' + bad + ' me mungesë</span><span class="rp-pill" style="color:var(--green)">' + (rows.length - bad) + ' në rregull</span><span class="rp-pill">primar: ' + esc(prim) + '</span>';
@@ -1806,7 +1864,8 @@ function renderDashboard() {
   }
   const panelBox = $("dashpanels");
   const counts = allPanels().map(p=>[p,items.filter(x=>x.panel===p).length]).sort((a,b)=>b[1]-a[1]);
-  panelBox.innerHTML = counts.length ? counts.map(x=>'<div class="panel-count"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div>').join("") : '<div class="empty">Nuk ka panele të regjistruara.</div>';
+  panelBox.innerHTML = counts.length ? counts.map(x=>'<a class="panel-count pclick" href="#lista" data-pn="'+esc(x[0])+'"'+(pkey(x[0])?' data-p="'+pkey(x[0])+'"':'')+'><span>'+esc(x[0])+'</span><b>'+x[1]+' <i>›</i></b></a>').join("") : '<div class="empty">Nuk ka panele të regjistruara.</div>';
+  panelBox.onclick = e => { const a = e.target.closest("[data-pn]"); if (!a) return; e.preventDefault(); showPanel(a.dataset.pn); };
   const up = items.filter(x=>!state(x).over && !x.free && daysLeft(x)<=7).sort((a,b)=>endDT(a)-endDT(b)).slice(0,6);
   $("dashupcoming").innerHTML = up.length ? up.map(x=>'<div class="up-row"><div class="up-avatar">'+esc((x.name||"?").slice(0,1).toUpperCase())+'</div><div class="up-main"><b>'+esc(x.name)+'</b><small>'+esc(x.panel||"Pa panel")+(x.username?' · @'+esc(x.username):'')+'</small></div><span class="up-date">'+esc(daysTxt(x))+'<small>'+esc(fmt(x.date))+'</small></span></div>').join("") : '<div class="empty">Nuk ka abonime që skadojnë brenda 7 ditëve. Gjithçka në rregull!</div>';
 }
@@ -1814,7 +1873,7 @@ function renderDashboard() {
 function render() {
   autoLink();
   updGoneTxt();
-  rowEls.clear(); fillApps(); renderSide(); updStat(); if (typeof updAlert === "function") updAlert(); if (location.hash === "#dashboard") renderDashboard();
+  rowEls.clear(); fillApps(); renderSide(); updStat(); renderPills(); if (typeof updAlert === "function") updAlert(); if (location.hash === "#dashboard") renderDashboard();
   const all = items.map(it => ({it, s: state(it)}));
   const soon = x => !x.s.over && daysLeft(x.it) <= 7;
   $("ch-all").textContent = "Të gjithë " + all.length;
@@ -2334,6 +2393,7 @@ async function tpNotify() {
   } finally { tgBusy = false; }
 }
 try { if (!localStorage.getItem("pm-v1")) pmLog([], 0); } catch (e) {}
+renderPrimBars(); renderPills();
 tpNotify(); setInterval(tpNotify, 600000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tpNotify(); });
 /* ---------- rifreskim kur ndryshon dita (numërimi "pas X ditësh") ---------- */
