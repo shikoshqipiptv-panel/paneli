@@ -1637,9 +1637,10 @@ function lionSuggest(it) {
   if (!LM(it)) return null;
   const cands = lionMatches(it).filter(x => devDiff(x, it).length || ckey(x) !== ckey(it)).slice(0, 4), lm = lionMsgs[it.id], msg = lm && Date.now() - lm.t < 20000 ? lm.m : "";
   const need = (!it.app || !it.mac) && (pkey(it.panel) !== "lion" || grpOf(it).length > 1);
-  if (!cands.length && !msg && !need) return null;
+  const pool = items.filter(x => x !== it && LM(x) && pkey(x.panel) !== pkey(it.panel) && hasDev(x));
+  if (!cands.length && !msg && !pool.length) return null;
   const box = document.createElement("div"); box.className = "lsg";
-  const t = document.createElement("div"); t.className = "lst"; t.textContent = "⬇ Aplikacioni + MAC nga paneli tjetër"; box.appendChild(t);
+  const t = document.createElement("div"); t.className = "lst"; t.textContent = "⬇ Merr vetëm aplikacionin + MAC (pa e bërë dopio)"; box.appendChild(t);
   if (msg) { const o = document.createElement("div"); o.className = "lsok"; o.textContent = msg; box.appendChild(o); }
   cands.forEach(x => {
     const r = document.createElement("div"); r.className = "lsr";
@@ -1652,13 +1653,13 @@ function lionSuggest(it) {
     if (ckey(x) !== ckey(it)) { const g2 = document.createElement("button"); g2.type = "button"; g2.className = "ghost"; g2.textContent = "🔗 Lidh si dopio (" + (x.panel || "") + " primar)"; g2.onclick = e => { e.stopPropagation(); linkToLion(it, x); setClientPrim(x, pkey(x.panel)); }; bs.appendChild(g2); }
     r.append(d, bs); box.appendChild(r);
   });
-  if (need || !cands.length) {
-    const dt = document.createElement("details"), sm = document.createElement("summary"); sm.textContent = cands.length ? "Kërko një emër tjetër te paneli tjetër" : "S'gjeta të ngjashëm automatikisht — kërko te paneli tjetër";
-    const inp = document.createElement("input"); inp.setAttribute("list", "lnsdl"); inp.placeholder = "Emri te paneli tjetër"; inp.autocapitalize = "none"; inp.style.marginTop = "6px";
-    const dl = document.createElement("datalist"); dl.id = "lnsdl"; dl.innerHTML = items.filter(x => x !== it && LM(x) && pkey(x.panel) !== pkey(it.panel) && hasDev(x)).map(x => '<option value="' + esc(x.name) + '">').join("");
-    const go = document.createElement("button"); go.type = "button"; go.style.marginTop = "6px"; go.textContent = "⬇ Merr nga ky Lion";
+  {
+    const dt = document.createElement("details"), sm = document.createElement("summary"); sm.textContent = cands.length ? "Kërko një abonim tjetër (edhe i skaduar)" : "S'gjeta të ngjashëm automatikisht — kërko një abonim tjetër (edhe i skaduar)"; if (!cands.length) dt.open = true;
+    const inp = document.createElement("input"); inp.setAttribute("list", "lnsdl"); inp.placeholder = "Emri ose username-i i abonimit tjetër"; inp.autocapitalize = "none"; inp.style.marginTop = "6px";
+    const dl = document.createElement("datalist"); dl.id = "lnsdl"; dl.innerHTML = pool.map(x => '<option value="' + esc(x.name) + '">' + esc((x.panel || "") + (x.username ? " · @" + x.username : "")) + '</option>').join("");
+    const go = document.createElement("button"); go.type = "button"; go.style.marginTop = "6px"; go.textContent = "⬇ Merr aplikacionin + MAC";
     const mm = document.createElement("div"); mm.className = "lsd"; mm.style.marginTop = "4px";
-    go.onclick = e => { e.stopPropagation(); const v = inp.value.trim().toLowerCase(), src = items.find(x => x !== it && LM(x) && (x.name || "").trim().toLowerCase() === v && hasDev(x)); if (!src) { mm.textContent = "S'gjeta abonim me këtë emër (që ka aplikacion/MAC)."; return; } if (!devDiff(src, it).length) { mm.textContent = "Nuk ka asgjë të re për të marrë."; return; } takeFromLion(it, src); };
+    go.onclick = e => { e.stopPropagation(); const v = nz(inp.value); if (!v) return; const hit = x => [nz(x.name), nz(x.username)].filter(Boolean); const src = pool.find(x => hit(x).includes(v)) || pool.find(x => v.length >= 3 && hit(x).some(s => s.startsWith(v) || s.includes(v))); if (!src) { mm.textContent = "S'gjeta abonim me këtë emër/username (që ka aplikacion/MAC)."; return; } if (!devDiff(src, it).length) { mm.textContent = "Nuk ka asgjë të re për të marrë nga ky abonim."; return; } takeFromLion(it, src); };
     dt.append(sm, inp, dl, go, mm); box.appendChild(dt);
   }
   return box;
