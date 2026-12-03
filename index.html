@@ -1625,7 +1625,12 @@ function renderSide() {
   else editEl = null;
   const gvb = document.createElement("button"); gvb.type = "button"; gvb.className = "ghost"; gvb.style.cssText = "width:100%;margin:-4px 0 12px;min-height:44px";
   gvb.textContent = "🎁 Ia jap dikujt tjetër"; gvb.onclick = () => giveToPerson(it);
-  side.append(bar, gvb, info);
+  const uz = ld("undo-v1", []), ul = Array.isArray(uz) && uz.length ? uz[uz.length - 1] : null;
+  if (ul) {
+    const ub = document.createElement("button"); ub.type = "button"; ub.className = "ghost"; ub.style.cssText = "width:100%;margin:-4px 0 12px;min-height:44px";
+    ub.textContent = "↩ Zhbëj: " + ul.label + " (" + uz.length + "/3)"; ub.onclick = undoGive;
+    side.append(bar, gvb, ub, info);
+  } else side.append(bar, gvb, info);
   if (editEl) buildEditor(it, editEl);
   fillInfo(it);
   /* ⏰ kujtesa për plotësim: e dukshme, menjëherë poshtë të dhënave */
@@ -1976,11 +1981,10 @@ async function askGive(it, newName, fromName) {
   return "both";
 }
 /* ---- IA JEP DIKUJT TJETËR: zgjedh nga lista ose person i ri; Mega e mbetur llogarit vetë ditët që mungojnë për vitin e Lion ---- */
-async function giveAway(it, newName, oth) {
+async function giveAway(it, newName, oth, gift) {
   const old = it.client || it.name;
   it.own = (it.own || []).concat({n: old, to: todayIso(), t: it.start || ""});
-  await orphanMega(it, oth);
-  oth.forEach(o => { if (o.bs) o.gt = newName; });
+  if (!gift) { await orphanMega(it, oth); oth.forEach(o => { if (o.bs) o.gt = newName; }); }
   it.client = ""; it.dual = false; delete it.free; clearDev(it);
 }
 function giveDialog(it) {
@@ -1993,34 +1997,62 @@ function giveDialog(it) {
     t.textContent = "🎁 Ia jap dikujt tjetër\n" + (it.panel || "Abonimi") + " i «" + old + "» · mbeten " + Math.max(daysLeft(it), 0) + " ditë (deri më " + fmt(it.date) + ")\n\nZgjidh nga lista ose shkruaj emrin e personit të ri:";
     const inp = document.createElement("input"); inp.type = "text"; inp.autocapitalize = "words"; inp.placeholder = "Kërko në listë ose shkruaj emër të ri";
     const list = document.createElement("div"); list.style.cssText = "display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto";
+    const gl = document.createElement("label"); gl.style.cssText = "display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px";
+    const gc = document.createElement("input"); gc.type = "checkbox"; gc.style.cssText = "width:22px;height:22px;flex:none";
+    const gs = document.createElement("span"); gs.innerHTML = "<b>🎁 Dhuratë, pa kushte</b><br><small class=\"meta\">Jepet aq sa ka ngel (" + Math.max(daysLeft(it), 0) + " ditë). Pa llogaritje viti, pa kujtesë dhe pa diferencë për Mega.</small>";
+    gl.append(gc, gs);
     const cn = document.createElement("button"); cn.type = "button"; cn.className = "ghost"; cn.textContent = "Anulo";
     const done = v => { ov.remove(); res(v); };
     const draw = () => {
       const raw = inp.value.trim(), q = raw.toLowerCase(); list.innerHTML = "";
       const exact = map.get(q);
       if (q === selfK) { const m = document.createElement("div"); m.className = "meta"; m.textContent = "Ky është pronari aktual."; list.appendChild(m); }
-      else if (q && !exact) { const b = document.createElement("button"); b.type = "button"; b.textContent = "＋ Person i ri: «" + raw + "»"; b.onclick = () => done({name: raw, existing: false}); list.appendChild(b); }
+      else if (q && !exact) { const b = document.createElement("button"); b.type = "button"; b.textContent = "＋ Person i ri: «" + raw + "»"; b.onclick = () => done({name: raw, existing: false, gift: gc.checked}); list.appendChild(b); }
       [...map.values()].filter(e => !q || e.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 40).forEach(e => {
         const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.style.cssText = "text-align:left;display:flex;flex-direction:column;gap:2px;align-items:flex-start";
         const a1 = document.createElement("b"); a1.textContent = e.name; const a2 = document.createElement("small"); a2.className = "meta"; a2.style.margin = "0"; a2.textContent = e.ps.join(" · ");
-        b.append(a1, a2); b.onclick = () => done({name: e.name, existing: true}); list.appendChild(b);
+        b.append(a1, a2); b.onclick = () => done({name: e.name, existing: true, gift: gc.checked}); list.appendChild(b);
       });
     };
     inp.addEventListener("input", draw);
-    inp.addEventListener("keydown", e => { if (e.key !== "Enter") return; e.preventDefault(); const raw = inp.value.trim(), q = raw.toLowerCase(); if (!q || q === selfK) return; const ex = map.get(q); done(ex ? {name: ex.name, existing: true} : {name: raw, existing: false}); });
+    inp.addEventListener("keydown", e => { if (e.key !== "Enter") return; e.preventDefault(); const raw = inp.value.trim(), q = raw.toLowerCase(); if (!q || q === selfK) return; const ex = map.get(q); done(ex ? {name: ex.name, existing: true, gift: gc.checked} : {name: raw, existing: false, gift: gc.checked}); });
     cn.onclick = () => done(null); ov.onclick = e => { if (e.target === ov) done(null); };
-    bx.append(t, inp, list, cn); ov.appendChild(bx); document.body.appendChild(ov); draw(); setTimeout(() => inp.focus(), 50);
+    bx.append(t, gl, inp, list, cn); ov.appendChild(bx); document.body.appendChild(ov); draw(); setTimeout(() => inp.focus(), 50);
   });
+}
+/* ---- ZHBËJ KALIMIN: ruan gjendjen e abonimeve të prekura para çdo kalimi (deri 3 të fundit) ---- */
+function pushUndo(label, its) {
+  const uniq = its.filter((x, i, arr) => arr.indexOf(x) === i);
+  const st = ld("undo-v1", []); const list = Array.isArray(st) ? st : [];
+  list.push({label, when: Date.now(), items: uniq.map(x => JSON.parse(JSON.stringify(x)))});
+  while (list.length > 3) list.shift();
+  sv("undo-v1", list);
+}
+function undoGive() {
+  const st = ld("undo-v1", []); const z = Array.isArray(st) ? st[st.length - 1] : null; if (!z) return;
+  if (!confirm("Zhbëj kalimin:\n" + z.label + "\n\nAbonimet e prekura kthehen siç ishin para kalimit. Ndryshimet e bëra mbi to pas kalimit humbasin.")) return;
+  let n = 0;
+  z.items.forEach(sn => { const x = items.find(y => y.id === sn.id); if (!x) return; Object.keys(x).forEach(k => delete x[k]); Object.assign(x, sn); n++; });
+  st.pop(); sv("undo-v1", st);
+  sv(KEY, items); openId = z.items[0] ? z.items[0].id : null; editing = false; render();
 }
 async function giveToPerson(it) {
   const r = await giveDialog(it); if (!r) return;
   const nn = r.name, nk = nn.trim().toLowerCase();
   const oth = LM(it) ? items.filter(y => y !== it && LM(y) && ckey(y) === ckey(it)) : [];
   const tgt = r.existing ? items.filter(x => x !== it && ckey(x) === nk) : [];
-  await giveAway(it, nn, oth);
+  pushUndo((it.panel || "Abonim") + ": " + (it.client || it.name) + " → " + nn, [it, ...oth, ...tgt]);
+  await giveAway(it, nn, oth, r.gift);
   it.name = nn;
+  /* klienti ekziston: merr menjëherë aplikacionin dhe MAC nga abonimi i tij (më i riu me të dhëna); shënimi i vjetër i panelit nuk rikthehet më */
+  const dsrc = tgt.filter(x => hasDev(x)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
+  if (dsrc) {
+    devKeys.forEach(k => { it[k] = dsrc[k] || ""; });
+    needDev = null;
+    if (it.pnt !== undefined && it.note === it.pnt) it.note = nn;
+  }
   /* personi ekziston dhe ka abonim në panelin tjetër Lion/Mega: lidhen si dopio */
-  if (LM(it)) { const t = tgt.find(x => LM(x) && pkey(x.panel) !== pkey(it.panel)); if (t) { const c = t.client || t.name; it.client = c; it.dual = true; t.client = c; t.dual = true; } }
+  if (LM(it) && !r.gift) { const t = tgt.find(x => LM(x) && pkey(x.panel) !== pkey(it.panel)); if (t) { const c = t.client || t.name; it.client = c; it.dual = true; t.client = c; t.dual = true; } }
   sv(KEY, items); openId = it.id; editing = true; render();
 }
 /* ndryshon emrin; both = edhe te abonimet e lidhura; përndryshe lidhja ruhet përmes fushës «Klienti» */
