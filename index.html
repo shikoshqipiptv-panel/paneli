@@ -1171,13 +1171,15 @@ function daysLeft(it) {
   return Math.round((parse(it.date) - td) / 864e5);
 }
 function mdLeft(it) {
+  if (it.unl) return "Pa limit";
   if (state(it).over) return "";
   const td = todayIso(); let m = 0; while (m < 600 && addMonths(td, m + 1) <= it.date) m++;
   const d = Math.round((parse(it.date) - parse(addMonths(td, m))) / 864e5);
   return (m ? m + " muaj" : "") + (m && d ? " e " : "") + (d || !m ? d + " ditë" : "");
 }
-function daysTxt(o) { const l = daysLeft(o); return state(o).over ? "mbaroi" : l === 0 ? "sot" : l + " ditë"; }
+function daysTxt(o) { if (o.unl) return "pa limit"; const l = daysLeft(o); return state(o).over ? "mbaroi" : l === 0 ? "sot" : l + " ditë"; }
 function state(it) {
+  if (it.unl) return {t: "pa limit", c: "var(--green)"};
   if (new Date() >= endDT(it)) return {over: true, t: "mbaroi", c: "var(--muted)"};
   const l = daysLeft(it);
   if (l === 0) return {t: "SOT" + (it.time ? " " + it.time : ""), c: "var(--red)"};
@@ -1494,7 +1496,7 @@ function refreshHead(el, it) {
   if (tpActive(it)) { const tb = document.createElement("span"); tb.className = "pay"; tb.style.setProperty("--c", "var(--amber)"); tb.textContent = "⏳ −" + tpMiss(it) + " d"; nmEl.appendChild(tb); }
   if (it.own && it.own.length) { const z = transferInfo(it)[0]; if (z) { const tb = document.createElement("span"); tb.className = "pay"; tb.style.setProperty("--c", z.d != null && z.d < 0 ? "var(--red)" : "var(--accent)"); tb.textContent = "↩ " + z.who + (z.d != null && z.d < 0 ? " · −" + (-z.d) + " d" : ""); tb.title = "Marrë nga " + z.who; nmEl.appendChild(tb); } }
   if (LM(it) && nPanels(grpOf(it)) > 1) { const pb = document.createElement("span"), ip = isPrimIt(it); pb.className = "pay"; pb.style.setProperty("--c", ip ? "var(--accent)" : "var(--muted)"); pb.textContent = ip ? "PRIMAR" : "SEKONDAR"; nmEl.appendChild(pb); }
-  if (LM(it) && nPanels(grpOf(it)) > 1 && !isPrimIt(it) && !s.over) { /* diferenca e datës kundrejt primarit të klientit */
+  if (LM(it) && nPanels(grpOf(it)) > 1 && !isPrimIt(it) && !s.over && !it.unl) { /* diferenca e datës kundrejt primarit të klientit */
     const gg = grpOf(it), pk0 = primOfGroup(gg), PP = gg.find(y => LM(y) && pkey(y.panel) === pk0 && !state(y).over);
     if (PP) { const d = Math.round((parse(it.date) - parse(PP.date)) / 864e5);
       if (d) { const xb = document.createElement("span"); xb.className = "pay"; xb.style.setProperty("--c", d > 0 ? "var(--green)" : "var(--red)"); xb.textContent = (d > 0 ? "＋" : "−") + Math.abs(d) + " d vs " + PP.panel; xb.title = (d > 0 ? "Ka " + d + " ditë më shumë se " : "Mungojnë " + (-d) + " ditë për të arritur ") + PP.panel + " (primar)"; nmEl.appendChild(xb); } } }
@@ -1511,11 +1513,11 @@ function refreshHead(el, it) {
   el.querySelector(".sub").textContent = [it.username ? "@" + it.username : "", it.gt ? "→ " + it.gt : "", apps(it), macs(it)].filter(Boolean).join(" · ");
   el.querySelector(".lnk").textContent = linked(it).map(o => "🔗 " + (o.panel || "?") + (o.free ? " (i lirë)" : "") + ": " + daysTxt(o) + " (" + fmt(o.date) + ")").join("  ·  ");
   el.querySelector(".c-start").textContent = it.start ? fmt(it.start) : "—";
-  el.querySelector(".c-date").textContent = fmt(it.date) + (it.time ? " " + it.time : "");
+  el.querySelector(".c-date").textContent = it.unl ? "pa limit" : fmt(it.date) + (it.time ? " " + it.time : "");
   el.querySelector(".c-panel").textContent = it.panel || "";
   el.querySelector(".c-app").textContent = apps(it);
   el.querySelector(".c-mac").textContent = macs(it);
-  const t = s.over ? "mbaroi" : dl === 0 ? "SOT" + (it.time ? " " + it.time : "") : dl + " ditë";
+  const t = it.unl ? "pa limit" : s.over ? "mbaroi" : dl === 0 ? "SOT" + (it.time ? " " + it.time : "") : dl + " ditë";
   const st = el.querySelector(".c-state"); st.textContent = fr ? "I LIRË · " + t : t; st.style.color = fr ? "var(--accent)" : s.c;
 }
 function allAppNames() {
@@ -1591,8 +1593,8 @@ function fillInfo(it) {
     const ed = editing && x === it && editEl;
     c.className = "sc" + (g.length === 1 && !ed ? " solo" : "") + (x === it ? " cur" : "") + (x.free ? " free" : "");
     if (pkey(x.panel)) c.dataset.p = pkey(x.panel);
-    const big = s.over ? "mbaroi" : dl === 0 ? "SOT" : dl + " ditë";
-    const rows = [["Fillimi", x.start ? fmt(x.start) : ""], ["Skadon", fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : ""], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
+    const big = x.unl ? "pa limit" : s.over ? "mbaroi" : dl === 0 ? "SOT" : dl + " ditë";
+    const rows = [["Fillimi", x.start ? fmt(x.start) : ""], ["Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : ""], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
     c.innerHTML = '<div class="sct"><b>' + esc(x.panel || "?") + '</b>' + (x.free ? '<span class="bd">I LIRË</span>' : '') + (isNew(x) ? '<span class="bd">NEW</span>' : '') + (x.unpaid ? '<span class="bd" style="color:var(--red);border-color:var(--red)">PA PAGUAR</span>' : '') + (x.falas ? '<span class="bd" style="color:var(--green);border-color:var(--green)">FALAS</span>' : '') + '<span class="big" style="color:' + (x.free && !s.over ? "var(--accent)" : s.c) + '">' + big + '</span></div>' +
       rows.filter(r => r[1]).map(r => '<div class="sr"><span>' + r[0] + '</span><span>' + esc(r[1]) + '</span></div>').join("");
     if (LM(x) && nPanels(g) > 1) { const pb = document.createElement("span"), ip = isPrimIt(x); pb.className = "bd " + (ip ? "prm" : "sek"); pb.textContent = ip ? "PRIMAR" : "SEKONDAR"; const ct = c.querySelector(".sct"); if (ct) ct.appendChild(pb); }
@@ -1852,7 +1854,7 @@ function repRows(prim) {
   const mkOther = (o, endDate) => { const from = o.date > td ? o.date : td; return {label: pl(o), date: o.date, days: Math.max(daysLeft(o), 0), miss: dBetween(from, endDate)}; };
   /* 1) të lidhur (dopio) */
   const seen = new Set();
-  items.filter(x => x.dual && LM(x)).forEach(x => {
+  items.filter(x => x.dual && LM(x) && !x.unl).forEach(x => {
     const k = ckey(x); if (seen.has(k)) return; seen.add(k);
     const g = items.filter(y => y.dual && LM(y) && ckey(y) === k); if (g.length < 2 || !primGate(g)) return;
     g.forEach(y => used.add(y));
@@ -2151,6 +2153,15 @@ function buildEditor(it, box) {
     setTimeout(() => { sv(KEY, items); render(); }, 0);
     return true;
   };
+  /* v13: «Sa kohë» vendos SKADIMIN = fillimi + kohëzgjatja (n muaj ose n ditë). Fillimi në të ardhmen (gabim) zëvendësohet me sot. */
+  const setDur = (n, unit) => {
+    const td = todayIso();
+    if (!it.start || it.start > td) it.start = td;
+    delete it.unl; delete it.pd;
+    if (unit === "d") { it.months = 0; const d0 = parse(it.start); d0.setDate(d0.getDate() + n); it.date = iso(d0); }
+    else { it.months = n; it.date = addMonths(it.start, n); }
+    if (startI) startI.value = it.start; if (dateI) dateI.value = it.date;
+  };
   /* kur ndryshon kohëzgjatja: skadimi mbetet ai që është, fillimi llogaritet prapa nga skadimi */
   const recalcStart = () => {
     if (it.date && it.months > 0) { it.start = addMonths(it.date, -it.months); startI.value = it.start; }
@@ -2232,8 +2243,21 @@ function buildEditor(it, box) {
       fb.appendChild(x); });
     const w = document.createElement("div"); w.className = "f wide"; const sp = document.createElement("span"); sp.textContent = "Vendos datën e fillimit nga skadimi (skadimi minus…)"; w.append(sp, fb); g.appendChild(w); }
   const mopts = MONTHS.some(x => x[0] === it.months) ? MONTHS : [...MONTHS, [it.months, it.months + " muaj"]];
-  monI = mk("Sa kohë", sel(mopts, it.months || 0, v => { it.months = +v; if (!autoTp()) recalcStart(); }));
+  monI = mk("Sa kohë", sel(mopts, it.months || 0, v => { if (+v > 0) setDur(+v, "m"); else it.months = 0; }));
   segify(monI);
+  { const w = document.createElement("div"); w.className = "f wide"; const sp = document.createElement("span"); sp.textContent = "Kohë tjetër (muaj ose ditë) ose pa limit";
+    const row = document.createElement("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center";
+    const nI = document.createElement("input"); nI.type = "number"; nI.min = "1"; nI.placeholder = "p.sh. 45"; nI.style.cssText = "width:100px";
+    const uS = document.createElement("select"); [["d", "ditë"], ["m", "muaj"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; uS.appendChild(o); });
+    const mkB = (t, f) => { const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.style.cssText = "min-height:0;padding:6px 10px;font-size:14px"; b.textContent = t; b.onclick = f; return b; };
+    const okB = mkB("Vendos kohën", () => { const n = parseInt(nI.value, 10); if (!(n > 0)) return; setDur(n, uS.value); save(); sv(KEY, items); render(); });
+    const ulB = mkB(it.unl ? "♾ Pa limit ✓ (kliko për ta hequr)" : "♾ Pa limit", () => {
+      if (it.unl) {
+        if (!confirm("Ta heq «Pa limit»?\nSkadimi kthehet te " + (it.pd && it.pd > todayIso() ? fmt(it.pd) : "1 muaj nga sot") + " dhe mund ta ndryshosh te «Skadon më».")) return;
+        it.date = it.pd && it.pd > todayIso() ? it.pd : addMonths(todayIso(), 1); delete it.unl; delete it.pd;
+      } else { it.pd = it.date; it.unl = true; it.months = 0; it.date = "2099-12-31"; }
+      save(); sv(KEY, items); render(); });
+    row.append(nI, uS, okB, ulB); w.append(sp, row); g.appendChild(w); }
   const gtI = inp("text", it.gt, v => { it.gt = v.trim(); if (!it.gt) delete it.gt; }); gtI.setAttribute("list", "clientsdl"); gtI.placeholder = "p.sh. emri i personit që e ka marrë";
   mk("Ia dhashë kujt", gtI, "wide");
   const ta = document.createElement("textarea"); ta.rows = 2; ta.value = it.note || "";
@@ -2628,7 +2652,7 @@ $("addp").onclick = () => { const p = $("newp").value.trim(); if (p) { addPanel(
 function apps(x) { return [x.app, x.app2].filter(Boolean).join(" · "); }
 function macs(x) { return [x.mac, x.mac2].filter(Boolean).join(" · "); }
 function remindersJson() {
-  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || "", gt: x.gt || "", ym: x.ym || 0, pr: x.pr || "", own: x.own || [], transfers: x.transfers || []})), null, 2);
+  return JSON.stringify(items.map(x => ({id: x.id, months: x.months || 0, name: x.name, client: x.client || "", username: x.username || "", panel: x.panel || "", free: !!x.free, unpaid: !!x.unpaid, falas: !!x.falas, pnm: x.pnm || "", pnt: x.pnt || "", cr: x.cr || 0, dual: !!x.dual, date: x.date, start: x.start || "", app: x.app || "", mac: x.mac || "", mac2: x.mac2 || "", app2: x.app2 || "", time: x.time || "14:00", note: x.note || "", tp: x.tp || "", tpk: x.tpk || 0, bs: x.bs || "", gt: x.gt || "", ym: x.ym || 0, pr: x.pr || "", own: x.own || [], transfers: x.transfers || [], unl: !!x.unl})), null, 2);
 }
 $("exp").onclick = () => {
   const box = $("expbox"); box.value = remindersJson(); box.style.display = "block"; box.focus(); box.select();
@@ -2661,6 +2685,7 @@ function adoptRemote(j) {
     if (x.pr) o.pr = x.pr;
     if (Array.isArray(x.own) && x.own.length) o.own = x.own;
     if (Array.isArray(x.transfers) && x.transfers.length) o.transfers = x.transfers;
+    if (x.unl) o.unl = true;
     if (x.free) o.free = true;
     if (x.unpaid) o.unpaid = true;
     if (x.falas) o.falas = true;
@@ -2686,6 +2711,7 @@ function mergeRemote(j) {
     ["free", "unpaid", "falas", "pnm", "pnt", "cr", "bs", "pr", "gt"].forEach(k => { if (x[k]) r[k] = x[k]; });
     if (Array.isArray(x.own) && x.own.length) r.own = x.own;
     if (Array.isArray(x.transfers) && x.transfers.length) r.transfers = x.transfers;
+    if (x.unl) r.unl = true;
     if (x.tp) { r.tp = x.tp; r.tpk = x.tpk || 0; }
     if (!r.date) return;
     const ex = items.find(y => y.id === r.id) || items.find(y => low(y.panel) === low(r.panel) && (r.username ? low(y.username) === low(r.username) : low(y.name) === low(r.name) && y.date === r.date));
@@ -2695,6 +2721,7 @@ function mergeRemote(j) {
     ["client", "app", "mac", "app2", "mac2", "note", "start", "pnm", "pnt", "username", "bs", "pr", "gt"].forEach(k => { if (r[k] && !ex[k]) { ex[k] = r[k]; ch = true; } });
     if (r.own && !(ex.own && ex.own.length)) { ex.own = r.own; ch = true; }
     if (r.transfers && r.transfers.length > (ex.transfers || []).length) { ex.transfers = r.transfers; ch = true; }
+    if (r.unl && !ex.unl) { ex.unl = true; ex.date = r.date; ch = true; }
     if (r.dual && !ex.dual) { ex.dual = true; ch = true; }
     if (r.tp && ex.tp && (r.tpk || 0) > (ex.tpk || 0)) { ex.tpk = r.tpk; ch = true; }
     if (r.cr && !ex.cr) { ex.cr = r.cr; ch = true; }
@@ -2849,6 +2876,7 @@ async function pullFile(file, manual) {
         const nw = {name: nm, pnm: n, pnt: nt || "", date, time: tm || ex.time || cfg.time, start: s0 || ex.start || (endD && mo ? addMonths(endD, -mo) : ""), months: mo || ex.months || 0, note: nn2, app: ex.app || ap || "", mac: (ex.mac || mc || "").toUpperCase(), mac2: (ex.mac2 || mc2 || "").toUpperCase() || ex.mac2, app2: ex.app2 || ap2 || ex.app2};
         /* abonimet me Mega (Mega vetë ose të lidhura): datat e ndryshuara nga ti nuk mbishkruhen nga paneli; merret vetëm kur paneli jep skadim më të vonë (rinovim i vërtetë). Pa Mega: paneli vendos si më parë */
         if ((pkey(ex.panel) === "mega" || ex.dual) && ex.date && date <= ex.date) { nw.date = ex.date; nw.time = ex.time || nw.time; nw.start = ex.start || nw.start; nw.months = ex.months || nw.months; }
+        if (ex.unl) { nw.date = ex.date; nw.time = ex.time; nw.start = ex.start; nw.months = 0; }
         if (Object.keys(nw).every(k => ex[k] === nw[k])) same++; else { Object.assign(ex, nw); upd++; }
       } else {
         const ni = {id: Date.now() + Math.random(), name: n, pnm: n, pnt: nt || "", username: un || "", panel: p, date, start: s0 || (endD && mo ? addMonths(endD, -mo) : ""), months: mo || 0, time: tm || cfg.time, note: nt || "", app: ap || "", mac: (mc || "").toUpperCase(), mac2: (mc2 || "").toUpperCase(), app2: ap2 || "", mig: 1};
