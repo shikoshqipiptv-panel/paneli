@@ -1562,12 +1562,12 @@ function fillInfo(it) {
   const sb = document.createElement("div"); sb.className = "meta"; sb.style.cssText = "margin:4px 0 14px;font-size:15px";
   sb.textContent = g.length > 1 ? "ka " + g.length + " abonime: " + g.map(x => x.panel || "?").join(" + ") : "ka 1 abonim";
   info.append(h, sb);
-  transferBanners(it).forEach(b => info.appendChild(b));
+  const trBox = transferSimple(it); trBox.forEach(b => info.appendChild(b));
   if (LM(it) && !editing) info.appendChild(primSecBox(it, grpOf(it)));
   /* Krahasimi i dy abonimeve Lion/Mega për të njëjtin klient */
   const pkc = primOfGroup(g), primary = g.find(x => LM(x) && pkey(x.panel) === pkc) || g.find(x => LM(x));
   const secondary = primary ? g.find(x => x !== primary && LM(x) && pkey(x.panel) !== pkey(primary.panel)) : null;
-  if (primary && secondary) {
+  if (primary && secondary && !trBox.length) {
     const delta = Math.round((parse(secondary.date) - parse(primary.date)) / 864e5);
     const cmp = document.createElement("div");
     cmp.className = "pair-summary " + (delta > 0 ? "more" : delta < 0 ? "less" : "equal");
@@ -1582,7 +1582,7 @@ function fillInfo(it) {
     cmp.append(lead, detail, explanation);
     info.appendChild(cmp);
   }
-  pmList().filter(z => z.kind !== "pair" && g.includes(z.o)).forEach(z => {
+  if (!trBox.length) pmList().filter(z => z.kind !== "pair" && g.includes(z.o)).forEach(z => {
     const c2 = document.createElement("div"), a = document.createElement("strong"), b = document.createElement("span");
     c2.className = "pair-summary " + (z.d < 0 ? "less" : "more");
     a.textContent = (z.d < 0 ? "−" + (-z.d) : "＋" + z.d) + " ditë " + (z.kind === "given" ? "për vitin e plotë" : "te " + (z.o.panel || "Mega"));
@@ -1728,6 +1728,33 @@ function transferInfo(it) {
     out.push({kind: "gave", who: it.gt || (giver ? (giver.client || giver.name) : ""), start: it.bs, full: end, d: dBetween(end, it.date)});
   }
   return out;
+}
+/* ---- v13: kalimi në fjali të thjeshta: kush ia dha kujt, sa ditë ka, sa i duhen për t'u bërë viti ---- */
+function transferSimple(it) {
+  const me = it.client || it.name, blocks = [];
+  const has = x => state(x).over ? "ka mbaruar (" + fmt(x.date) + ")" : "ka " + Math.max(daysLeft(x), 0) + " ditë (deri më " + fmt(x.date) + ")";
+  const mk = (head, text, bad) => { const el = document.createElement("div"), a = document.createElement("strong"), b = document.createElement("span"); el.className = "tbn " + (bad ? "bad" : "ok"); a.textContent = head; b.textContent = text; b.style.cssText = "font-size:15px;color:inherit"; el.append(a, b); return el; };
+  transferInfo(it).forEach(z => {
+    if (z.kind === "from") {
+      const need = z.d != null && z.d < 0;
+      let t = it.panel + " " + has(it) + ". ";
+      if (z.d == null) t += "S'ka datë fillimi, nuk llogaritet viti.";
+      else if (need) t += "Për t'u bërë viti i plotë i duhen edhe " + (-z.d) + " ditë.";
+      else t += "Viti është i plotë.";
+      blocks.push(mk("Abonimi i «" + z.who + "» kaloi te «" + me + "»" + (z.when ? " më " + fmt(z.when) : "") + ".", t, need));
+    } else {
+      const need = z.d != null && z.d < 0;
+      blocks.push(mk("Lion i «" + me + "» kaloi te «" + (z.who || "dikush (s'është regjistruar)") + "».",
+        it.panel + " " + has(it) + ". " + (need ? "Që të bëhet viti (deri më " + fmt(z.full) + ") i duhen edhe " + (-z.d) + " ditë." : "Viti është i plotë."), need));
+    }
+  });
+  if (it.own && it.own.length && it.start) {
+    items.filter(o => o !== it && o.bs && o.bs === it.start && LM(o) && pkey(o.panel) !== "lion").forEach(o => {
+      const end = addMonths(it.start, planM(o)), dd = dBetween(end, o.date);
+      blocks.push(mk((o.client || o.name) + " ka mbetur me " + (o.panel || "Mega") + ".", (o.panel || "Mega") + " " + has(o) + ". " + (dd < 0 ? "Që të bëhet viti (deri më " + fmt(end) + ") i duhen edhe " + (-dd) + " ditë." : "Viti është i plotë."), dd < 0));
+    });
+  }
+  return blocks;
 }
 function transferBanners(it) {
   const arr = transferInfo(it).map(z => {
