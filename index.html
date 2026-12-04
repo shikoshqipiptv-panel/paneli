@@ -761,6 +761,28 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 }
 
 .grpline{font-size:12px;color:var(--muted);font-weight:500;margin-top:3px;line-height:1.3}.head .lnk{display:none!important}
+
+/* ---- v14: emri i plotë i klientit, shenjat e serverave (LION/MEGA), 1 ose 2 server ---- */
+.c-name .cli{font-size:13px;font-weight:500;color:var(--muted);white-space:normal;overflow-wrap:anywhere;margin-top:2px}
+.nm{flex-wrap:wrap;row-gap:4px}
+.nm .nt{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;flex:0 1 auto}
+.nm .pay{margin-left:0;margin-right:6px}
+body .item .head .c-panel{display:flex!important;flex-wrap:wrap;gap:4px 5px;align-items:center;justify-self:start;background:none!important;border:0!important;padding:0!important;color:inherit!important;white-space:normal!important;overflow:visible!important;letter-spacing:0!important;text-transform:none!important}
+body .item .head .c-panel:empty{display:none!important}
+.srv{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.03em;line-height:1.5;white-space:nowrap;border:1.5px solid transparent;color:#fff}
+.srv.lion{background:var(--lion)}.srv.lion2{background:#db2777}.srv.mega{background:var(--mega)}.srv.px{background:var(--p3)}
+.srv.off{background:transparent;border-color:var(--line);color:var(--muted);opacity:.7}
+.srv.gv1{background:#dc2626;border-color:#dc2626}
+.srv.gv0{background:transparent;border-color:#dc2626;color:#dc2626}
+.srvn{flex-basis:100%;font-size:11px;font-weight:700;color:var(--muted)}
+.srvn.two{color:var(--accent)}
+@media (min-width:760px){
+  body .item .head,.lhead{grid-template-columns:minmax(140px,2fr) 94px 100px minmax(110px,1.2fr) 72px minmax(60px,.8fr) minmax(90px,1.2fr) 36px}
+  body .item .head>.c-name{white-space:normal;overflow:visible}
+  body .item .head>.c-start{font-size:13px;white-space:normal;overflow:visible}
+  body .item .head>div{align-self:start}
+  body .item .head>.c-del{align-self:center}
+}
 </style>
 </head>
 <body>
@@ -1487,6 +1509,23 @@ function segify(sel) {
   };
   sel._sync();
 }
+/* ---- v14: serverat e klientit në listë ---- */
+function srvChips(it) {
+  const g = LM(it) ? [it, ...linked(it)] : [it], out = [], given = [];
+  const ord = x => ({lion: 0, lion2: 1, mega: 2}[pkey(x.panel)] ?? 3);
+  g.slice().sort((a, b) => ord(a) - ord(b)).forEach(x => {
+    const k = pkey(x.panel), lab = (x.panel || "?").toUpperCase(), over = !!state(x).over;
+    if (k === "lion" && x.gt) { given.push({cls: over ? "gv0" : "gv1", t: lab + " → " + x.gt, tip: "Lion iu dha «" + x.gt + "»" + (over ? " (ka mbaruar)" : " (është akoma aktiv)"), live: false}); return; }
+    out.push({cls: over ? "off" : (k || "px"), t: lab, tip: (x.panel || "?") + (over ? " (ka mbaruar)" : " · " + daysTxt(x)), live: !over});
+  });
+  if (LM(it) && !g.some(y => pkey(y.panel) === "lion")) g.forEach(x => {
+    if (!x.bs) return;
+    const end = addMonths(x.bs, planM(x)), act = end >= todayIso(), gv = items.find(y => y !== x && pkey(y.panel) === "lion" && y.start === x.bs);
+    const who = x.gt || (gv ? (gv.client || gv.name) : "");
+    given.push({cls: act ? "gv1" : "gv0", t: "LION → " + (who || "diku"), tip: "Lion filloi " + fmt(x.bs) + " · iu dha: " + (who || "diku (s'është regjistruar)") + " · " + (act ? "akoma aktiv deri " : "mbaroi më ") + fmt(end), live: false});
+  });
+  return {chips: [...given, ...out], n: out.filter(c => c.live).length};
+}
 function refreshHead(el, it) {
   const s = state(it), dl = daysLeft(it), fr = it.free && !s.over;
   const nmEl = el.querySelector(".nm"); nmEl.textContent = "";
@@ -1495,6 +1534,9 @@ function refreshHead(el, it) {
   if (it.falas) { const fb = document.createElement("span"); fb.className = "pay fal"; fb.textContent = "FALAS"; nmEl.appendChild(fb); }
   if (isNew(it)) { const nb = document.createElement("span"); nb.className = "pay nw"; nb.textContent = "NEW"; nmEl.appendChild(nb); }
   if (it.own && it.own.length) { const z = it.own[it.own.length - 1]; if (z && z.n) { const tb = document.createElement("span"); tb.className = "pay"; tb.style.setProperty("--c", "var(--accent)"); tb.textContent = "↩ " + z.n; tb.title = "Ky ishte abonimi i " + z.n; nmEl.appendChild(tb); } }
+  { const cn = el.querySelector(".c-name"); let cl = cn.querySelector(".cli");
+    if (!cl) { cl = document.createElement("div"); cl.className = "cli"; cn.appendChild(cl); }
+    cl.textContent = it.client && it.client.trim().toLowerCase() !== (it.name || "").trim().toLowerCase() ? "👤 Klienti: " + it.client : ""; }
   { const cn = el.querySelector(".c-name"); let gl = cn.querySelector(".grpline"); if (!gl) { gl = document.createElement("div"); gl.className = "grpline"; cn.appendChild(gl); }
     gl.textContent = groupLine ? linked(it).map(o => (o.panel || "?") + (o.free ? " (i lirë)" : "") + ": " + daysTxt(o) + (o.unl ? "" : " · " + fmt(o.date))).join("  ·  ") : ""; }
   const cd = el.querySelector(".c-del"); cd.textContent = "";
@@ -1507,7 +1549,10 @@ function refreshHead(el, it) {
   el.querySelector(".lnk").textContent = linked(it).map(o => "🔗 " + (o.panel || "?") + (o.free ? " (i lirë)" : "") + ": " + daysTxt(o) + " (" + fmt(o.date) + ")").join("  ·  ");
   el.querySelector(".c-start").textContent = it.start ? fmt(it.start) : "—";
   el.querySelector(".c-date").textContent = it.unl ? "pa limit" : fmt(it.date) + (it.time ? " " + it.time : "");
-  el.querySelector(".c-panel").textContent = it.panel || "";
+  { const cp = el.querySelector(".c-panel"); cp.textContent = ""; const sv2 = srvChips(it);
+    sv2.chips.forEach(c => { const b = document.createElement("span"); b.className = "srv " + c.cls; b.textContent = c.t; b.title = c.tip; cp.appendChild(b); });
+    if (sv2.n > 0 && (sv2.chips.length > 1 || sv2.n > 1)) { const n = document.createElement("span"); n.className = "srvn" + (sv2.n > 1 ? " two" : ""); n.textContent = sv2.n + " server"; cp.appendChild(n); }
+    else if (sv2.n === 1) { const n = document.createElement("span"); n.className = "srvn"; n.textContent = "1 server"; cp.appendChild(n); } }
   el.querySelector(".c-app").textContent = apps(it);
   el.querySelector(".c-mac").textContent = macs(it);
   const t = it.unl ? "pa limit" : s.over ? "mbaroi" : dl === 0 ? "SOT" + (it.time ? " " + it.time : "") : dl + " ditë";
@@ -1567,7 +1612,7 @@ function fillInfo(it) {
     c.className = "sc" + (g.length === 1 && !ed ? " solo" : "") + (x === it ? " cur" : "") + (x.free ? " free" : "");
     if (pkey(x.panel)) c.dataset.p = pkey(x.panel);
     const big = x.unl ? "pa limit" : s.over ? "mbaroi" : dl === 0 ? "SOT" : dl + " ditë";
-    const rows = [["Fillimi", x.start ? fmt(x.start) : ""], ["Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : ""], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
+    const rows = [["Abonenti", x.name], ["Klienti", x.client && x.client.trim().toLowerCase() !== (x.name || "").trim().toLowerCase() ? x.client : ""], ["Fillimi", x.start ? fmt(x.start) : ""], ["Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : ""], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
     c.innerHTML = '<div class="sct"><b>' + esc(x.panel || "?") + '</b>' + (x.free ? '<span class="bd">I LIRË</span>' : '') + (isNew(x) ? '<span class="bd">NEW</span>' : '') + (x.unpaid ? '<span class="bd" style="color:var(--red);border-color:var(--red)">PA PAGUAR</span>' : '') + (x.falas ? '<span class="bd" style="color:var(--green);border-color:var(--green)">FALAS</span>' : '') + '<span class="big" style="color:' + (x.free && !s.over ? "var(--accent)" : s.c) + '">' + big + '</span></div>' +
       rows.filter(r => r[1]).map(r => '<div class="sr"><span>' + r[0] + '</span><span>' + esc(r[1]) + '</span></div>').join("");
     if (editing && LM(x) && nPanels(g) > 1) { const pb = document.createElement("span"), ip = isPrimIt(x); pb.className = "bd " + (ip ? "prm" : "sek"); pb.textContent = ip ? "PRIMAR" : "SEKONDAR"; const ct = c.querySelector(".sct"); if (ct) ct.appendChild(pb); }
