@@ -1296,7 +1296,7 @@ function renderKl() {
     let h = '<div class="kh"><b>' + esc(c.name) + '</b>' + c.lanes.map(y => '<span class="kt">' + esc(y.panel || "?") + '</span>').join("") + (c.lanes.some(y => y.gt) ? '<span class="kt">→ ' + esc(c.lanes.find(y => y.gt).gt) + '</span>' : '') + '<button type="button" class="kdel" title="Fshi klientin" aria-label="Fshi klientin">🗑</button></div>';
     { const lmP = [...new Set(c.lanes.filter(LM).map(y => pkey(y.panel)))];
       if (lmP.length > 1) h += '<div class="kprim"><span>⚖️ Primar:</span>' + lmP.map(k => { const y = c.lanes.find(z => pkey(z.panel) === k); return '<button type="button" class="kpb' + (k === c.pk ? " on" : "") + '" data-p="' + k + '" data-k="' + k + '" data-id="' + esc(y.id) + '">' + esc(y.panel) + (k === c.pk ? " · primar" : "") + '</button>'; }).join("") + (c.lanes.some(y => y.pr) ? '<button type="button" class="ghost kpr0" data-id="' + esc(c.lanes[0].id) + '">↺</button>' : "") + '</div>'; }
-    c.diffs.forEach(z => { h += '<div class="kd" style="color:var(' + (z.d > 0 ? "--green" : "--red") + ')">' + (z.d > 0 ? "＋" + z.d + " ditë: " + esc(z.o.panel) + " ka " + z.d + " ditë më shumë se " + esc(c.P.panel) : "− " + (-z.d) + " ditë: mungojnë te " + esc(z.o.panel) + " për të arritur " + esc(c.P.panel)) + " (" + esc(c.P.panel) + " mbaron " + fmt(c.P.date) + ", " + esc(z.o.panel) + " " + fmt(z.o.date) + ")</div>"; });
+    clientNotes(c.lanes, true).forEach(z => { h += '<div class="kd" style="' + (z.c ? "color:var(" + (z.c === "ok" ? "--green" : "--red") + ")" : "") + '">' + esc(z.t) + '</div>'; });
     c.lanes.forEach(y => {
       const a = pc(y.start || addMonths(y.date, -(y.months || 12))), b = pc(y.date), l = day(y.date);
       h += '<div class="kl" data-id="' + y.id + '" data-p="' + (pkey(y.panel) || "") + '"><div class="pn">' + esc(y.panel || "?") + '<big>' + (l < 0 ? "✕" : l) + '</big><small>' + (l < 0 ? "mbaroi" : l === 0 ? "SOT" : "ditë") + '</small></div><div class="kr"><div class="kb"><i style="left:' + a + '%;width:' + Math.max(2, b - a) + '%"></i><u style="left:' + pc(td) + '%"></u></div><div class="ks"><span>fillon <b>' + (y.start ? fmt(y.start) : "—") + '</b></span><span>mbaron <b>' + fmt(y.date) + '</b></span></div></div></div>';
@@ -1556,31 +1556,11 @@ function fillInfo(it) {
   sb.textContent = g.length > 1 ? "ka " + g.length + " abonime: " + g.map(x => x.panel || "?").join(" + ") : "ka 1 abonim";
   info.append(h, sb);
   const trBox = transferSimple(it); trBox.forEach(b => info.appendChild(b));
+  clientNotes([it, ...linked(it)], false).forEach(z => { const el = document.createElement("div"), a = document.createElement("strong"); el.className = "tbn " + (z.c || ""); a.textContent = z.t; a.style.fontSize = "15px"; el.append(a); info.appendChild(el); });
   if (LM(it) && editing) info.appendChild(primSecBox(it, grpOf(it)));
   /* Krahasimi i dy abonimeve Lion/Mega për të njëjtin klient */
   const pkc = primOfGroup(g), primary = g.find(x => LM(x) && pkey(x.panel) === pkc) || g.find(x => LM(x));
   const secondary = primary ? g.find(x => x !== primary && LM(x) && pkey(x.panel) !== pkey(primary.panel)) : null;
-  if (primary && secondary && editing) {
-    const delta = Math.round((parse(secondary.date) - parse(primary.date)) / 864e5);
-    const cmp = document.createElement("div");
-    cmp.className = "pair-summary " + (delta > 0 ? "more" : delta < 0 ? "less" : "equal");
-    const lead = document.createElement("strong");
-    if (delta > 0) lead.textContent = "+" + delta + " ditë te " + (secondary.panel || "paneli tjetër");
-    else if (delta < 0) lead.textContent = "+" + Math.abs(delta) + " ditë te " + (primary.panel || "paneli kryesor");
-    else lead.textContent = "Të dy abonimet skadojnë në të njëjtën ditë";
-    const detail = document.createElement("span");
-    detail.textContent = (primary.panel || "Paneli kryesor") + " skadon " + fmt(primary.date) + (primary.time ? " " + primary.time : "") + " · " + (secondary.panel || "Paneli tjetër") + " skadon " + fmt(secondary.date) + (secondary.time ? " " + secondary.time : "");
-    const explanation = document.createElement("span");
-    explanation.textContent = delta > 0 ? secondary.panel + " ka " + delta + " ditë më shumë se " + primary.panel + "." : delta < 0 ? secondary.panel + " ka " + Math.abs(delta) + " ditë mangët krahasuar me " + primary.panel + "." : "Nuk ka diferencë mes paneleve.";
-    cmp.append(lead, detail, explanation);
-    info.appendChild(cmp);
-  }
-  if (editing) pmList().filter(z => z.kind !== "pair" && g.includes(z.o)).forEach(z => {
-    const c2 = document.createElement("div"), a = document.createElement("strong"), b = document.createElement("span");
-    c2.className = "pair-summary " + (z.d < 0 ? "less" : "more");
-    a.textContent = (z.d < 0 ? "−" + (-z.d) : "＋" + z.d) + " ditë " + (z.kind === "given" ? "për vitin e plotë" : "te " + (z.o.panel || "Mega"));
-    b.textContent = z.sub; c2.append(a, b); info.appendChild(c2);
-  });
   g.forEach(x => {
     const s = state(x), dl = daysLeft(x), c = document.createElement("div");
     const ed = editing && x === it && editEl;
@@ -1715,6 +1695,34 @@ function transferInfo(it) {
     const end = addMonths(it.bs, planM(it)), giver = items.find(y => y !== it && pkey(y.panel) === "lion" && y.start === it.bs);
     out.push({kind: "gave", who: it.gt || (giver ? (giver.client || giver.name) : ""), start: it.bs, full: end, d: dBetween(end, it.date)});
   }
+  return out;
+}
+/* ---- v13: sqarime të shkurtra për klientin: kush ia dha kujt, plus/minus ditë mes paneleve, sa ditë mungojnë (ose janë të tepërta) për kohëzgjatjen/vitin ---- */
+function clientNotes(g, withTransfer) {
+  const out = [], lm = g.filter(x => LM(x));
+  if (withTransfer) g.forEach(x => {
+    if (x.own && x.own.length) out.push({t: (x.panel || "?") + ": ky ishte abonimi i «" + x.own[x.own.length - 1].n + "»", c: ""});
+    else if (x.gt) out.push({t: (x.panel || "?") + ": " + (pkey(x.panel) !== "lion" ? "Lion i këtij klienti" : "ky abonim") + " iu dha «" + x.gt + "»", c: ""});
+  });
+  const live = lm.filter(x => !x.unl && !state(x).over);
+  const nm = x => x.panel + (live.filter(y => pkey(y.panel) === pkey(x.panel)).length > 1 ? " (" + fmt(x.date) + ")" : "");
+  if (live.length > 1) {
+    const pk = primOfGroup(lm), P = live.find(x => pkey(x.panel) === pk) || live[0];
+    live.filter(x => x !== P && pkey(x.panel) !== pkey(P.panel)).forEach(o => {
+      const d = dBetween(P.date, o.date);
+      if (d > 0) out.push({t: "＋" + d + " ditë: " + nm(o) + " ka " + d + " ditë më shumë se " + nm(P), c: "ok"});
+      else if (d < 0) out.push({t: "−" + (-d) + " ditë: " + nm(o) + " ka " + (-d) + " ditë më pak se " + nm(P), c: "bad"});
+    });
+  }
+  live.forEach(x => {
+    let end = "", lab = "";
+    if (x.bs && pkey(x.panel) !== "lion") { end = addMonths(x.bs, planM(x)); lab = "vitin e plotë"; }
+    else if (x.months > 0 && x.start) { end = addMonths(x.start, x.months); lab = x.months === 12 ? "vitin e plotë" : x.months + " muajt"; }
+    if (!end) return;
+    const d = dBetween(x.date, end);
+    if (d >= 2 && d < 400) out.push({t: nm(x) + ": mungojnë " + d + " ditë për " + lab + " (deri më " + fmt(end) + ")", c: "bad"});
+    else if (d <= -2 && d > -400) out.push({t: nm(x) + ": +" + (-d) + " ditë mbi " + lab, c: "ok"});
+  });
   return out;
 }
 /* ---- v13: kalimi në fjali të thjeshta: kush ia dha kujt, sa ditë ka, sa i duhen për t'u bërë viti ---- */
