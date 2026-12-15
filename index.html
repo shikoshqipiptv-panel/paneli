@@ -1126,7 +1126,7 @@ function pmList() {
   Object.keys(m).forEach(k => {
     if (!primGate(m[k])) return;
     const g = m[k], pk = primOfGroup(g), P = g.find(y => pkey(y.panel) === pk);
-    if (P && LM(P)) g.filter(y => LM(y) && y !== P && pkey(y.panel) !== pk).forEach(o => {
+    if (P && LM(P)) g.filter(y => LM(y) && y !== P && pkey(y.panel) !== pk && aliveIt(y) && aliveIt(P)).forEach(o => {
       out.push({kind: "pair", key: k + "|" + pkey(o.panel), k, name: P.client || P.name, d: Math.round((parse(o.date) - parse(P.date)) / 864e5), P, o,
         gt: [P, o].map(y => y.gt).find(Boolean) || "", sub: (o.panel || "?") + " kundrejt " + (P.panel || "?")});
     });
@@ -1434,8 +1434,8 @@ function dpLine(r) {
   return "• " + r.name + " [" + i.tag + "]" + (i.pc ? " — " + i.pc.panel + " " + i.pc.t : "") + (i.sc ? " | " + i.sc.panel + " " + i.sc.t : "") + " | " + i.dTxt + (i.frTxt ? " | " + i.frTxt : "") + (i.toTxt ? " | " + i.toTxt : "");
 }
 let dpCur = "";
-/* abonimet e mbaruara (çdo pjesë e rastit ka skaduar) nuk shfaqen në Dopio */
-const dpDone = r => [r.P, r.S].filter(Boolean).every(x => !x.unl && state(x).over);
+/* Dopio: vetëm kur të dy abonimet janë aktive; nëse njëri ka skaduar, klienti mbetet me 1 dhe nuk del këtu */
+const dpDone = r => { const a = [r.P, r.S].filter(Boolean), ov = x => !x.unl && state(x).over; return r.kind === "dopio" ? a.some(ov) : a.every(ov); };
 function renderDopio() {
   const body = $("dpbody"); if (!body) return;
   const q = ($("dpq").value || "").trim().toLowerCase(), so = $("dps").value;
@@ -1761,8 +1761,17 @@ const primGate = g => primKey() !== "lion2" || (g || []).some(y => pkey(y.panel)
 /* ---- PRIMAR / SEKONDAR PËR KLIENT: zgjedhja e klientit (x.pr) ka përparësi mbi zgjedhjen globale ---- */
 const grpOf = it => { const k = ckey(it); return k ? [it, ...items.filter(y => y !== it && LM(y) && ckey(y) === k)] : [it]; };
 const clientPr = it => { const g = grpOf(it).filter(LM), v = g.map(y => y.pr).find(Boolean); return v && g.some(y => pkey(y.panel) === v) ? v : ""; };
-const primEff = it => clientPr(it) || primKey();   // ruan sjelljen e vjetër kur klienti s'ka zgjedhje të vetën
+const primEff = it => autoPrim(grpOf(it)) || clientPr(it) || primKey();   // ruan sjelljen e vjetër kur klienti s'ka zgjedhje të vetën
+/* kur njëri abonim skadon, primar bëhet automatikisht tjetri (ai që është ende aktiv); ka përparësi mbi çdo zgjedhje tjetër */
+function aliveIt(x) { return !!x.unl || !state(x).over; }
+function autoPrim(g) {
+  const lm = (g || []).filter(LM), ks = [...new Set(lm.map(y => pkey(y.panel)))];
+  if (ks.length < 2) return "";
+  const al = ks.filter(k => lm.some(y => pkey(y.panel) === k && aliveIt(y)));
+  return al.length === 1 ? al[0] : "";
+}
 function primOfGroup(g) {
+  const au = autoPrim(g); if (au) return au;
   const lm = (g || []).filter(LM), has = k => lm.some(y => pkey(y.panel) === k);
   const own = lm.map(y => y.pr).find(Boolean);
   if (own && has(own)) return own;
@@ -1878,6 +1887,17 @@ function transferBanners(it) {
 }
 
 /* ---- v15: «Historia e abonimit» (paneli i djathtë): gjithmonë të njëjtat pjesë: kush je, çfarë ke, kur mbaron viti, sa të mungojnë ---- */
+function soloCard(nm, act, ex) {
+  const el = document.createElement("div"); el.className = "yc";
+  const row = r => '<div class="sr"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>';
+  const rem = x => x.unl ? "pa limit" : daysLeft(x) === 0 ? "sot" : "mbeten " + daysLeft(x) + " ditë";
+  const a = act.slice().sort((p, q) => (q.date || "").localeCompare(p.date || ""))[0];
+  el.innerHTML = '<div class="yc-t">Historia e abonimit</div><div class="yc-n">' + esc(nm) + '</div>' +
+    act.map(x => row([(x.panel || "?") + " aktiv · skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " " + x.time : "") + "  ·  " + rem(x)])).join("") +
+    '<div class="yc-gap"></div>' + ex.map(x => row([(x.panel || "?") + " mbaroi më", fmt(x.date)])).join("") +
+    '<div class="yc-r ok">✅ Aktiv vetëm: ' + esc(a.panel || "?") + (a.unl ? "" : '<small>' + rem(a) + (mdLeft(a) && mdLeft(a) !== daysLeft(a) + " ditë" ? " (" + mdLeft(a) + ")" : "") + '</small>') + '</div>';
+  return el;
+}
 function yearCard(it) {
   if (!LM(it)) return null;
   const g = grpOf(it).slice().sort((a, b) => (a.panel || "").localeCompare(b.panel || "")), nm = it.client || it.name, yp = planM(it);
@@ -1901,6 +1921,8 @@ function yearCard(it) {
       intro.push(["Lion u hoq më", fmt(rx.lr)]);
       intro.push(["Filloi (nga Lion)", fmt(start)]);
     } else if (nPanels(g) >= 2) {
+      const act = g.filter(aliveIt), ex = g.filter(x => !aliveIt(x));
+      if (act.length && ex.length && new Set(act.map(x => pkey(x.panel))).size === 1) return soloCard(nm, act, ex);
       /* baza = Lion (abonimi i parë); nëse s'ka Lion, ai me fillimin më të hershëm. Nuk varet nga zgjedhja primar/sekondar */
       const lg = g.filter(x => pkey(x.panel) !== "mega"), cand = lg.length ? lg : g;
       const P = cand.slice().sort((a, b) => (a.start || "9999").localeCompare(b.start || "9999"))[0];
