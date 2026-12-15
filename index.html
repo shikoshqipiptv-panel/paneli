@@ -1434,10 +1434,12 @@ function dpLine(r) {
   return "• " + r.name + " [" + i.tag + "]" + (i.pc ? " — " + i.pc.panel + " " + i.pc.t : "") + (i.sc ? " | " + i.sc.panel + " " + i.sc.t : "") + " | " + i.dTxt + (i.frTxt ? " | " + i.frTxt : "") + (i.toTxt ? " | " + i.toTxt : "");
 }
 let dpCur = "";
+/* abonimet e mbaruara (çdo pjesë e rastit ka skaduar) nuk shfaqen në Dopio */
+const dpDone = r => [r.P, r.S].filter(Boolean).every(x => !x.unl && state(x).over);
 function renderDopio() {
   const body = $("dpbody"); if (!body) return;
   const q = ($("dpq").value || "").trim().toLowerCase(), so = $("dps").value;
-  const all = dopioRows().map(r => ({r, i: dpInfo(r)}));
+  const all = dopioRows().filter(r => !dpDone(r)).map(r => ({r, i: dpInfo(r)}));
   const isF = {all: () => true, neg: z => z.r.d != null && z.r.d < 0, pos: z => z.r.d != null && z.r.d > 0, from: z => !!z.i.frTxt, to: z => !!z.i.toTxt};
   const labs = [["all", "Të gjitha"], ["neg", "− Mangut"], ["pos", "＋ Tepër"], ["from", "← Marrë nga"], ["to", "→ Dhënë"]];
   const chips = $("dpchips"); chips.textContent = "";
