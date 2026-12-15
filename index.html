@@ -817,6 +817,27 @@ body .head .c-panel{min-width:0}
 .srv.gv0{--sc:rgba(240,140,150,.14);--sb:rgba(225,140,150,.6);--ss:rgba(215,100,115,.1);--st:#b86670}
 .srv.off{--sc:rgba(180,190,205,.22);--sb:rgba(200,208,220,.8);--ss:rgba(150,160,180,.1);--st:#97a3b3}
 body .item{background:rgba(255,255,255,.78)}
+
+/* ---- v15: «Historia e abonimit» në të djathtë; modifikimet mbeten majtas ---- */
+#expl{display:none}.lay.has #expl{display:block}#expl:empty{display:none!important}
+@media (min-width:1000px){
+  .lay.has #side{grid-column:1;grid-row:1 / span 2}
+  .lay.has #expl{grid-column:2;grid-row:1}
+  .lay.has .lmain{grid-column:2;grid-row:2}
+}
+.yc{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;background:var(--card)}
+.yc-t{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.yc-n{font-size:26px;font-weight:800;margin:4px 0 12px;line-height:1.15}
+.yc .sr{font-size:16px;padding:8px 0}
+.yc .sr.sub2{border-top:0;padding-top:2px}
+.yc-gap{height:1px;background:var(--line);margin:8px 0}
+.yc-e{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding-top:12px;border-top:2px solid var(--line);font-size:17px;font-weight:700}
+.yc-r{margin-top:12px;padding:14px 16px;border-radius:12px;font-size:19px;font-weight:800;line-height:1.3}
+.yc-r small{display:block;font-size:14px;font-weight:600;margin-top:4px;opacity:.85}
+.yc-r.bad{background:color-mix(in srgb,var(--red) 11%,var(--card));color:var(--red)}
+.yc-r.ok{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--green)}
+.yc button{margin-top:12px;width:100%}
+.moredet{margin:0 0 14px}.moredet>summary{cursor:pointer;padding:6px 2px}
 </style>
 </head>
 <body>
@@ -866,7 +887,7 @@ body .item{background:rgba(255,255,255,.78)}
   <div id="stat" class="card"></div>
   <div class="primbar" data-pb></div>
   <div class="btns" style="margin:0 0 12px"><button type="button" id="duprep">📊 Raporti i dopio abonimeve (Lion ↔ Mega)</button> <a class="btn ghost" href="#dopio">⇄ Tabela: dopio &amp; kalime</a></div>
-  <div class="lay" id="lay"><aside id="side"></aside><div class="lmain">
+  <div class="lay" id="lay"><aside id="side"></aside><div id="expl"></div><div class="lmain">
   <div class="pnlpills" id="pnlpills"></div>
   <div class="chips">
     <button class="chip" data-f="all" id="ch-all"></button>
@@ -1524,6 +1545,8 @@ function delItem(it) {
   const msg = "🗑 A je i sigurt që dëshiron ta fshish këtë abonent?\n\n«" + it.name + "»" + (it.username ? "  (@" + it.username + ")" : "") + (it.panel ? "  ·  " + it.panel : "") + (it.date ? "\nSkadon: " + fmt(it.date) : "") +
     (lk ? "\n\nAbonimet e lidhura në panel tjetër NUK fshihen." : "") + "\n\nKy veprim nuk kthehet.";
   if (!confirm(msg)) return;
+  { const meg = ["lion", "lion2"].includes(pkey(it.panel)) && it.start ? grpOf(it).filter(y => y !== it && pkey(y.panel) === "mega") : [];
+    if (meg.length) { pushUndo("Lion u hoq: " + (it.client || it.name), [it, ...meg]); meg.forEach(o => { if (!o.start || o.start > it.start) o.start = it.start; o.lr = todayIso(); }); } }
   addGone(it); items = items.filter(x => x.id !== it.id);
   if (openId === it.id) { openId = null; editing = false; }
   sv(KEY, items); refreshPanels(); render();
@@ -1629,13 +1652,15 @@ function fillInfo(it) {
   const info = $("sinfo"); if (!info) return;
   const ae = document.activeElement, keep = editEl && ae && editEl.contains(ae) ? ae : null;   // mos e humb fokusin kur kutia e modifikimit rivendoset
   info.innerHTML = "";
+  { const ex = $("expl"); if (ex) { ex.innerHTML = ""; const yc = yearCard(it); if (yc) ex.appendChild(yc); } }
   const g = [it, ...linked(it)].sort((a, b) => (a.panel || "").localeCompare(b.panel || ""));
   const h = document.createElement("div"); h.className = "sh"; h.textContent = it.client || it.name; if (it.free) h.style.color = "var(--blue)";
   const sb = document.createElement("div"); sb.className = "meta"; sb.style.cssText = "margin:4px 0 14px;font-size:15px";
   sb.textContent = g.length > 1 ? "ka " + g.length + " abonime: " + g.map(x => x.panel || "?").join(" + ") : "ka 1 abonim";
   info.append(h, sb);
   const trBox = transferSimple(it); trBox.forEach(b => info.appendChild(b));
-  clientNotes([it, ...linked(it)], false).forEach(z => { const el = document.createElement("div"), a = document.createElement("strong"); el.className = "tbn " + (z.c || ""); a.textContent = z.t; a.style.fontSize = "15px"; el.append(a); info.appendChild(el); });
+  { const nt = clientNotes([it, ...linked(it)], false); if (nt.length) { const dt = document.createElement("details"), sm = document.createElement("summary"); dt.className = "moredet"; sm.className = "meta"; sm.textContent = "Më shumë detaje"; dt.appendChild(sm);
+    nt.forEach(z => { const el = document.createElement("div"), a = document.createElement("strong"); el.className = "tbn " + (z.c || ""); a.textContent = z.t; a.style.fontSize = "15px"; el.append(a); dt.appendChild(el); }); info.appendChild(dt); } }
   if (LM(it) && editing) info.appendChild(primSecBox(it, grpOf(it)));
   /* Krahasimi i dy abonimeve Lion/Mega për të njëjtin klient */
   const pkc = primOfGroup(g), primary = g.find(x => LM(x) && pkey(x.panel) === pkc) || g.find(x => LM(x));
@@ -1667,7 +1692,7 @@ function fillInfo(it) {
 function renderSide() {
   const side = $("side"), lay = $("lay"), it = items.find(x => x.id === openId);
   lay.classList.toggle("has", !!it); side.innerHTML = "";
-  if (!it) { editing = false; return; }
+  if (!it) { editing = false; const ex0 = $("expl"); if (ex0) ex0.innerHTML = ""; return; }
   const bar = document.createElement("div"); bar.className = "sbar";
   const bk = document.createElement("button"); bk.className = "ghost"; bk.textContent = "← Mbrapa";
   bk.onclick = () => { openId = null; editing = false; render(); };
@@ -1848,6 +1873,57 @@ function transferBanners(it) {
     });
   }
   return arr;
+}
+
+/* ---- v15: «Historia e abonimit» (paneli i djathtë): gjithmonë të njëjtat pjesë: kush je, çfarë ke, kur mbaron viti, sa të mungojnë ---- */
+function yearCard(it) {
+  if (!LM(it)) return null;
+  const g = grpOf(it).slice().sort((a, b) => (a.panel || "").localeCompare(b.panel || "")), nm = it.client || it.name, yp = planM(it);
+  const own = lastOwner(it), intro = []; let start = "", lrx = null, prim = null;
+  if (own && it.start) {
+    start = it.start;
+    intro.push(["Ky abonim ishte i", own.n]);
+    if (it.own.length > 1) intro.push(["Rruga", it.own.map(o => o.n).concat(nm).join(" → ")]);
+    if (own.to) intro.push(["Kaloi te ky më", fmt(own.to)]);
+    intro.push(["Filloi (nga pronari i parë)", fmt(start)]);
+  } else {
+    const gx = g.find(x => x.bs && pkey(x.panel) !== "lion" && pkey(x.panel) !== "lion2"), rx = g.find(x => x.lr && x.start);
+    if (gx) {
+      start = gx.bs;
+      const giver = items.find(y => y !== gx && pkey(y.panel) === "lion" && y.start === gx.bs), lo = giver ? lastOwner(giver) : null;
+      intro.push(["Lion-in ia dha", gx.gt || (giver ? (giver.client || giver.name) : "dikujt (s'është regjistruar)")]);
+      if (lo && lo.to) intro.push(["Më", fmt(lo.to)]);
+      intro.push(["Lion filloi", fmt(start)]);
+    } else if (rx) {
+      lrx = rx; start = rx.start;
+      intro.push(["Lion u hoq më", fmt(rx.lr)]);
+      intro.push(["Filloi (nga Lion)", fmt(start)]);
+    } else if (nPanels(g) >= 2) {
+      /* baza = Lion (abonimi i parë); nëse s'ka Lion, ai me fillimin më të hershëm. Nuk varet nga zgjedhja primar/sekondar */
+      const lg = g.filter(x => pkey(x.panel) !== "mega"), cand = lg.length ? lg : g;
+      const P = cand.slice().sort((a, b) => (a.start || "9999").localeCompare(b.start || "9999"))[0];
+      prim = P; start = P.start || ""; intro.push([(P.panel || "?") + " filloi", P.start ? fmt(P.start) : "s'ka datë · plotësoje te «Modifiko»"]);
+      g.filter(x => x !== P && x.start).forEach(x => intro.push([(x.panel || "?") + " filloi", fmt(x.start)]));
+    } else return null;
+  }
+  const rem = x => x.unl ? "pa limit" : state(x).over ? "mbaroi" : daysLeft(x) === 0 ? "sot" : "mbeten " + daysLeft(x) + " ditë";
+  const subs = g.map(x => [(x.panel || "?") + " skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " " + x.time : "") + "  ·  " + rem(x)]);
+  const lv = g.filter(x => !x.unl && x.date), end = prim && !prim.unl && prim.date ? prim.date : (start ? addMonths(start, yp) : ""), cv = prim ? lv.filter(x => x !== prim) : lv;
+  const el = document.createElement("div"); el.className = "yc";
+  const row = r => '<div class="sr"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>';
+  let h = '<div class="yc-t">Historia e abonimit</div><div class="yc-n">' + esc(nm) + '</div>' + intro.map(row).join("") + '<div class="yc-gap"></div>' + subs.map(row).join("") +
+    '<div class="yc-e"><span>Viti mbaron</span><span>' + fmt(end) + '</span></div>';
+  if (end && cv.length) {
+    const cx = cv.slice().sort((a, b) => a.date.localeCompare(b.date)).pop(), cover = cx.date, m = dBetween(cover, end), md = mdBetween(cover, end);
+    h += m > 0 ? '<div class="yc-r bad">❗ I mungojnë ' + m + ' ditë<small>nga ' + fmt(cover) + ' deri ' + fmt(end) + (md !== m + " ditë" ? " (" + md + ")" : "") + '</small></div>'
+      : '<div class="yc-r ok">✅ Viti është i plotë' + (m < 0 ? '<small>+' + (-m) + ' ditë ' + (prim ? (cx.panel || "") + ' teprojnë · të mbeten ty' : 'mbi vitin') + '</small>' : '') + '</div>';
+  }
+  el.innerHTML = h;
+  if (lrx && undoEntryFor(lrx.id)) {
+    const u = document.createElement("button"); u.type = "button"; u.className = "ghost"; u.textContent = "↩ Ktheje Lion-in e hequr";
+    u.onclick = e => { e.stopPropagation(); undoGive(lrx.id); }; el.appendChild(u);
+  }
+  return el;
 }
 /* ---- MERR APLIKACIONIN + MAC NGA LION (p.sh. Eldi i shtuar te Lion2) ---- */
 const lionMsgs = {}, devKeys = ["app", "mac", "app2", "mac2"], devLab = {app: "Aplikacioni", mac: "MAC", app2: "Aplikacioni 2", mac2: "MAC 2"};
@@ -2037,7 +2113,7 @@ async function orphanMega(it, oth) {
   const end = addMonths(it.start, 12), days = Math.round((parse(end) - parse(todayIso())) / 864e5), who = it.client || it.name;
   for (const o of oth) {
     if (pkey(o.panel) === "lion") continue;
-    o.bs = it.start;
+    o.bs = it.start; if (!o.start || o.start > it.start) o.start = it.start;
     const miss = Math.round((parse(end) - parse(o.date)) / 864e5);
     if (days <= 0 || miss <= 0) continue;
     const td = todayIso(), act = o.date > td ? "Mega është aktive edhe " + mdBetween(td, o.date) + " (deri " + fmt(o.date) + "), pastaj" : o.panel + " skadoi më " + fmt(o.date) + ", dhe";
@@ -2132,8 +2208,8 @@ function undoGive(itemId) {
   for (let i = st.length - 1; i >= 0; i--) { if ((st[i].items || []).some(sn => String(sn.id) === String(itemId))) { idx = i; break; } }
   if (idx < 0) return;
   const z = st[idx];
-  if (!confirm("Ta kthesh abonimin te pronari i mëparshëm?\n\n" + z.label + "\n\nAbonimet e prekura kthehen siç ishin para kalimit. Ndryshimet e bëra mbi to pas kalimit humbasin.")) return;
-  z.items.forEach(sn => { const x = items.find(y => String(y.id) === String(sn.id)); if (!x) return; Object.keys(x).forEach(k => delete x[k]); Object.assign(x, sn); });
+  if (!confirm("Ta kthesh këtë veprim?\n\n" + z.label + "\n\nAbonimet e prekura kthehen siç ishin para kalimit. Ndryshimet e bëra mbi to pas kalimit humbasin.")) return;
+  z.items.forEach(sn => { const x = items.find(y => String(y.id) === String(sn.id)); if (!x) { items.push(JSON.parse(JSON.stringify(sn))); try { delGone(sn); } catch (e) {} return; } Object.keys(x).forEach(k => delete x[k]); Object.assign(x, sn); });
   st.splice(idx, 1); sv("undo-v1", st);
   sv(KEY, items); openId = itemId; editing = false; render();
 }
@@ -2144,7 +2220,7 @@ async function giveToPerson(it) {
   const tgt = r.existing ? items.filter(x => x !== it && ckey(x) === nk) : [];
   pushUndo((it.panel || "Abonim") + ": " + (it.client || it.name) + " → " + nn, [it, ...oth, ...tgt]);
   await giveAway(it, nn, oth, true);
-  oth.forEach(o => { if (pkey(o.panel) !== pkey(it.panel)) { o.gt = nn; if (pkey(it.panel) === "lion" && it.start) o.bs = it.start; } });
+  oth.forEach(o => { if (pkey(o.panel) !== pkey(it.panel)) { o.gt = nn; if (pkey(it.panel) === "lion" && it.start) { o.bs = it.start; if (!o.start || o.start > it.start) o.start = it.start; } } });
   it.name = nn;
   /* klienti ekziston: merr menjëherë aplikacionin dhe MAC nga abonimi i tij (më i riu me të dhëna); shënimi i vjetër i panelit nuk rikthehet më */
   const dsrc = tgt.filter(x => hasDev(x)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
