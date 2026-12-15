@@ -838,6 +838,26 @@ body .item{background:rgba(255,255,255,.78)}
 .yc-r.ok{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--green)}
 .yc button{margin-top:12px;width:100%}
 .moredet{margin:0 0 14px}.moredet>summary{cursor:pointer;padding:6px 2px}
+
+/* v14: kartë moderne, çdo server në korsinë e vet */
+body .item .head{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:none!important;gap:6px 10px!important;align-items:center!important;padding:14px 16px 8px!important}
+body .item .head>*{grid-area:auto!important}
+body .item .head>.c-start,body .item .head>.c-date,body .item .head>.c-panel,body .item .head>.c-app,body .item .head>.c-mac,body .item .head>.sub,body .item .head>.lnk,body .item .head .grpline{display:none!important}
+body .lhead{display:none!important}
+body .item[data-p]{border-left:1px solid var(--line)!important;box-shadow:0 1px 3px rgba(16,24,40,.06)!important}
+.lanes{display:grid;gap:8px;padding:2px 16px 14px;cursor:pointer}
+.lane{border:1px solid var(--line);border-left:4px solid var(--pc,var(--line));border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--pc,#888) 5%,var(--card))}
+.lane.off{opacity:.55}
+.lane-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.lane-pill{display:inline-block;padding:2px 11px;border-radius:999px;background:var(--pc,#64748b);color:#fff;font-size:12px;font-weight:700}
+.lane-days{font-weight:800;font-size:15px}
+.lane-diff{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;color:var(--muted);background:color-mix(in srgb,var(--muted) 12%,transparent)}
+.lane-diff.up{color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}
+.lane-diff.first{color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.lane-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px 12px;margin-top:8px}
+.lane-grid small{display:block;font-size:11px;color:var(--muted);margin-bottom:1px}
+.lane-grid b{font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.lane-grid .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -1585,6 +1605,30 @@ function srvChips(it) {
   });
   return {chips: [...given, ...out], n: out.filter(c => c.live).length};
 }
+function renderLanes(el, it) {
+  let box = el.querySelector(".lanes");
+  if (!box) { box = document.createElement("div"); box.className = "lanes"; const ed = el.querySelector(".edit"); ed ? el.insertBefore(box, ed) : el.appendChild(box); box.onclick = () => el.querySelector(".head").click(); }
+  const g = groupLine && it.dual && LM(it) ? [it, ...linked(it)] : [it];
+  const L = g.slice().sort((a, b) => (a.unl ? 1 : 0) - (b.unl ? 1 : 0) || parse(a.date) - parse(b.date));
+  const alive = L.filter(x => !x.unl && !state(x).over), ref = alive[0];
+  const cell = (l, v, m) => v ? "<div><small>" + l + "</small><b" + (m ? ' class="mono"' : "") + ">" + esc(v) + "</b></div>" : "";
+  box.textContent = "";
+  L.forEach(x => {
+    const s = state(x), lane = document.createElement("div"); lane.className = "lane" + (s.over ? " off" : "");
+    if (pkey(x.panel)) lane.dataset.p = pkey(x.panel);
+    let diff = "";
+    if (ref && alive.length > 1 && !s.over && !x.unl) {
+      if (x === ref) diff = '<span class="lane-diff first">mbaron i pari</span>';
+      else { const d = dBetween(ref.date, x.date); diff = d > 0 ? '<span class="lane-diff up">+' + d + " ditë mbi " + esc(ref.panel || "?") + "</span>" : '<span class="lane-diff">✓ sinkron me ' + esc(ref.panel || "?") + "</span>"; }
+    }
+    lane.innerHTML = '<div class="lane-top"><span class="lane-pill">' + esc(x.panel || "?") + "</span>" +
+      '<span class="lane-days" style="color:' + s.c + '">' + (s.over ? "mbaroi" : daysTxt(x)) + "</span>" + diff + (x.free ? '<span class="lane-diff">i lirë</span>' : "") + "</div>" +
+      '<div class="lane-grid">' + cell("Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " · " + x.time : "")) + cell("Filloi", x.start ? fmt(x.start) : "") +
+      cell("Username", x.username, 1) + cell("Aplikacioni", x.app) + cell("MAC", x.mac, 1) + cell("Aplikacioni 2", x.app2) + cell("MAC 2", x.mac2, 1) +
+      cell("Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : "") + cell("Ia dhashë", x.gt) + "</div>";
+    box.appendChild(lane);
+  });
+}
 function refreshHead(el, it) {
   const s = state(it), dl = daysLeft(it), fr = it.free && !s.over;
   const nmEl = el.querySelector(".nm"); nmEl.textContent = "";
@@ -1616,6 +1660,7 @@ function refreshHead(el, it) {
   el.querySelector(".c-mac").textContent = macs(it);
   const t = it.unl ? "pa limit" : s.over ? "mbaroi" : dl === 0 ? "SOT" + (it.time ? " " + it.time : "") : dl + " ditë";
   const st = el.querySelector(".c-state"); st.textContent = fr ? "I LIRË · " + t : t; st.style.color = fr ? "var(--accent)" : s.c;
+  renderLanes(el, it);
 }
 function allAppNames() {
   const names = new Map();
