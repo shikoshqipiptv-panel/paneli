@@ -981,12 +981,36 @@ body .item .head .pay{margin-left:8px}
 
 <section id="v-viti" class="view">
   <h1>Sa ditë u duhen për vitin</h1>
-  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;white-space:nowrap">
-    <thead><tr><th>Klienti</th><th>Skadon</th><th>Viti mbaron</th><th>I duhen</th><th>Abonim i mbetur</th></tr></thead>
+  <div id="vsum"></div>
+  <div class="vbox"><table>
+    <thead><tr><th>Klienti</th><th>E filloi</th><th>Skadon</th><th>Viti mbaron</th><th>I duhen</th><th>Abonim i mbetur</th></tr></thead>
     <tbody id="vitiRows"></tbody>
   </table></div>
 </section>
-<style>#v-viti th,#v-viti td{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(128,128,128,.3)}</style>
+<style>
+#vsum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+#vsum div{flex:1 1 140px;padding:14px 18px;border-radius:16px;color:#fff;font-size:13px;font-weight:600}
+#vsum b{display:block;font-size:28px;line-height:1.15}
+.vbox{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:auto;box-shadow:0 8px 24px rgba(20,35,70,.07)}
+#v-viti table{width:100%;border-collapse:collapse;white-space:nowrap}
+#v-viti th{text-align:left;padding:13px 16px;background:linear-gradient(#2f4b8f,#2f4b8f);color:#fff;font-size:13px}
+#v-viti td{padding:13px 16px;border-top:1px solid var(--line)}
+#v-viti tbody tr:nth-child(even){background:color-mix(in srgb,var(--text) 3%,var(--card))}
+#v-viti td:first-child{border-left:5px solid var(--u)}
+.vsrv{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;color:#fff;background:#d9762b}
+.vsrv.mega{background:#7656d6}
+.vneed{display:inline-block;padding:5px 12px;border-radius:99px;font-weight:800;color:var(--u);background:color-mix(in srgb,var(--u) 13%,var(--card))}
+.vbar{height:6px;width:130px;margin-top:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.vbar i{display:block;height:100%;background:var(--u)}
+@media (max-width:759px){
+  #v-viti thead{display:none}
+  #v-viti table,#v-viti tbody,#v-viti td{display:block;white-space:normal}
+  #v-viti tr{display:grid;grid-template-columns:1fr 1fr;border-left:5px solid var(--u);border-top:1px solid var(--line);padding:6px 0}
+  #v-viti td{border:0;padding:6px 14px}
+  #v-viti td:first-child{border:0;grid-column:1/-1;font-size:17px}
+  #v-viti td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}
+}
+</style>
 
 <section id="v-dopio" class="view">
   <h1>Dopio abonime &amp; kalime</h1>
@@ -1572,9 +1596,17 @@ function renderViti() {
     else if (x.bs && pkey(x.panel) === "mega") end = addMonths(x.bs, planM(x));
     return {x, end, need: end ? dBetween(x.date, end) : 0};
   }).filter(r => r.need > 0 && r.x.date >= td && !r.x.falas).sort((a, b) => b.need - a.need);
-  $("vitiRows").innerHTML = rows.map(({x, end, need}) =>
-    "<tr><td>" + esc(x.client || x.name) + (pkey(x.panel) === "mega" ? " (Mega)" : "") + "</td><td>" + fmt(x.date) + "</td><td>" + fmt(end) +
-    "</td><td><b>" + need + " ditë</b></td><td>" + dBetween(td, x.date) + " ditë</td></tr>").join("") || '<tr><td colspan="5">Askujt nuk i mungojnë ditë.</td></tr>';
+  const sum = rows.reduce((n, r) => n + r.need, 0);
+  $("vsum").innerHTML = [["#2f4b8f", rows.length, "klientë presin ditë"], ["#c23b4e", sum, "ditë gjithsej për t'u dhënë"], ["#1d7f5f", rows.length ? rows[0].need : 0, "ditë, më e madhja"]]
+    .map(([c, n, l]) => '<div style="background:' + c + '"><b>' + n + "</b>" + l + "</div>").join("");
+  $("vitiRows").innerHTML = rows.map(({x, end, need}) => {
+    const mega = pkey(x.panel) === "mega", st = mega && x.bs ? x.bs : dispStart(x), left = dBetween(td, x.date);
+    const u = need >= 150 ? "#d13c50" : need >= 30 ? "#c97a0a" : "#1d8a66";  // e kuqe / portokalli / jeshile
+    const pct = Math.max(4, Math.min(100, Math.round(left / 365 * 100)));
+    return '<tr style="--u:' + u + '"><td><b>' + esc(x.client || x.name) + "</b>" + (x.panel ? '<span class="vsrv' + (mega ? " mega" : "") + '">' + esc(x.panel) + "</span>" : "") +
+      '</td><td data-l="E filloi">' + (st ? fmt(st) : "—") + '</td><td data-l="Skadon">' + fmt(x.date) + '</td><td data-l="Viti mbaron">' + fmt(end) +
+      '</td><td data-l="I duhen"><span class="vneed">' + need + ' ditë</span></td><td data-l="Abonim i mbetur">' + left + ' ditë<div class="vbar"><i style="width:' + pct + '%"></i></div></td></tr>';
+  }).join("") || '<tr><td colspan="6">Askujt nuk i mungojnë ditë.</td></tr>';
 }
 function showView() {
   let v = location.hash.slice(1);
