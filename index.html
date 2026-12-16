@@ -907,6 +907,7 @@ body .item .head .pay{margin-left:8px}
   <a href="#lista" data-v="lista"><i>▤</i><span>Abonimet</span></a>
   <a href="#klientet" data-v="klientet"><i>👥</i><span>Klientët</span></a>
   <a href="#dopio" data-v="dopio"><i>⇄</i><span>Dopio</span></a>
+  <a href="#viti" data-v="viti"><i>⏳</i><span>Për vitin</span></a>
   <a href="#krijo" data-v="krijo"><i>＋</i><span>Krijo<b class="dk"> abonim</b></span></a>
   <a href="#konfigurimi" data-v="konfigurimi"><i>⚙</i><span>Konfigurimi</span></a>
   <a href="#historiku" data-v="historiku"><i>◷</i><span>Historiku</span></a>
@@ -969,6 +970,15 @@ body .item .head .pay{margin-left:8px}
   <div class="tools" style="grid-template-columns:2fr 1fr"><input id="kq" placeholder="Kërko klient" autocapitalize="none"><select id="kf"><option value="all">Të gjithë</option><option value="diff">Vetëm me diferencë</option><option value="today">Mbarojnë sot / nesër</option></select></div>
   <div id="klist"></div>
 </section>
+
+<section id="v-viti" class="view">
+  <h1>Sa ditë u duhen për vitin</h1>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;white-space:nowrap">
+    <thead><tr><th>Klienti</th><th>Skadon</th><th>Viti mbaron</th><th>I duhen</th><th>Abonim i mbetur</th></tr></thead>
+    <tbody id="vitiRows"></tbody>
+  </table></div>
+</section>
+<style>#v-viti th,#v-viti td{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(128,128,128,.3)}</style>
 
 <section id="v-dopio" class="view">
   <h1>Dopio abonime &amp; kalime</h1>
@@ -1468,7 +1478,21 @@ function renderPills() {
 }
 
 /* ---------- pamjet (menuja lart) ---------- */
-const VIEWS = ["dashboard", "lista", "klientet", "dopio", "krijo", "konfigurimi", "historiku", "ndihme"];
+const VIEWS = ["dashboard", "lista", "klientet", "dopio", "viti", "krijo", "konfigurimi", "historiku", "ndihme"];
+/* sa ditë i duhen secilit për vitin: "Kujtesa deri" ka përparësi, pastaj data kur e mori / Lion filloi */
+function renderViti() {
+  const td = todayIso();
+  const rows = items.map(x => {
+    let end = "";
+    if (x.tp && x.tp > x.date) end = x.tp;
+    else if (isRecv(x) && pkey(x.panel) === "lion") end = recvEnd(x);
+    else if (x.bs && pkey(x.panel) === "mega") end = addMonths(x.bs, planM(x));
+    return {x, end, need: end ? dBetween(x.date, end) : 0};
+  }).filter(r => r.need > 0 && r.x.date >= td).sort((a, b) => b.need - a.need);
+  $("vitiRows").innerHTML = rows.map(({x, end, need}) =>
+    "<tr><td>" + esc(x.client || x.name) + (pkey(x.panel) === "mega" ? " (Mega)" : "") + "</td><td>" + fmt(x.date) + "</td><td>" + fmt(end) +
+    "</td><td><b>" + need + " ditë</b></td><td>" + dBetween(td, x.date) + " ditë</td></tr>").join("") || '<tr><td colspan="5">Askujt nuk i mungojnë ditë.</td></tr>';
+}
 function showView() {
   let v = location.hash.slice(1);
   if (!VIEWS.includes(v)) v = "dashboard";
@@ -1481,6 +1505,7 @@ function showView() {
   if (v === "historiku") renderHist();
   if (v === "klientet") renderKl();
   if (v === "dopio") renderDopio();
+  if (v === "viti") renderViti();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", showView);
@@ -2934,7 +2959,7 @@ function renderDashboard() {
 function render() {
   autoLink();
   updGoneTxt();
-  rowEls.clear(); fillApps(); fillAppChips(); renderSide(); updStat(); renderPills(); if (typeof updAlert === "function") updAlert(); if (location.hash === "#dashboard") renderDashboard(); if (location.hash === "#dopio") renderDopio();
+  rowEls.clear(); fillApps(); fillAppChips(); renderSide(); updStat(); renderPills(); if (typeof updAlert === "function") updAlert(); if (location.hash === "#dashboard") renderDashboard(); if (location.hash === "#dopio") renderDopio(); if (location.hash === "#viti") renderViti();
   const all = items.map(it => ({it, s: state(it)}));
   const soon = x => !x.s.over && daysLeft(x.it) <= 7;
   $("ch-all").textContent = "Të gjithë " + all.length;
