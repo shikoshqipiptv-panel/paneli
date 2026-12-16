@@ -1976,6 +1976,7 @@ function renderSide() {
   side.append(bar, gvb, info);
   if (editEl) buildEditor(it, editEl);
   fillInfo(it);
+  showLinked(side, it);
   /* ⏰ kujtesa për plotësim: e dukshme, menjëherë poshtë të dhënave */
   const tz = document.createElement("div"); tz.className = "payzone"; tz.style.marginTop = "20px";
   const tt = document.createElement("div"); tt.className = "ptitle"; tt.textContent = "⏰ Kujtesa për plotësim";
@@ -2976,7 +2977,7 @@ function render() {
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.f === flt));
   const q = $("q").value.trim().toLowerCase(), pf = $("pf").value, sb = $("sb").value;
   const rows = all.filter(x => (!pf || x.it.panel === pf) &&
-    (!q || (x.it.name + " " + (x.it.client || "") + " " + (x.it.username || "") + " " + (x.it.note || "") + " " + (x.it.gt || "") + " " + (x.it.app || "") + " " + (x.it.mac || "") + " " + (x.it.mac2 || "") + " " + (x.it.app2 || "")).toLowerCase().includes(q)) &&
+    (!q || (x.it.name + " " + (x.it.client || "") + " " + (x.it.username || "") + " " + (x.it.note || "") + " " + (x.it.app || "") + " " + (x.it.mac || "") + " " + (x.it.mac2 || "") + " " + (x.it.app2 || "")).toLowerCase().includes(q)) &&
     (flt === "all" || (flt === "over" ? x.s.over : flt === "free" ? (x.it.free && !x.s.over) : flt === "unpaid" ? !!x.it.unpaid : flt === "falas" ? !!x.it.falas : soon(x))));
   rows.sort((a, b) => {
     if (sb === "name") return a.it.name.localeCompare(b.it.name, "sq", {sensitivity: "base"});
@@ -3558,6 +3559,44 @@ try {
     if (items.length) localStorage.setItem("fix-tp-1", "1");
   }
 } catch (e) {}
+/* te abonimi i hapur: tregon me kë është i lidhur (kush ia dha / kujt ia dha) */
+function showLinked(side, it) {
+  const low = v => String(v || "").trim().toLowerCase();
+  const names = a => [low(a.name), low(a.client)].filter(Boolean);
+  const gave = (a, b) => (a.own || []).some(o => names(b).includes(low(o.n))) || (!!b.gt && names(a).includes(low(b.gt)));
+  items.filter(o => o !== it && (gave(it, o) || gave(o, it))).forEach(o => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "ghost";
+    b.style.cssText = "width:100%;margin-top:10px;min-height:44px;text-align:left";
+    b.textContent = "🔗 I lidhur me " + (o.name || o.client) + " · " + (o.panel || "?") + " · skadon " + fmt(o.date);
+    b.onclick = () => { openId = o.id; editing = false; render(); };
+    side.append(b);
+  });
+}
+/* kthe prapa: deri në 3 veprimet e fundit */
+{
+  const BK = "back3-v1";
+  const snap = () => JSON.stringify([items, ld("del-v1", [])]);
+  let last = snap(), acted = false;
+  const btn = document.createElement("button"); btn.type = "button";
+  btn.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;min-height:44px;padding:8px 14px;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.25)";
+  const paint = () => { const n = ld(BK, []).length; btn.style.display = n ? "" : "none"; btn.textContent = "↩ Kthe prapa (" + n + ")"; };
+  ["click", "change"].forEach(t => document.addEventListener(t, () => { acted = true; }, true));
+  const orig = sv;
+  sv = function (k, v) {
+    orig(k, v);
+    if (k !== KEY) return;
+    const now = snap();
+    if (acted && now !== last) { orig(BK, ld(BK, []).concat(last).slice(-3)); acted = false; paint(); }
+    last = now;
+  };
+  btn.onclick = () => {
+    const st = ld(BK, []); if (!st.length || !confirm("Të kthehet veprimi i fundit?")) return;
+    const [its, del] = JSON.parse(st.pop());
+    orig(BK, st); orig("del-v1", del); items = its; acted = false; openId = null; editing = false;
+    sv(KEY, items); refreshPanels(); render(); paint();
+  };
+  document.body.appendChild(btn); paint();
+}
 </script>
 <script>
 /* PIN / vault: tokeni enkriptohet me PIN (PBKDF2 + AES-GCM). Në pajisje të reja kërkohet vetëm PIN-i. */
