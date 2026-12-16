@@ -1648,6 +1648,7 @@ function renderLanes(el, it) {
       '<div class="lane-grid">' + cell("Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " · " + x.time : "")) + cell(x.own && x.own.length ? "Fillimi origjinal" : "Filloi", x.start ? fmt(x.start) : "") + cell("Marrë më", x.own && x.own.length && x.own[x.own.length - 1].to ? fmt(x.own[x.own.length - 1].to) : "") +
       cell("Username", x.username, 1) + cell("Aplikacioni", x.app) + cell("MAC", x.mac, 1) + cell("Aplikacioni 2", x.app2) + cell("MAC 2", x.mac2, 1) +
       cell("Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : "") + cell("Ia dhashë", x.gt) + "</div>";
+    { const tg = givenTarget(x); if (tg) lane.querySelectorAll(".lane-grid > div").forEach(d => { const k = d.firstChild.textContent; if (k === "Ia dhashë" || k === "Marrë nga") { const v = d.lastChild; v.className = "lk"; v.onclick = e => { e.stopPropagation(); goSub(tg); }; } }); }
     box.appendChild(lane);
   });
 }
@@ -1779,6 +1780,7 @@ function fillInfo(it) {
     const rows = [["Abonenti", x.name], ["Klienti", x.client && x.client.trim().toLowerCase() !== (x.name || "").trim().toLowerCase() ? x.client : ""], [x.own && x.own.length ? "Fillimi origjinal" : "Fillimi", x.start ? fmt(x.start) : ""], ["Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : ""], ["Marrë më", x.own && x.own.length && x.own[x.own.length - 1].to ? fmt(x.own[x.own.length - 1].to) : ""], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
     c.innerHTML = '<div class="sct"><b>' + esc(x.panel || "?") + '</b>' + (x.free ? '<span class="bd">I LIRË</span>' : '') + (isNew(x) ? '<span class="bd">NEW</span>' : '') + (x.unpaid ? '<span class="bd" style="color:var(--red);border-color:var(--red)">PA PAGUAR</span>' : '') + (x.falas ? '<span class="bd" style="color:var(--green);border-color:var(--green)">FALAS</span>' : '') + '<span class="big" style="color:' + (x.free && !s.over ? "var(--accent)" : s.c) + '">' + big + '</span></div>' +
       rows.filter(r => r[1]).map(r => '<div class="sr"><span>' + r[0] + '</span><span>' + esc(r[1]) + '</span></div>').join("");
+    { const tg = givenTarget(x); if (tg) c.querySelectorAll(".sr").forEach(r => { const k = r.firstChild.textContent; if (k === "Ia dhashë kujt" || k === "Marrë nga") { const v = r.lastChild; v.className = "lk"; v.onclick = e => { e.stopPropagation(); goSub(tg); }; } }); }
     if (editing && LM(x) && nPanels(g) > 1) { const pb = document.createElement("span"), ip = isPrimIt(x); pb.className = "bd " + (ip ? "prm" : "sek"); pb.textContent = ip ? "PRIMAR" : "SEKONDAR"; const ct = c.querySelector(".sct"); if (ct) ct.appendChild(pb); }
     /* klikimi i parë: kartela zgjidhet (pamje e ngrirë); klikimi i dytë: modifikohet aty në vend */
     c.onclick = () => { if (x.id !== openId) { openId = x.id; editing = false; } else if (!editing) editing = true; else return; render(); };
