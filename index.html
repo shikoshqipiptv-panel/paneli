@@ -1175,10 +1175,10 @@ function pmList() {
         sub: (x.panel || "?") + " · Lion u dha: " + (who || "diku (s'është regjistruar)") + " · viti mbaron " + fmt(end)});
     }
     /* 3) Lion i marrë nga dikush tjetër (p.sh. Hati): sa ditë i mungojnë për vitin e plotë */
-    if (x.own && x.own.length && pkey(x.panel) === "lion" && x.start) {
-      const full = addMonths(x.start, 12), d = Math.round((parse(x.date) - parse(full)) / 864e5);
+    if (isRecv(x) && pkey(x.panel) === "lion" && recvStart(x)) {
+      const full = recvEnd(x), d = Math.round((parse(x.date) - parse(full)) / 864e5);
       if (d < 0) out.push({kind: "given", key: "g|" + x.id, k, name: nm, d, P: null, o: x, gt: "",
-        sub: "Lion i marrë nga «" + x.own[x.own.length - 1].n + "» · filloi " + fmt(x.start) + " · viti plotësohet më " + fmt(full)});
+        sub: "Lion i marrë nga «" + x.own[x.own.length - 1].n + "» · e mori më " + fmt(recvStart(x)) + " · viti plotësohet më " + fmt(full)});
     }
   });
   return out;
@@ -1437,7 +1437,7 @@ function dopioRows() {
   items.forEach(x => {
     if (used.has(x)) return;
     if (!primGate(grpOf(x))) { used.add(x); return; }
-    if (lastOwner(x)) { used.add(x); const full = x.start ? addMonths(x.start, planM(x)) : ""; rows.push({kind: "marre", name: x.client || x.name, P: x, S: null, d: full ? dBetween(full, x.date) : null, full}); return; }
+    if (lastOwner(x)) { used.add(x); const full = recvEnd(x); rows.push({kind: "marre", name: x.client || x.name, P: x, S: null, d: full ? dBetween(full, x.date) : null, full}); return; }
     if (x.bs && LM(x) && pkey(x.panel) !== "lion") {
       const end = addMonths(x.bs, planM(x)), giver = items.find(y => y !== x && pkey(y.panel) === "lion" && y.start === x.bs);
       used.add(x); rows.push({kind: "dhene", name: x.client || x.name, P: null, S: x, d: dBetween(end, x.date), end, bs: x.bs, who: x.gt || (giver ? (giver.client || giver.name) : "")});
@@ -1631,7 +1631,10 @@ function renderLanes(el, it) {
     const tgt = givenTarget(it), full = tgt && tgt.date ? tgt.date : addMonths(it.bs, planM(it)), m = dBetween(it.date, full);
     nts.push([pn0 + " primar: Lion i këtij klienti iu dha «", "", it.gt, "»"]);
     nts.push([pn0 + ": " + (m > 0 ? "mungojnë " + m + " ditë deri më " + fmt(full) + " (mbarimi i Lion-it të dhënë)" : "mbulon Lion-in e dhënë që mbaron " + fmt(full) + (m < 0 ? " (+" + (-m) + " ditë)" : "")), m > 0 ? "bad" : "ok"]);
-  } else if (it.own && it.own.length) { const z = it.own[it.own.length - 1]; nts.push([pn0 + ": ky abonim ishte i «", "", z.n, "» deri më " + fmt(z.to)]); }
+  } else if (it.own && it.own.length) { const z = it.own[it.own.length - 1]; nts.push([pn0 + ": ky abonim ishte i «", "", z.n, "» deri më " + fmt(z.to)]);
+    const ys = recvStart(it), ye = recvEnd(it);
+    if (ys && ye && !it.unl) { const m = dBetween(it.date, ye);
+      nts.push([pn0 + ": viti i këtij klienti " + fmt(ys) + " → " + fmt(ye) + (m > 0 ? " · mungojnë " + m + " ditë (nga " + fmt(it.date) + ")" : m < 0 ? " · +" + (-m) + " ditë mbi vitin" : " · viti është i plotë ✓"), m > 0 ? "bad" : "ok"]); } }
   if (nts.length) { const nb = document.createElement("div"); nb.className = "lnotes"; const tg = givenTarget(it);
     nts.forEach(n => { const d = document.createElement("div"); d.className = n[1]; d.append(n[0]); if (n[2]) { const a = document.createElement("span"); a.textContent = n[2]; if (tg) { a.className = "lk"; a.onclick = e => { e.stopPropagation(); goSub(tg); }; } d.append(a, n[3] || ""); } nb.appendChild(d); });
     box.appendChild(nb); }
@@ -1905,11 +1908,16 @@ function primSecBox(it, g) {
   box.append(t, row, h); return box;
 }
 /* ---- KALIMET: «marrë nga X · mungojnë N ditë» (d < 0 mungojnë, d > 0 tepër, krahasuar me vitin e plotë) ---- */
+/* abonim i marrë nga dikush: viti i marrësit numërohet nga dita që e mori (own.to), jo nga fillimi i pronarit të parë.
+   «Skadon» mbetet data e vërtetë e Lion-it (ditët që po shfrytëzon); mungesa = mbarimi i vitit të marrësit minus «Skadon». */
+function isRecv(x) { return !!(x.own && x.own.length); }
+function recvStart(x) { const z = isRecv(x) ? x.own[x.own.length - 1] : null; return z && z.to ? z.to : (x.start || ""); }
+function recvEnd(x) { const st = recvStart(x); return st ? addMonths(st, x.months > 0 ? x.months : 12) : ""; }
 function transferInfo(it) {
   const out = [];
   if (it.own && it.own.length) {
-    const last = it.own[it.own.length - 1], full = it.start ? addMonths(it.start, planM(it)) : "";
-    out.push({kind: "from", who: last.n, when: last.to, chain: it.own.length > 1 ? it.own.map(o => o.n).concat(it.client || it.name).join(" → ") : "", start: it.start, full, d: full ? dBetween(full, it.date) : null});
+    const last = it.own[it.own.length - 1], full = recvEnd(it);
+    out.push({kind: "from", who: last.n, when: last.to, chain: it.own.length > 1 ? it.own.map(o => o.n).concat(it.client || it.name).join(" → ") : "", start: recvStart(it), full, d: full ? dBetween(full, it.date) : null});
   }
   if (it.bs && LM(it) && pkey(it.panel) !== "lion" && !grpOf(it).some(y => y !== it && pkey(y.panel) === "lion")) {
     const end = addMonths(it.bs, planM(it)), giver = items.find(y => y !== it && pkey(y.panel) === "lion" && y.start === it.bs);
@@ -1937,7 +1945,7 @@ function clientNotes(g, withTransfer) {
   live.forEach(x => {
     let end = "", lab = "";
     if (x.bs && pkey(x.panel) !== "lion") { end = addMonths(x.bs, planM(x)); lab = "vitin e plotë"; }
-    else if (x.months > 0 && x.start) { end = addMonths(x.start, x.months); lab = x.months === 12 ? "vitin e plotë" : x.months + " muajt"; }
+    else if (x.months > 0 && (isRecv(x) ? recvStart(x) : x.start)) { end = addMonths(isRecv(x) ? recvStart(x) : x.start, x.months); lab = x.months === 12 ? "vitin e plotë" : x.months + " muajt"; }
     if (!end) return;
     const d = dBetween(x.date, end);
     if (d >= 2 && d < 400) out.push({t: nm(x) + ": mungojnë " + d + " ditë për " + lab + " (deri më " + fmt(end) + ")", c: "bad"});
@@ -2441,6 +2449,7 @@ function buildEditor(it, box) {
   };
   let dateI, startI, monI;
   const recalc = () => {
+    if (isRecv(it)) return;
     if (!it.start && it.months > 0) { it.start = todayIso(); startI.value = it.start; }
     if (it.start && it.months > 0) { it.date = addMonths(it.start, it.months); dateI.value = it.date; }
   };
@@ -2460,6 +2469,7 @@ function buildEditor(it, box) {
   };
   /* v13: «Sa kohë» vendos SKADIMIN = fillimi + kohëzgjatja (n muaj ose n ditë). Fillimi në të ardhmen (gabim) zëvendësohet me sot. */
   const setDur = (n, unit) => {
+    if (unit === "m" && isRecv(it)) { it.months = n; return; }   /* abonim i marrë: «Sa kohë» vendos vetëm vitin e marrësit; «Skadon më» mbetet */
     const td = todayIso();
     if (!it.start || it.start > td) it.start = td;
     delete it.unl; delete it.pd;
@@ -2583,6 +2593,7 @@ function buildEditor(it, box) {
   sumEl.className = "edit-summary";
   function updSum() {
     const mt = it.months ? " (" + (it.months === 12 ? "1 vit" : it.months + " muaj") + ")" : "";
+    if (isRecv(it) && recvStart(it)) { const m = dBetween(it.date, recvEnd(it)); sumEl.textContent = "▶ E mori " + fmt(recvStart(it)) + " → viti mbaron " + fmt(recvEnd(it)) + "  ·  ⏹ " + (it.panel || "Lion") + " skadon " + fmt(it.date) + (it.time ? " " + it.time : "") + (m > 0 ? "  ·  mungojnë " + m + " ditë" : ""); return; }
     sumEl.textContent = "▶ Fillon " + (it.start ? fmt(it.start) : "—") + "  →  ⏹ Mbaron " + fmt(it.date) + (it.time ? " " + it.time : "") + mt;
   }
   updSum(); box.appendChild(sumEl);
