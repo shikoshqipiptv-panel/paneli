@@ -356,6 +356,12 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--soft-line);
 /* historiku */
 .hday{padding:12px 14px 4px;font-size:12px;font-weight:700;color:var(--muted);background:var(--bg)}
 .hrow{display:flex;gap:12px;padding:10px 14px;border-top:1px solid var(--line);border-left:4px solid var(--pc,transparent);background:var(--card)}
+.hbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:6px 0}
+.hbar button{min-height:44px;padding:6px 14px}
+.hbar [hidden]{display:none}
+.hsel{cursor:pointer}
+.hrow input[type=checkbox],.hday input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0}
+.hday.hsel{display:flex;gap:12px;align-items:center}
 .htm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:42px}
 .hrow .meta{overflow-wrap:anywhere;margin-top:2px}
 /* telefon: menuja poshtë, kartela të ndara, filtrat me rrëshqitje */
@@ -1058,6 +1064,7 @@ body .item .head .pay{margin-left:8px}
 <section id="v-historiku" class="view">
   <h1>Historiku i modifikimeve</h1>
   <div class="tools" style="grid-template-columns:1fr auto"><input id="hq" placeholder="Kërko emër ose ndryshim" autocapitalize="none"><button class="del" id="hclr" type="button">Pastro</button></div>
+  <div class="hbar"><button class="ghost" id="hsel" type="button">☑ Zgjidh</button><button class="ghost" id="hall" type="button" hidden></button><button class="del" id="hdel" type="button" hidden></button></div>
   <div id="hlist" class="list"></div>
 </section>
 
@@ -1367,20 +1374,51 @@ function histLog() {
     if (out.length) localStorage.setItem(HK, JSON.stringify(ld(HK, []).concat(out).slice(-800)));
   } catch (e) {}
 }
+/* ---- zgjedhja dhe fshirja e rreshtave të historikut ---- */
+const HD = "hist-del-v1", hPick = new Set();
+let hMode = false, hPushSync = () => {};
+function hKey(e) { const s = [e.t, e.i || "", e.n, e.a].join("|"); let x = 5381; for (let i = 0; i < s.length; i++) x = (x * 33 ^ s.charCodeAt(i)) >>> 0; return e.t + "-" + x.toString(36); }
+function hBox(on, label) { const c = document.createElement("input"); c.type = "checkbox"; c.checked = on; c.setAttribute("aria-label", label); return c; }
+function hBar(h) {
+  const all = h.length > 0 && h.every(e => hPick.has(hKey(e)));
+  $("hsel").textContent = hMode ? "✕ Anulo" : "☑ Zgjidh";
+  $("hall").hidden = $("hdel").hidden = !hMode;
+  $("hall").textContent = all ? "Hiq zgjedhjen" : "Zgjidh të gjitha (" + h.length + ")";
+  $("hall").disabled = !h.length;
+  $("hdel").textContent = "🗑 Fshi të zgjedhurat (" + hPick.size + ")";
+  $("hdel").disabled = !hPick.size;
+  $("hall").onclick = () => { h.forEach(e => all ? hPick.delete(hKey(e)) : hPick.add(hKey(e))); renderHist(); };
+}
+$("hsel").onclick = () => { hMode = !hMode; hPick.clear(); renderHist(); };
+$("hdel").onclick = () => {
+  const n = hPick.size;
+  if (!n || !confirm("Të fshihen " + n + " rreshta nga historiku?\n\nAbonimet nuk preken. Ky veprim nuk kthehet.")) return;
+  try {
+    localStorage.setItem(HD, JSON.stringify([...new Set(ld(HD, []).concat([...hPick]))].slice(-3000)));
+    localStorage.setItem(HK, JSON.stringify(ld(HK, []).filter(e => !hPick.has(hKey(e)))));
+  } catch (e) {}
+  hPick.clear(); hMode = false; renderHist(); hPushSync();
+};
 function renderHist() {
   const box = $("hlist"), q = ($("hq").value || "").trim().toLowerCase();
   const h = ld(HK, []).slice().reverse().filter(e => !q || (e.n + " " + e.p + " " + e.a).toLowerCase().includes(q));
   box.textContent = "";
+  const keys = new Set(h.map(hKey));
+  [...hPick].forEach(k => { if (!keys.has(k)) hPick.delete(k); });  // fshihet vetëm ajo që shihet te filtri
+  hBar(h);
   if (!h.length) { const d = document.createElement("div"); d.className = "empty"; d.textContent = "Ende pa modifikime."; box.appendChild(d); return; }
   let day = "";
   h.slice(0, 300).forEach(e => {
     const dt = new Date(e.t), dk = iso(dt);
-    if (dk !== day) { day = dk; const g = document.createElement("div"); g.className = "hday"; g.textContent = fmt(dk); box.appendChild(g); }
+    if (dk !== day) { day = dk; const g = document.createElement("div"); g.className = "hday"; g.textContent = fmt(dk); box.appendChild(g);
+      if (hMode) { const ks = h.filter(x => iso(new Date(x.t)) === dk).map(hKey), c = hBox(ks.every(k => hPick.has(k)), "Zgjidh ditën " + fmt(dk));
+        g.classList.add("hsel"); g.prepend(c); g.onclick = () => { const on = !ks.every(k => hPick.has(k)); ks.forEach(k => on ? hPick.add(k) : hPick.delete(k)); renderHist(); }; } }
     const r = document.createElement("div"); r.className = "hrow"; if (pkey(e.p)) r.dataset.p = pkey(e.p);
     const tm = document.createElement("span"); tm.className = "htm"; tm.textContent = p2(dt.getHours()) + ":" + p2(dt.getMinutes());
     const b = document.createElement("div"), nm = document.createElement("b"), ac = document.createElement("div");
     nm.textContent = e.n + (e.p ? " · " + e.p : ""); ac.className = "meta"; ac.textContent = e.a; b.append(nm, ac); r.append(tm, b); box.appendChild(r);
-    if (e.i && (e.o || e.w)) { const u = document.createElement("button"); u.type = "button"; u.className = "ghost"; u.textContent = "↩ Kthe këtë"; u.style.cssText = "margin-left:auto;min-height:36px;padding:4px 10px"; u.onclick = () => hRevert(e.t); r.appendChild(u); }
+    if (hMode) { const k = hKey(e), c = hBox(hPick.has(k), "Zgjidh " + e.n); r.classList.add("hsel"); r.prepend(c); r.onclick = () => { hPick.has(k) ? hPick.delete(k) : hPick.add(k); renderHist(); }; }
+    else if (e.i && (e.o || e.w)) { const u = document.createElement("button"); u.type = "button"; u.className = "ghost"; u.textContent = "↩ Kthe këtë"; u.style.cssText = "margin-left:auto;min-height:36px;padding:4px 10px"; u.onclick = () => hRevert(e.t); r.appendChild(u); }
   });
 }
 $("hq").addEventListener("input", renderHist);
@@ -3666,12 +3704,13 @@ function showLinked(side, it) {
       let sha, rem = {cleared: 0, list: []};
       if (g.ok) { const j = await g.json(); sha = j.sha; rem = JSON.parse(fromB64(j.content)); }
       const cleared = Math.max(rem.cleared || 0, ld(CK, 0)), m = new Map();
-      rem.list.concat(ld(HK, [])).forEach(e => { if (e.t > cleared) m.set(key(e), e); });
+      const del = [...new Set((rem.del || []).concat(ld(HD, [])))].slice(-3000), gone = new Set(del);
+      rem.list.concat(ld(HK, [])).forEach(e => { if (e.t > cleared && !gone.has(hKey(e))) m.set(key(e), e); });
       let list = [...m.values()].sort((a, b) => a.t - b.t).slice(-800);
       while (list.length > 1 && J(list).length > 600000) list = list.slice(Math.ceil(list.length / 10));
-      localStorage.setItem(HK, J(list)); localStorage.setItem(CK, J(cleared));
+      localStorage.setItem(HK, J(list)); localStorage.setItem(CK, J(cleared)); localStorage.setItem(HD, J(del));
       if (location.hash === "#historiku") renderHist();
-      const out = {cleared, list};
+      const out = {cleared, del, list};
       if (J(out) === J(rem)) return;
       const body = {message: "Historiku", content: b64(J(out)), branch: br};
       if (sha) body.sha = sha;
@@ -3680,6 +3719,7 @@ function showLinked(side, it) {
     } catch (e) {} finally { busy = false; if (again) { again = false; later(); } }
   };
   const later = () => { clearTimeout(timer); timer = setTimeout(run, 6000); };
+  hPushSync = later;
   const orig = sv;
   sv = function (k, v) { orig(k, v); if (k === KEY) later(); };
   $("hclr").onclick = () => { if (confirm("Të pastrohet historiku në të gjitha pajisjet?")) { try { localStorage.removeItem(HK); localStorage.setItem(CK, J(Date.now())); } catch (e) {} renderHist(); later(); } };
