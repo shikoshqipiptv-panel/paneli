@@ -861,6 +861,13 @@ body .item[data-p]{border-left:1px solid var(--line)!important;box-shadow:0 1px 
 /* v16: në telefon, «Historia e abonimit» lart, detajet e serverëve poshtë */
 @media (max-width:999px){.lay.has{display:flex;flex-direction:column}.lay.has #expl{order:-1}.lay.has #side{order:0}}
 .yc .sr span{overflow-wrap:normal!important;word-break:normal!important}.yc .sr span:last-child{text-align:right}
+.hov{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+.hbx{background:var(--card);width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){.hov{align-items:center}.hbx{border-radius:18px}}
+.hhd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}.hhd b{font-size:20px}
+.hr{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.hr span:first-child{color:var(--muted);font-weight:600}.hr.give span:last-child{font-weight:700;color:var(--accent)}.hr.end span:last-child{font-weight:600}
+.hsum{margin-top:10px;padding:12px 14px;border-radius:12px;font-weight:800;font-size:16px;background:color-mix(in srgb,var(--accent) 10%,var(--card))}
 </style>
 </head>
 <body>
@@ -1698,19 +1705,43 @@ function macFmt(el) {
 }
 ["mc", "mc2"].forEach(i => $(i).addEventListener("input", e => { if (e.inputType && e.inputType.startsWith("delete")) return; macFmt(e.target); }));
 const rowEls = new Map();
+/* ---- Historia e shkurtër e një abonimi (dritare e veçantë): data · çfarë ndodhi ---- */
+function histLines(it) {
+  const ev = [], pn = x => x.panel || "?", g = [it, ...linked(it)];
+  const add = (d, t, k, sk) => ev.push({d, t, k: k || "", sk: sk || d || "9"});
+  g.forEach(x => add(x.start, pn(x) + " filloi"));
+  if (it.bs && !g.some(x => x.start === it.bs)) add(it.bs, "Lion filloi");
+  (it.own || []).forEach(o => add(o.to, "iu dha «" + (it.client || it.name) + "» (nga «" + o.n + "»)", "give"));
+  (it.transfers || []).forEach(o => add(o.date, "«" + o.from + "» → «" + o.to + "»" + (o.deficit ? " · " + o.deficit + " ditë mangut" : ""), "give"));
+  if (it.bs && it.gt) { const cs = items.filter(y => y !== it && pkey(y.panel) === "lion" && y.start === it.bs), gv = cs.find(y => (y.own || []).some(o => nz(o.n) === nz(it.name))) || cs.find(y => nz(y.name) === nz(it.gt) || nz(y.client) === nz(it.gt)) || cs.find(y => y.own && y.own.length) || cs[0], lo = gv && gv.own && gv.own.length ? gv.own[gv.own.length - 1] : null; add(lo ? lo.to : "", "Lion iu dha «" + it.gt + "»", "give", lo && lo.to ? lo.to : it.bs + "~"); }
+  g.forEach(x => add(x.date, pn(x) + " skadon (" + daysTxt(x) + ")", "end"));
+  ev.sort((a, b) => a.sk.localeCompare(b.sk));
+  const L = g.find(x => pkey(x.panel) === "lion" && x.start) || (it.bs ? {start: it.bs} : null);
+  let sum = "";
+  if (L) {
+    const full = addMonths(L.start, planM(it)), m = dBetween(it.date, full);
+    sum = pkey(it.panel) === "lion" ? "Viti mbaron më " + fmt(full) : m > 0 ? "❗ Mungojnë " + m + " ditë deri më " + fmt(full) : "✅ Viti është i plotë" + (m < 0 ? " (+" + (-m) + " ditë)" : "");
+  }
+  return {ev, sum};
+}
+function showHist(it) {
+  const {ev, sum} = histLines(it), ov = document.createElement("div"); ov.className = "hov";
+  ov.innerHTML = '<div class="hbx"><div class="hhd"><div><div class="yc-t">Historia e abonimit</div><b>' + esc(it.name || "") + " · " + esc(it.panel || "?") + '</b></div><button type="button" class="ghost hx">✕</button></div>' +
+    ev.map(l => '<div class="hr ' + l.k + '"><span>' + (l.d ? fmt(l.d) : "—") + "</span><span>" + esc(l.t) + "</span></div>").join("") + (sum ? '<div class="hsum">' + esc(sum) + "</div>" : "") + "</div>";
+  ov.onclick = e => { if (e.target === ov || e.target.closest(".hx")) ov.remove(); };
+  document.body.appendChild(ov);
+}
 function fillInfo(it) {
   const info = $("sinfo"); if (!info) return;
   const ae = document.activeElement, keep = editEl && ae && editEl.contains(ae) ? ae : null;   // mos e humb fokusin kur kutia e modifikimit rivendoset
   info.innerHTML = "";
-  { const ex = $("expl"); if (ex) { ex.innerHTML = ""; const yc = yearCard(it); if (yc) ex.appendChild(yc); } }
-  const g = [it, ...linked(it)].sort((a, b) => (a.panel || "").localeCompare(b.panel || ""));
-  const h = document.createElement("div"); h.className = "sh"; h.textContent = it.client || it.name; if (it.free) h.style.color = "var(--blue)";
-  const sb = document.createElement("div"); sb.className = "meta"; sb.style.cssText = "margin:4px 0 14px;font-size:15px";
-  sb.textContent = g.length > 1 ? "ka " + g.length + " abonime: " + g.map(x => x.panel || "?").join(" + ") : "ka 1 abonim";
-  info.append(h, sb);
-  const trBox = transferSimple(it); trBox.forEach(b => info.appendChild(b));
-  { const nt = clientNotes([it, ...linked(it)], false); if (nt.length) { const dt = document.createElement("details"), sm = document.createElement("summary"); dt.className = "moredet"; sm.className = "meta"; sm.textContent = "Më shumë detaje"; dt.appendChild(sm);
-    nt.forEach(z => { const el = document.createElement("div"), a = document.createElement("strong"); el.className = "tbn " + (z.c || ""); a.textContent = z.t; a.style.fontSize = "15px"; el.append(a); dt.appendChild(el); }); info.appendChild(dt); } }
+  { const ex = $("expl"); if (ex) ex.innerHTML = ""; }
+  const g = [it];
+  const h = document.createElement("div"); h.className = "sh"; h.textContent = it.name || it.client; if (it.free) h.style.color = "var(--blue)";
+  const sb = document.createElement("div"); sb.className = "meta"; sb.style.cssText = "margin:4px 0 12px;font-size:15px";
+  sb.textContent = [it.panel || "?", it.username ? "@" + it.username : ""].filter(Boolean).join(" · ");
+  const hb = document.createElement("button"); hb.type = "button"; hb.className = "ghost"; hb.style.cssText = "width:100%;margin:0 0 12px;min-height:44px"; hb.textContent = "🕘 Historia e abonimit"; hb.onclick = () => showHist(it);
+  info.append(h, sb, hb);
   if (LM(it) && editing) info.appendChild(primSecBox(it, grpOf(it)));
   /* Krahasimi i dy abonimeve Lion/Mega për të njëjtin klient */
   const pkc = primOfGroup(g), primary = g.find(x => LM(x) && pkey(x.panel) === pkc) || g.find(x => LM(x));
