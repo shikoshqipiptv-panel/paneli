@@ -3669,15 +3669,21 @@ function showLinked(side, it) {
   const snap = () => JSON.stringify([items, ld("del-v1", [])]);
   let last = snap(), acted = false;
   const btn = document.createElement("button"); btn.type = "button";
-  btn.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;min-height:44px;padding:8px 14px;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.25)";
-  const paint = () => { const n = ld(BK, []).length; btn.style.display = n ? "" : "none"; btn.textContent = "↩ Kthe prapa (" + n + ")"; };
+  btn.style.cssText = "min-height:44px;padding:8px 14px;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.25)";
+  const wrap = document.createElement("div"), x = document.createElement("button"), HIDE = "back3-hide";
+  wrap.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:6px";
+  x.type = "button"; x.textContent = "✕"; x.title = "Hiqe"; x.setAttribute("aria-label", "Hiq butonin Kthe prapa");
+  x.style.cssText = "width:44px;min-height:44px;padding:0;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.25)";
+  x.onclick = () => { try { localStorage.setItem(HIDE, "1"); } catch (e) {} paint(); };
+  wrap.append(btn, x);
+  const paint = () => { const n = ld(BK, []).length; let hid = false; try { hid = !!localStorage.getItem(HIDE); } catch (e) {} wrap.style.display = n && !hid ? "flex" : "none"; btn.textContent = "↩ Kthe prapa (" + n + ")"; };
   ["click", "change"].forEach(t => document.addEventListener(t, () => { acted = true; }, true));
   const orig = sv;
   sv = function (k, v) {
     orig(k, v);
     if (k !== KEY) return;
     const now = snap();
-    if (acted && now !== last) { orig(BK, ld(BK, []).concat(last).slice(-3)); acted = false; paint(); }
+    if (acted && now !== last) { orig(BK, ld(BK, []).concat(last).slice(-3)); acted = false; try { localStorage.removeItem(HIDE); } catch (e) {} paint(); }
     last = now;
   };
   btn.onclick = () => {
@@ -3686,7 +3692,7 @@ function showLinked(side, it) {
     orig(BK, st); orig("del-v1", del); items = its; acted = false; openId = null; editing = false;
     sv(KEY, items); refreshPanels(); render(); paint();
   };
-  document.body.appendChild(btn); paint();
+  document.body.appendChild(wrap); paint();
 }
 /* zvogëlim / kthim me dy gishta në telefon (një shkallë për çdo lëvizje) */
 {
