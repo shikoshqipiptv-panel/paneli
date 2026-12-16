@@ -858,6 +858,9 @@ body .item[data-p]{border-left:1px solid var(--line)!important;box-shadow:0 1px 
 .lane-grid small{display:block;font-size:11px;color:var(--muted);margin-bottom:1px}
 .lane-grid b{font-weight:600;font-size:13px;overflow-wrap:anywhere}
 .lane-grid .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+/* v16: në telefon, «Historia e abonimit» lart, detajet e serverëve poshtë */
+@media (max-width:999px){.lay.has{display:flex;flex-direction:column}.lay.has #expl{order:-1}.lay.has #side{order:0}}
+.yc .sr span{overflow-wrap:normal!important;word-break:normal!important}.yc .sr span:last-child{text-align:right}
 </style>
 </head>
 <body>
@@ -1043,9 +1046,9 @@ body .item[data-p]{border-left:1px solid var(--line)!important;box-shadow:0 1px 
         <button type="button" id="goneclr" class="ghost">Harro listën (lejo t'i ngarkojë përsëri)</button>
       </div>
 
-      <h2>Telegram (kujtesa për abonimet e shkurtra)</h2>
+      <h2>Telegram (kujtesa për skadimin)</h2>
       <div class="card">
-        <p class="meta" style="margin-top:0">Boti dërgon mesazh për abonimet që mbarojnë sot ose nesër, dhe për ato të shkurtrat (p.sh. 344 ditë) që duhen plotësuar (çdo muaj dhe kur mbeten ≤7 ditë). Maksimumi një herë në ditë për abonim. Vlerat ruhen vetëm në këtë pajisje. <b>Dërgohet kur aplikacioni është i hapur.</b></p>
+        <p class="meta" style="margin-top:0">Boti dërgon mesazh vetëm: 1 ditë para skadimit, ditën e skadimit në mëngjes (nga 08:00), dhe kur vjen ora e skadimit (p.sh. 14:00). Një herë për secilin. Vlerat ruhen vetëm në këtë pajisje. <b>Dërgohet kur aplikacioni është i hapur.</b></p>
         <div class="grid">
           <label class="f wide">Bot token (nga @BotFather)<input id="tgtoken" type="password" autocapitalize="none" autocomplete="off"></label>
           <label class="f wide">Chat ID (numri yt, nga @userinfobot)<input id="tgchat" autocapitalize="none" autocomplete="off"></label>
@@ -3282,14 +3285,16 @@ async function tpNotify() {
   try {
     const sent = ld("tgsent-v1", {}), td = todayIso();
     const send = async (k, msg) => { if (sent[k] === td) return; if (await tgSend(msg)) sent[k] = td; };
-    /* 1) abonime që mbarojnë sot ose nesër (edhe kur ora e skadimit ka kaluar, por dita është sot) */
-    for (const it of items.filter(x => !x.free && daysLeft(x) >= 0 && daysLeft(x) <= 1)) {
+    /* vetëm: 1 ditë para, në mëngjes (nga 08:00) ditën e skadimit, dhe kur vjen ora e skadimit */
+    const now = new Date(), nm = it => it.name + (it.panel ? " (" + it.panel + ")" : "") + (it.username ? " @" + it.username : "") + " · " + fmt(it.date) + (it.time ? " " + it.time : "");
+    for (const it of items.filter(x => !x.free && !x.unl && daysLeft(x) >= 0 && daysLeft(x) <= 1)) {
       const dl = daysLeft(it);
-      await send("exp:" + it.id, (dl === 0 ? "🔴 Mbaron SOT" : "🟠 Mbaron nesër") + ": " + it.name + (it.panel ? " (" + it.panel + ")" : "") + (it.username ? " @" + it.username : "") + " · " + fmt(it.date) + (it.time ? " " + it.time : ""));
-    }
-    /* 2) abonime të shkurtra që duhen plotësuar */
-    for (const it of items.filter(tpDue)) {
-      await send("tp:" + it.id, "⏳ " + it.name + (it.panel ? " (" + it.panel + ")" : "") + ": abonimi skadon më " + fmt(it.date) + " (" + daysTxt(it) + "). Mungojnë " + tpMiss(it) + " ditë për ta plotësuar deri më " + fmt(it.tp) + ". Shto 1 muaj.");
+      if (dl === 1) await send("d1:" + it.id, "🟠 Mbaron nesër: " + nm(it));
+      else {
+        if (now.getHours() >= 8) await send("d0:" + it.id, "🔴 Mbaron SOT: " + nm(it));
+        const ex = it.time ? new Date(it.date + "T" + it.time + ":00") : null;
+        if (ex && !isNaN(ex) && now >= ex) await send("d0t:" + it.id, "⏰ Tani mbaroi (" + it.time + "): " + nm(it));
+      }
     }
     try { localStorage.setItem("tgsent-v1", JSON.stringify(sent)); } catch (e) {}
   } finally { tgBusy = false; }
