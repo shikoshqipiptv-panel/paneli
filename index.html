@@ -3029,6 +3029,8 @@ function renderDashboard() {
   const groups = [["Aktive",active,"var(--green)"],["Skadojnë ≤ 7 ditë",soon,"var(--amber)"],["Të skaduara",expired,"var(--muted)"],["Falas / të lira",free,"var(--accent)"]];
   const max = Math.max(1,...groups.map(x=>x[1]));
   bars.innerHTML = groups.map(x=>'<div class="bar-row"><div><span>'+x[0]+'</span><b>'+x[1]+'</b></div><i><u style="width:'+Math.round(x[1]/max*100)+'%;background:'+x[2]+'"></u></i></div>').join("");
+  const fb = bars.lastElementChild;  // «Falas / të lira» hap listën e të lirëve
+  fb.style.cursor = "pointer"; fb.onclick = () => { flt = "free"; $("q").value = ""; $("pf").value = ""; location.hash = "#lista"; resetLim(); };
   const pmBox = $("dashpm");
   if (pmBox) {
     const pl = pmList().filter(z => z.d !== 0).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)), pos = pl.filter(z => z.d > 0).length;
@@ -3060,7 +3062,7 @@ function render() {
   $("ch-falas").textContent = "🎁 Falas " + all.filter(x => x.it.falas).length;
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.f === flt));
   const q = $("q").value.trim().toLowerCase(), pf = $("pf").value, sb = $("sb").value;
-  const rows = all.filter(x => (!pf || x.it.panel === pf) && (!x.it.falas || q || flt === "falas") &&
+  const rows = all.filter(x => (!pf || x.it.panel === pf) && (!x.it.falas || q || flt === "falas" || flt === "free") &&
     (!q || (x.it.name + " " + (x.it.client || "") + " " + (x.it.username || "") + " " + (x.it.note || "") + " " + (x.it.app || "") + " " + (x.it.mac || "") + " " + (x.it.mac2 || "") + " " + (x.it.app2 || "")).toLowerCase().includes(q)) &&
     (flt === "all" || (flt === "over" ? x.s.over : flt === "free" ? (x.it.free && !x.s.over) : flt === "unpaid" ? !!x.it.unpaid : flt === "falas" ? !!x.it.falas : soon(x))));
   rows.sort((a, b) => {
@@ -3121,7 +3123,7 @@ function render() {
 }
 const resetLim = () => { lim = 50; render(); };
 $("q").oninput = resetLim; $("pf").onchange = resetLim; $("sb").onchange = resetLim;
-document.querySelectorAll(".chip").forEach(c => c.onclick = () => { flt = c.dataset.f; resetLim(); });
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => { flt = c.dataset.f; if (flt === "free") { $("q").value = ""; $("pf").value = ""; } resetLim(); });
 
 /* ---------- alarmi i javës së fundit (shfaqet kur hapet programi) ---------- */
 let alertGone = false, alertMin = false;
