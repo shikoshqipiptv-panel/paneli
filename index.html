@@ -3649,6 +3649,44 @@ function showLinked(side, it) {
     if (r < 0.8) { set(z - 0.15); d0 = 0; } else if (r > 1.25 && z < 1) { set(z + 0.15); d0 = 0; }
   }, {passive: true});
 }
+/* historiku sinkronizohet te history.json, në të njëjtën repo private */
+{
+  let busy = false, again = false, timer = null;
+  const CK = "hist-clr-v1", J = JSON.stringify;
+  const key = e => [e.t, e.i || "", e.n, e.a].join("|");
+  const run = async () => {
+    if (!syncReady()) return;
+    if (busy) { again = true; return; }
+    busy = true;
+    try {
+      const url = ghUrl().replace("reminders.json", "history.json"), br = sync.branch || "main";
+      if (!url.includes("history.json")) return;
+      const g = await fetch(url + "?ref=" + encodeURIComponent(br) + "&_=" + Date.now(), {headers: ghH(), cache: "no-store"});
+      if (!g.ok && g.status !== 404) return;
+      let sha, rem = {cleared: 0, list: []};
+      if (g.ok) { const j = await g.json(); sha = j.sha; rem = JSON.parse(fromB64(j.content)); }
+      const cleared = Math.max(rem.cleared || 0, ld(CK, 0)), m = new Map();
+      rem.list.concat(ld(HK, [])).forEach(e => { if (e.t > cleared) m.set(key(e), e); });
+      let list = [...m.values()].sort((a, b) => a.t - b.t).slice(-800);
+      while (list.length > 1 && J(list).length > 600000) list = list.slice(Math.ceil(list.length / 10));
+      localStorage.setItem(HK, J(list)); localStorage.setItem(CK, J(cleared));
+      if (location.hash === "#historiku") renderHist();
+      const out = {cleared, list};
+      if (J(out) === J(rem)) return;
+      const body = {message: "Historiku", content: b64(J(out)), branch: br};
+      if (sha) body.sha = sha;
+      const r = await fetch(url, {method: "PUT", headers: Object.assign({"Content-Type": "application/json"}, ghH()), body: J(body), cache: "no-store"});
+      if (r.status === 409 || r.status === 422) again = true;
+    } catch (e) {} finally { busy = false; if (again) { again = false; later(); } }
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(run, 6000); };
+  const orig = sv;
+  sv = function (k, v) { orig(k, v); if (k === KEY) later(); };
+  $("hclr").onclick = () => { if (confirm("Të pastrohet historiku në të gjitha pajisjet?")) { try { localStorage.removeItem(HK); localStorage.setItem(CK, J(Date.now())); } catch (e) {} renderHist(); later(); } };
+  window.addEventListener("hashchange", () => { if (location.hash === "#historiku") run(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) run(); });
+  later();
+}
 </script>
 <script>
 /* PIN / vault: tokeni enkriptohet me PIN (PBKDF2 + AES-GCM). Në pajisje të reja kërkohet vetëm PIN-i. */
