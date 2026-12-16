@@ -1023,6 +1023,25 @@ body .item .head .pay{margin-left:8px}
 .vneed{background:color-mix(in srgb,var(--u) 16%,transparent);border:1px solid color-mix(in srgb,var(--u) 35%,transparent)}
 .vbar{background:rgba(255,255,255,.7)}
 .vbar i{opacity:.75}
+/* telefon: 3 kartela në një rresht, çdo klient më vete */
+@media (max-width:759px){
+  #v-viti.on{padding:12px 10px}
+  #v-viti h1{font-size:21px}
+  #vsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #vsum div{padding:10px 6px;text-align:center;font-size:11px;line-height:1.25}
+  #vsum b{font-size:23px}
+  #v-viti .vbox{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #v-viti tbody tr,#v-viti tbody tr:nth-child(even){grid-template-columns:repeat(6,1fr);margin-bottom:10px;border:1px solid rgba(255,255,255,.85);border-left:5px solid var(--u);border-radius:18px;padding:8px 0 10px;box-shadow:0 6px 18px rgba(40,60,120,.12);background:linear-gradient(135deg,color-mix(in srgb,var(--u,#888) 14%,rgba(255,255,255,.6)),rgba(255,255,255,.6) 60%)}
+  #v-viti td{padding:4px 12px;font-size:13.5px;font-weight:600}
+  #v-viti td[data-l]::before{font-size:11px;font-weight:500}
+  #v-viti td:first-child{grid-column:1/5;grid-row:1;font-size:16px;align-self:center}
+  #v-viti td[data-l="I duhen"]{grid-column:5/7;grid-row:1;justify-self:end;align-self:center}
+  #v-viti td[data-l="I duhen"]::before{content:none}
+  #v-viti td[data-l="E filloi"],#v-viti td[data-l="Skadon"],#v-viti td[data-l="Viti mbaron"]{grid-column:span 2;grid-row:2;padding:6px 4px;text-align:center;font-size:13px}
+  #v-viti td[data-l="Abonim i mbetur"]{grid-column:1/-1;grid-row:3}
+  #v-viti td[colspan]{grid-column:1/-1;grid-row:auto}
+  #v-viti .vbar{width:100%}
+}
 </style>
 
 <section id="v-dopio" class="view">
