@@ -1792,6 +1792,8 @@ function renderLanes(el, it) {
     const ys = recvStart(it), ye = recvEnd(it);
     if (ys && ye && !it.unl) { const m = dBetween(it.date, ye);
       nts.push([pn0 + ": viti i këtij klienti " + fmt(ys) + " → " + fmt(ye) + (m > 0 ? " · mungojnë " + m + " ditë (nga " + fmt(it.date) + ")" : m < 0 ? " · +" + (-m) + " ditë mbi vitin" : " · viti është i plotë ✓"), m > 0 ? "bad" : "ok"]); } }
+  if (tpActive(it)) { const i = nts.findIndex(n => String(n[0]).includes("viti i këtij klienti")); if (i >= 0) nts.splice(i, 1);
+    nts.push([(it.panel || "?") + ": mungojnë " + tpMiss(it) + " ditë deri më " + fmt(it.tp), "bad"]); }
   if (nts.length) { const nb = document.createElement("div"); nb.className = "lnotes"; const tg = givenTarget(it);
     nts.forEach(n => { const d = document.createElement("div"); d.className = n[1]; d.append(n[0]); if (n[2]) { const a = document.createElement("span"); a.textContent = n[2]; if (tg) { a.className = "lk"; a.onclick = e => { e.stopPropagation(); goSub(tg); }; } d.append(a, n[3] || ""); } nb.appendChild(d); });
     box.appendChild(nb); }
@@ -3546,6 +3548,16 @@ setInterval(() => {
   const a = document.activeElement; if (a && a.closest && a.closest(".edit,.sedit")) return;
   newSig = n; render();
 }, 60000);
+/* një herë: vendos «Kujtesa deri» te tre abonimet ku mungonte */
+try {
+  if (!localStorage.getItem("fix-tp-1")) {
+    const T = {"1794320539064.9136": "2027-11-14", "1794320539064.4587": "2027-11-14", "1794320539064.235": "2027-11-13"};
+    let n = 0;
+    items.forEach(x => { const t = T[String(x.id)]; if (t && x.date < t && x.tp !== t) { x.tp = t; x.tpk = 0; n++; } });
+    if (n) { sv(KEY, items); render(); }
+    if (items.length) localStorage.setItem("fix-tp-1", "1");
+  }
+} catch (e) {}
 </script>
 <script>
 /* PIN / vault: tokeni enkriptohet me PIN (PBKDF2 + AES-GCM). Në pajisje të reja kërkohet vetëm PIN-i. */
