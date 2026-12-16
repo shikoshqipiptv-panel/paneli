@@ -1628,9 +1628,9 @@ function renderLanes(el, it) {
   box.textContent = "";
   const nts = [], pn0 = it.panel || "?";
   if (it.bs && it.gt && pkey(it.panel) !== "lion") {
-    const full = addMonths(it.bs, planM(it)), m = dBetween(it.date, full);
+    const tgt = givenTarget(it), full = tgt && tgt.date ? tgt.date : addMonths(it.bs, planM(it)), m = dBetween(it.date, full);
     nts.push([pn0 + " primar: Lion i këtij klienti iu dha «", "", it.gt, "»"]);
-    nts.push([pn0 + ": " + (m > 0 ? "mungojnë " + m + " ditë për vitin e plotë (deri më " + fmt(full) + ")" : "viti është i plotë" + (m < 0 ? " (+" + (-m) + " ditë)" : "")), m > 0 ? "bad" : "ok"]);
+    nts.push([pn0 + ": " + (m > 0 ? "mungojnë " + m + " ditë deri më " + fmt(full) + " (mbarimi i Lion-it të dhënë)" : "mbulon Lion-in e dhënë që mbaron " + fmt(full) + (m < 0 ? " (+" + (-m) + " ditë)" : "")), m > 0 ? "bad" : "ok"]);
   } else if (it.own && it.own.length) { const z = it.own[it.own.length - 1]; nts.push([pn0 + ": ky abonim ishte i «", "", z.n, "» deri më " + fmt(z.to)]); }
   if (nts.length) { const nb = document.createElement("div"); nb.className = "lnotes"; const tg = givenTarget(it);
     nts.forEach(n => { const d = document.createElement("div"); d.className = n[1]; d.append(n[0]); if (n[2]) { const a = document.createElement("span"); a.textContent = n[2]; if (tg) { a.className = "lk"; a.onclick = e => { e.stopPropagation(); goSub(tg); }; } d.append(a, n[3] || ""); } nb.appendChild(d); });
@@ -1645,7 +1645,7 @@ function renderLanes(el, it) {
     }
     lane.innerHTML = '<div class="lane-top"><span class="lane-pill">' + esc(x.panel || "?") + "</span>" +
       '<span class="lane-days" style="color:' + s.c + '">' + (s.over ? "mbaroi" : daysTxt(x)) + "</span>" + diff + (x.free ? '<span class="lane-diff">i lirë</span>' : "") + "</div>" +
-      '<div class="lane-grid">' + cell("Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " · " + x.time : "")) + cell((x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") ? "Ky klient filloi më" : "Filloi", (x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") ? fmt((x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "")) : (x.start ? fmt(x.start) : "")) + cell((x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") ? "Fillimi i vitit" : "", (x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") && x.start ? fmt(x.start) : "") +
+      '<div class="lane-grid">' + cell("Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " · " + x.time : "")) + cell("Fillimi", (x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") ? fmt((x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "")) : (x.start ? fmt(x.start) : "")) +
       cell("Username", x.username, 1) + cell("Aplikacioni", x.app) + cell("MAC", x.mac, 1) + cell("Aplikacioni 2", x.app2) + cell("MAC 2", x.mac2, 1) +
       cell("Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : "") + cell("Ia dhashë", x.gt) + "</div>";
     { const tg = givenTarget(x); if (tg) lane.querySelectorAll(".lane-grid > div").forEach(d => { const k = d.firstChild.textContent; if (k === "Ia dhashë" || k === "Marrë nga") { const v = d.lastChild; v.className = "lk"; v.onclick = e => { e.stopPropagation(); goSub(tg); }; } }); }
@@ -1743,8 +1743,8 @@ function histLines(it) {
   const L = g.find(x => pkey(x.panel) === "lion" && x.start) || (it.bs ? {start: it.bs} : null);
   let sum = "";
   if (L) {
-    const full = addMonths(L.start, planM(it)), m = dBetween(it.date, full);
-    sum = pkey(it.panel) === "lion" ? "Viti mbaron më " + fmt(full) : m > 0 ? "❗ Mungojnë " + m + " ditë deri më " + fmt(full) : "✅ Viti është i plotë" + (m < 0 ? " (+" + (-m) + " ditë)" : "");
+    const g0 = it.bs && pkey(it.panel) !== "lion" ? givenTarget(it) : null, full = g0 && g0.date ? g0.date : addMonths(L.start, planM(it)), m = dBetween(it.date, full);
+    sum = pkey(it.panel) === "lion" ? "" : m > 0 ? "❗ Mungojnë " + m + " ditë deri më " + fmt(full) : "✅ Viti është i plotë" + (m < 0 ? " (+" + (-m) + " ditë)" : "");
   }
   return {ev, sum};
 }
@@ -1777,7 +1777,7 @@ function fillInfo(it) {
     c.className = "sc" + (g.length === 1 && !ed ? " solo" : "") + (x === it ? " cur" : "") + (x.free ? " free" : "");
     if (pkey(x.panel)) c.dataset.p = pkey(x.panel);
     const big = x.unl ? "pa limit" : s.over ? "mbaroi" : dl === 0 ? "SOT" : dl + " ditë";
-    const rows = [["Abonenti", x.name], ["Klienti", x.client && x.client.trim().toLowerCase() !== (x.name || "").trim().toLowerCase() ? x.client : ""], [(x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") ? "Ky klient filloi më" : "Fillimi", (x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") ? fmt((x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "")) : (x.start ? fmt(x.start) : "")], [(x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") ? "Fillimi i vitit" : "", (x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") && x.start ? fmt(x.start) : ""], ["Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : ""], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
+    const rows = [["Abonenti", x.name], ["Klienti", x.client && x.client.trim().toLowerCase() !== (x.name || "").trim().toLowerCase() ? x.client : ""], ["Fillimi", (x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "") ? fmt((x.own && x.own.length && x.own[x.own.length - 1].to ? x.own[x.own.length - 1].to : "")) : (x.start ? fmt(x.start) : "")], ["Skadon", x.unl ? "pa limit" : fmt(x.date) + (x.time ? " " + x.time : "")], ["Mbetet", mdLeft(x)], ["Username", x.username], ["Aplikacioni", x.app], ["MAC", x.mac], ["Aplikacioni 2", x.app2], ["MAC 2", x.mac2], ["Marrë nga", x.own && x.own.length ? x.own.map(o => o.n).join(" → ") : ""], ["Ia dhashë kujt", x.gt], ["Shënim", x.note]];
     c.innerHTML = '<div class="sct"><b>' + esc(x.panel || "?") + '</b>' + (x.free ? '<span class="bd">I LIRË</span>' : '') + (isNew(x) ? '<span class="bd">NEW</span>' : '') + (x.unpaid ? '<span class="bd" style="color:var(--red);border-color:var(--red)">PA PAGUAR</span>' : '') + (x.falas ? '<span class="bd" style="color:var(--green);border-color:var(--green)">FALAS</span>' : '') + '<span class="big" style="color:' + (x.free && !s.over ? "var(--accent)" : s.c) + '">' + big + '</span></div>' +
       rows.filter(r => r[1]).map(r => '<div class="sr"><span>' + r[0] + '</span><span>' + esc(r[1]) + '</span></div>').join("");
     { const tg = givenTarget(x); if (tg) c.querySelectorAll(".sr").forEach(r => { const k = r.firstChild.textContent; if (k === "Ia dhashë kujt" || k === "Marrë nga") { const v = r.lastChild; v.className = "lk"; v.onclick = e => { e.stopPropagation(); goSub(tg); }; } }); }
