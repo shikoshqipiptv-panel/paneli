@@ -871,6 +871,17 @@ body .item[data-p]{border-left:1px solid var(--line)!important;box-shadow:0 1px 
 .lnotes{display:grid;gap:3px;font-size:14px;font-weight:700;padding:0 2px 2px}.lnotes .bad{color:var(--red)}.lnotes .ok{color:var(--green)}
 body .item .head .pay{margin-left:8px}
 .lk{color:var(--accent);text-decoration:underline;cursor:pointer;font-weight:800;padding:2px 0}
+
+/* ---- Ndihmë ---- */
+.hlp{max-width:900px}.hlp h2{font-size:18px;margin:22px 0 8px}
+.hlp-q{width:100%;margin:6px 0 12px}
+.hp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;font-size:15px;line-height:1.45}
+.hp h2{margin-top:0}.hp ol,.hp ul{margin:6px 0 0;padding-left:20px}.hp li{margin:4px 0}.hp p{margin:6px 0}
+.hp summary{cursor:pointer;font-weight:700}
+.hlp .bad{color:var(--red);font-weight:700}.hlp .ok{color:var(--green);font-weight:700}
+.hlp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.hlp-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--text) 3%,var(--card))}
+.hlp-box>div{margin-top:4px}
 </style>
 </head>
 <body>
@@ -897,6 +908,7 @@ body .item .head .pay{margin-left:8px}
   <a href="#krijo" data-v="krijo"><i>＋</i><span>Krijo<b class="dk"> abonim</b></span></a>
   <a href="#konfigurimi" data-v="konfigurimi"><i>⚙</i><span>Konfigurimi</span></a>
   <a href="#historiku" data-v="historiku"><i>◷</i><span>Historiku</span></a>
+  <a href="#ndihme" data-v="ndihme"><i>?</i><span>Ndihmë</span></a>
 </div></header>
 
 <main>
@@ -1035,6 +1047,101 @@ body .item .head .pay{margin-left:8px}
   <h1>Historiku i modifikimeve</h1>
   <div class="tools" style="grid-template-columns:1fr auto"><input id="hq" placeholder="Kërko emër ose ndryshim" autocapitalize="none"><button class="del" id="hclr" type="button">Pastro</button></div>
   <div id="hlist" class="list"></div>
+</section>
+
+<section id="v-ndihme" class="view">
+  <div class="hlp">
+  <h1>Ndihmë: si funksionon</h1>
+  <input id="hlpq" class="hlp-q" placeholder="Kërko këtu (p.sh. marrë, mungojnë, dopio, Mega…)" autocomplete="off" autocapitalize="none">
+
+  <div class="hp" data-k="minuta baza lion mega vit">
+    <h2>Në 1 minutë</h2>
+    <ol>
+      <li><b>Lion është baza.</b> Çdo klient ka një abonim Lion 1 vjeçar: fillimi i tij + 12 muaj është <b>viti i klientit</b>. Ky vit nuk ndryshon kurrë.</li>
+      <li><b>Mega është shtesë.</b> Futet në mes kur ke nevojë dhe duhet ta mbushë klientin deri në fund të atij viti.</li>
+      <li>Kur ia jep <b>Lion-in e klientit dikujt tjetër</b>, marrësi ka <b>vitin e vet</b> (nga dita që e mori), dhe klienti i parë vazhdon me Mega.</li>
+      <li>Numri që të duhet: <span class="bad">«I mungojnë N ditë»</span> = sa duhet të shtosh. <span class="ok">«+N ditë»</span> = tepër (mbetet te ti).</li>
+    </ol>
+  </div>
+
+  <div class="hp" data-k="panele lion mega lion2">
+    <h2>Panelet</h2>
+    <p><b>Lion</b> = abonimi baz&euml; 1 vjeçar, ai që mund t'i jepet dikujt. <b>Mega</b> = shtes&euml; ose z&euml;vend&euml;sim q&euml; mbush ditët. <b>Lion2</b> = server i tretë, <span class="bad">rregulli i tij ende nuk është përcaktuar</span> (shiko «Pika të hapura» më poshtë).</p>
+  </div>
+
+  <div class="hp" data-k="shembull dhënës marrës ia jap dikujt tjetër mungojnë">
+    <h2>Shembull i plotë: ia jap Lion-in dikujt tjetër</h2>
+    <p><b>Ardi</b> ka Lion nga <b>01.03.2026</b> → <b>01.03.2027</b> (viti i Ardit). Më <b>01.12.2026</b> i ka mbetur 3 muaj Lion dhe ia jep <b>Besit</b>. Ardi kalon në <b>Mega</b> për 60 ditë.</p>
+    <div class="hlp-two">
+      <div class="hlp-box"><b>Besi (marrësi)</b>
+        <div>E mori më <b>01.12.2026</b></div>
+        <div>Viti i tij mbaron <b>01.12.2027</b></div>
+        <div>Lion skadon <b>01.03.2027</b> (ditët që po shfrytëzon)</div>
+        <div class="bad">❗ I mungojnë 275 ditë (9 muaj) për ta plotësuar vitin</div></div>
+      <div class="hlp-box"><b>Ardi (dhënësi)</b>
+        <div>Viti i tij (nga Lion-i i parë) mbaron <b>01.03.2027</b></div>
+        <div>Mega skadon <b>30.01.2027</b></div>
+        <div class="bad">❗ I mungojnë 30 ditë deri në fund të vitit</div></div>
+    </div>
+    <p class="meta">Dy llogari të pavarura: <b>marrësi</b> = viti nga dita që e mori, kundrejt skadimit të Lion-it. <b>Dhënësi</b> = viti nga fillimi i parë i Lion-it, kundrejt skadimit të Mega-s. Fitimi nuk llogaritet nga aplikacioni, vetëm ditët.</p>
+  </div>
+
+  <div class="hp" data-k="kartela skadon mbetet viti mbaron mungojnë tepër primar">
+    <h2>Si lexohet një abonim</h2>
+    <ul>
+      <li><b>Skadon / Mbetet</b>: kur mbaron realisht abonimi dhe sa ditë ka nga sot.</li>
+      <li><b>Viti mbaron</b>: fillimi i vitit + 12 muaj (për marrësin: dita që e mori + 12 muaj).</li>
+      <li><b>Mungojnë N ditë</b> = «Viti mbaron» minus «Skadon». <b>+N ditë</b> = abonimi e kalon vitin.</li>
+      <li><b>Kur njëri abonim skadon</b>, primar bëhet vetë tjetri (aktivi), dhe klienti mbetet me 1.</li>
+    </ul>
+  </div>
+
+  <h2>Ku klikon</h2>
+  <div class="hp" data-k="krijo abonim sa kohë">
+    <b>Krijo abonim</b> (menuja): emri, aplikacioni, MAC, <b>Sa kohë</b> (1 muaj / 3 / 6 / 1 vit). «Skadon më» vendoset vetë = Filloi + kohëzgjatja.
+  </div>
+  <div class="hp" data-k="modifiko datat ndrysho">
+    <b>Të ndryshosh datat, username, aplikacionin, MAC:</b> hap abonimin → <b>✏️ Modifiko të dhënat</b>.
+  </div>
+  <div class="hp" data-k="ia jap dikujt tjetër transferim marrë nga">
+    <b>Ia jap Lion-in dikujt tjetër:</b> te Lion-i i klientit → <b>🎁 Ia jap dikujt tjetër</b>. Abonimi mbetet i njëjti, por emri bëhet i marrësit. Ai tregon «Marrë nga…», dhe te Mega e dhënësit shënohet kujt iu dha.
+  </div>
+  <div class="hp" data-k="gabim kthe mbrapsht undo">
+    <b>Gabim?</b> <b>↩ Kthe mbrapsht abonimin</b> (edhe pas fshirjes së Lion-it).
+  </div>
+  <div class="hp" data-k="rinovo ripërtërij">
+    <b>Rinovo abonimin</b> (+1 muaj … +1 vit): shton kohë <b>mbi skadimin aktual</b>, ose nga sot nëse ka skaduar.
+  </div>
+  <div class="hp" data-k="sa kohë 1 vit marrë">
+    <b>«Sa kohë: 1 vit» te Modifiko:</b> te një abonim normal, «Skadon më» = Filloi + 12 muaj. Te një abonim i <b>marrë nga dikush</b> «Skadon më» <b>nuk preket</b>: vendos vetëm vitin e marrësit (dita që e mori + 12 muaj) dhe del sa mungojnë.
+  </div>
+  <div class="hp" data-k="historia 🕘">
+    <b>🕘 Historia</b> te abonimi: kur filloi Lion-i, kur iu dha, kur filloi Mega, kur skadon.
+  </div>
+
+  <h2>Pyetje të shpeshta</h2>
+  <details class="hp" data-k="pse mungojnë dhe jo plus">
+    <summary>Pse del «mungojnë» dhe jo «+»?</summary>
+    <p>Krahasimi bëhet me <b>fundin e vitit</b>, jo me një abonim tjetër. Nëse Mega (ose Lion-i i marrë) skadon para fundit të vitit, mungojnë ditë. «+» del vetëm kur kalon vitin.</p>
+  </details>
+  <details class="hp" data-k="pse klienti nuk del në dopio skaduar">
+    <summary>Pse një klient nuk del te Dopio?</summary>
+    <p>Dopio shfaq vetëm klientët ku <b>të dy</b> abonimet janë aktive. Nëse njëri ka skaduar, klienti mbetet me 1 abonim dhe del vetëm te lista.</p>
+  </details>
+  <details class="hp" data-k="fillimi marrës ndryshe filloi më formular">
+    <summary>Pse te formulari «Filloi më» është një datë tjetër nga ajo që e mori ai?</summary>
+    <p>Në formular, «Filloi më» është fillimi i pronarit të parë. Viti i marrësit numërohet nga dita që e mori (shfaqet te «Marrë nga» dhe në rreshtin përmbledhës poshtë formularit).</p>
+  </details>
+  <details class="hp" data-k="fshij lion mega fillimi">
+    <summary>Çfarë ndodh kur fshij Lion-in e një klienti që ka Mega?</summary>
+    <p>Mega merr datën e fillimit të Lion-it dhe mban skadimin e vet, që viti të mbetet i njëjtë. Mund ta kthesh me «↩ Ktheje Lion-in e hequr».</p>
+  </details>
+
+  <h2>Pika të hapura</h2>
+  <div class="hp" data-k="lion2 hapur">
+    <b>Lion2:</b> nuk është vendosur ende nëse sillet si Lion (bazë 1 vjeçare që mund t'i jepet dikujt) apo si Mega (zëvendësim). Deri atëherë aplikacioni e trajton si server më vete.
+  </div>
+  </div>
 </section>
 
 <section id="v-konfigurimi" class="view">
@@ -1359,7 +1466,7 @@ function renderPills() {
 }
 
 /* ---------- pamjet (menuja lart) ---------- */
-const VIEWS = ["dashboard", "lista", "klientet", "dopio", "krijo", "konfigurimi", "historiku"];
+const VIEWS = ["dashboard", "lista", "klientet", "dopio", "krijo", "konfigurimi", "historiku", "ndihme"];
 function showView() {
   let v = location.hash.slice(1);
   if (!VIEWS.includes(v)) v = "dashboard";
@@ -1375,6 +1482,14 @@ function showView() {
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", showView);
+if ($("hlpq")) $("hlpq").addEventListener("input", () => {
+  const q = $("hlpq").value.trim().toLowerCase();
+  document.querySelectorAll("#v-ndihme .hp").forEach(el => {
+    const hit = !q || (el.textContent + " " + (el.dataset.k || "")).toLowerCase().includes(q);
+    el.style.display = hit ? "" : "none";
+    if (el.tagName === "DETAILS") el.open = !!q && hit;
+  });
+});
 
 /* ---------- pamja «Klientët»: një kartë për klient, një rresht (shirit kohe) për secilin panel ---------- */
 function renderKl() {
