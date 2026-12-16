@@ -1010,6 +1010,19 @@ body .item .head .pay{margin-left:8px}
   #v-viti td:first-child{border:0;grid-column:1/-1;font-size:17px}
   #v-viti td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}
 }
+/* xham: ngjyra transparente mbi njolla me ngjyrë */
+#v-viti.on{padding:14px;border-radius:26px;background:radial-gradient(circle at 8% 4%,rgba(76,125,255,.38),transparent 42%),radial-gradient(circle at 92% 12%,rgba(236,72,153,.28),transparent 40%),radial-gradient(circle at 55% 95%,rgba(16,185,129,.28),transparent 45%)}
+#vsum div,.vbox{-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 26px rgba(40,60,120,.13)}
+#vsum div{color:var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 9%,transparent))}
+.vbox{background:rgba(255,255,255,.42)}
+#v-viti th{background:rgba(59,91,190,.16);color:#1e3a8a}
+#v-viti tbody tr,#v-viti tbody tr:nth-child(even){background:linear-gradient(90deg,color-mix(in srgb,var(--u,#888) 14%,transparent),rgba(255,255,255,.25) 55%)}
+#v-viti td{border-top-color:rgba(255,255,255,.85)}
+.vsrv{color:#9a4a0c;background:rgba(234,126,40,.22);border:1px solid rgba(234,126,40,.4)}
+.vsrv.mega{color:#4c2fb0;background:rgba(118,86,214,.2);border-color:rgba(118,86,214,.4)}
+.vneed{background:color-mix(in srgb,var(--u) 16%,transparent);border:1px solid color-mix(in srgb,var(--u) 35%,transparent)}
+.vbar{background:rgba(255,255,255,.7)}
+.vbar i{opacity:.75}
 </style>
 
 <section id="v-dopio" class="view">
@@ -1598,7 +1611,7 @@ function renderViti() {
   }).filter(r => r.need > 0 && r.x.date >= td && !r.x.falas).sort((a, b) => b.need - a.need);
   const sum = rows.reduce((n, r) => n + r.need, 0);
   $("vsum").innerHTML = [["#2f4b8f", rows.length, "klientë presin ditë"], ["#c23b4e", sum, "ditë gjithsej për t'u dhënë"], ["#1d7f5f", rows.length ? rows[0].need : 0, "ditë, më e madhja"]]
-    .map(([c, n, l]) => '<div style="background:' + c + '"><b>' + n + "</b>" + l + "</div>").join("");
+    .map(([c, n, l]) => '<div style="--c:' + c + '"><b>' + n + "</b>" + l + "</div>").join("");
   $("vitiRows").innerHTML = rows.map(({x, end, need}) => {
     const mega = pkey(x.panel) === "mega", st = mega && x.bs ? x.bs : dispStart(x), left = dBetween(td, x.date);
     const u = need >= 150 ? "#d13c50" : need >= 30 ? "#c97a0a" : "#1d8a66";  // e kuqe / portokalli / jeshile
