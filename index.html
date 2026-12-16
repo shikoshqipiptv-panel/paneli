@@ -1273,7 +1273,7 @@ function hv(k, v) { if (!v) return "—"; if (["start", "date", "tp", "bs"].incl
 /* ---- PLUS / MINUS: diferenca në ditë mes panelit kryesor dhe tjetrit, për çdo klient (llogaritet gjithmonë nga datat) ---- */
 function pmList() {
   const pk = primKey(), m = {}, out = [];
-  items.forEach(x => { const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
+  items.forEach(x => { if (x.falas) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
   /* 1) çifti Lion+Mega i të njëjtit klient: sa ditë ka më shumë (+) ose i mungojnë (−) tjetri kundrejt primarit */
   Object.keys(m).forEach(k => {
     if (!primGate(m[k])) return;
@@ -1284,6 +1284,7 @@ function pmList() {
     });
   });
   items.forEach(x => {
+    if (x.falas) return;
     const k = ckey(x), nm = x.client || x.name;
     if (!primGate(k && m[k] ? m[k] : [x])) return;
     /* 2) Lion iu dha dikujt tjetër, klienti mbeti vetëm me Mega (p.sh. Fredi): sa ditë i mungojnë Mega-s për ta arritur vitin e Lion-it */
@@ -1487,7 +1488,7 @@ function renderViti() {
     else if (isRecv(x) && pkey(x.panel) === "lion") end = recvEnd(x);
     else if (x.bs && pkey(x.panel) === "mega") end = addMonths(x.bs, planM(x));
     return {x, end, need: end ? dBetween(x.date, end) : 0};
-  }).filter(r => r.need > 0 && r.x.date >= td).sort((a, b) => b.need - a.need);
+  }).filter(r => r.need > 0 && r.x.date >= td && !r.x.falas).sort((a, b) => b.need - a.need);
   $("vitiRows").innerHTML = rows.map(({x, end, need}) =>
     "<tr><td>" + esc(x.client || x.name) + (pkey(x.panel) === "mega" ? " (Mega)" : "") + "</td><td>" + fmt(x.date) + "</td><td>" + fmt(end) +
     "</td><td><b>" + need + " ditë</b></td><td>" + dBetween(td, x.date) + " ditë</td></tr>").join("") || '<tr><td colspan="5">Askujt nuk i mungojnë ditë.</td></tr>';
@@ -1575,7 +1576,7 @@ function lionOfMega(x) {
 }
 function dopioRows() {
   const rows = [], used = new Set(), m = {};
-  items.forEach(x => { if (!LM(x)) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
+  items.forEach(x => { if (!LM(x) || x.falas) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
   Object.values(m).forEach(g => {
     if (!primGate(g)) { g.forEach(x => used.add(x)); return; }
     const byP = {}; g.forEach(x => { const k = pkey(x.panel); if (!byP[k] || x.date > byP[k].date) byP[k] = x; });
@@ -1585,6 +1586,7 @@ function dopioRows() {
     u.filter(x => x !== P).forEach(S => rows.push({kind: "dopio", name: P.client || P.name, P, S, d: dBetween(P.date, S.date), custom: g.some(y => y.pr)}));
   });
   items.forEach(x => {
+    if (x.falas) return;
     if (used.has(x)) return;
     if (!primGate(grpOf(x))) { used.add(x); return; }
     if (lastOwner(x)) { used.add(x); const full = recvEnd(x); rows.push({kind: "marre", name: x.client || x.name, P: x, S: null, d: full ? dBetween(full, x.date) : null, full}); return; }
@@ -2928,7 +2930,7 @@ let expOpen = false, groupLine = false;
 function renderDashboard() {
   const total = items.length;
   const active = items.filter(x => !state(x).over && !x.free).length;
-  const soon = items.filter(x => !state(x).over && !x.free && daysLeft(x) <= 7).length;
+  const soon = items.filter(x => !state(x).over && !x.free && !x.falas && daysLeft(x) <= 7).length;
   const expired = items.filter(x => state(x).over).length;
   const unpaid = items.filter(x => x.unpaid).length;
   const free = items.filter(x => x.free && !state(x).over).length;
@@ -2954,7 +2956,7 @@ function renderDashboard() {
   const counts = allPanels().map(p=>[p,items.filter(x=>x.panel===p).length]).sort((a,b)=>b[1]-a[1]);
   panelBox.innerHTML = counts.length ? counts.map(x=>'<a class="panel-count pclick" href="#lista" data-pn="'+esc(x[0])+'"'+(pkey(x[0])?' data-p="'+pkey(x[0])+'"':'')+'><span>'+esc(x[0])+'</span><b>'+x[1]+' <i>›</i></b></a>').join("") : '<div class="empty">Nuk ka panele të regjistruara.</div>';
   panelBox.onclick = e => { const a = e.target.closest("[data-pn]"); if (!a) return; e.preventDefault(); showPanel(a.dataset.pn); };
-  const up = items.filter(x=>!state(x).over && !x.free && daysLeft(x)<=7).sort((a,b)=>endDT(a)-endDT(b)).slice(0,6);
+  const up = items.filter(x=>!state(x).over && !x.free && !x.falas && daysLeft(x)<=7).sort((a,b)=>endDT(a)-endDT(b)).slice(0,6);
   $("dashupcoming").innerHTML = up.length ? up.map(x=>'<div class="up-row"><div class="up-avatar">'+esc((x.name||"?").slice(0,1).toUpperCase())+'</div><div class="up-main"><b>'+esc(x.name)+'</b><small>'+esc(x.panel||"Pa panel")+(x.username?' · @'+esc(x.username):'')+'</small></div><span class="up-date">'+esc(daysTxt(x))+'<small>'+esc(fmt(x.date))+'</small></span></div>').join("") : '<div class="empty">Nuk ka abonime që skadojnë brenda 7 ditëve. Gjithçka në rregull!</div>';
 }
 
@@ -2963,10 +2965,10 @@ function render() {
   updGoneTxt();
   rowEls.clear(); fillApps(); fillAppChips(); renderSide(); updStat(); renderPills(); if (typeof updAlert === "function") updAlert(); if (location.hash === "#dashboard") renderDashboard(); if (location.hash === "#dopio") renderDopio(); if (location.hash === "#viti") renderViti();
   const all = items.map(it => ({it, s: state(it)}));
-  const soon = x => !x.s.over && daysLeft(x.it) <= 7;
+  const soon = x => !x.it.falas && !x.s.over && daysLeft(x.it) <= 7;
   $("ch-all").textContent = "Të gjithë " + all.length;
   $("ch-soon").textContent = "≤7 ditë " + all.filter(soon).length;
-  $("ch-over").textContent = "Mbaruar " + all.filter(x => x.s.over).length;
+  $("ch-over").textContent = "Mbaruar " + all.filter(x => x.s.over && !x.it.falas).length;
   const frl = all.filter(x => x.it.free && !x.s.over);
   $("ch-free").querySelector(".cl").textContent = "Të lira " + frl.length;
   $("ch-free").classList.toggle("has", frl.length > 0);
@@ -2975,7 +2977,7 @@ function render() {
   $("ch-falas").textContent = "🎁 Falas " + all.filter(x => x.it.falas).length;
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.f === flt));
   const q = $("q").value.trim().toLowerCase(), pf = $("pf").value, sb = $("sb").value;
-  const rows = all.filter(x => (!pf || x.it.panel === pf) &&
+  const rows = all.filter(x => (!pf || x.it.panel === pf) && (!x.it.falas || q || flt === "falas") &&
     (!q || (x.it.name + " " + (x.it.client || "") + " " + (x.it.username || "") + " " + (x.it.note || "") + " " + (x.it.app || "") + " " + (x.it.mac || "") + " " + (x.it.mac2 || "") + " " + (x.it.app2 || "")).toLowerCase().includes(q)) &&
     (flt === "all" || (flt === "over" ? x.s.over : flt === "free" ? (x.it.free && !x.s.over) : flt === "unpaid" ? !!x.it.unpaid : flt === "falas" ? !!x.it.falas : soon(x))));
   rows.sort((a, b) => {
