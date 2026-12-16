@@ -2502,15 +2502,15 @@ function histDetail(it) {
   const sm = document.createElement("summary"); sm.style.cssText = "cursor:pointer;font-weight:700"; sm.textContent = "🕘 Historiku i detajuar"; w.appendChild(sm);
   const td = todayIso(), pk = primEff(it), rows = [];
   const add = (k, v, c) => rows.push([k, v, c]);
-  add("Abonimi", (it.panel || "?") + " · filloi " + (it.start ? fmt(it.start) : "—") + " · skadon " + fmt(it.date) + " (" + daysTxt(it) + ")");
+  add("Abonimi", (it.panel || "?") + " · " + (isRecv(it) ? "e mori " : "filloi ") + (dispStart(it) ? fmt(dispStart(it)) : "—") + " · skadon " + fmt(it.date) + " (" + daysTxt(it) + ")");
   (it.own || []).forEach(o => add("Pronari i mëparshëm", "«" + o.n + "» deri " + fmt(o.to)));
   (it.transfers || []).forEach(o => add("Transferim", "«" + o.from + "» → «" + o.to + "» më " + fmt(o.date) + (o.deficit ? " · " + o.deficit + " ditë mangut" : "") + " · " + (o.panel || it.panel || "Abonim")));
   if (it.own && it.own.length) add("Tani", "«" + (it.client || it.name) + "»");
   const g = [it, ...linked(it)], base = g.find(y => pkey(y.panel) === pk && y.start) || (it.bs ? {start: it.bs, panel: "Lion"} : null);
   linked(it).forEach(o => add("I lidhur me", (o.panel || "?") + " · skadon " + fmt(o.date) + " (" + daysTxt(o) + ")"));
   if (base) {
-    const end = addMonths(base.start, planM(it));
-    add("Viti nga " + (base.panel || "primari"), "filloi " + fmt(base.start) + " → mbaron " + fmt(end));
+    const bst = dispStart(base), end = addMonths(bst, planM(it));
+    add("Viti nga " + (base.panel || "primari"), (isRecv(base) ? "e mori " : "filloi ") + fmt(bst) + " → mbaron " + fmt(end));
     g.filter(y => pkey(y.panel) !== pk && !(it.bs && y === it && !linked(it).length && false)).forEach(y => { if (y.panel === base.panel) return; const m = Math.round((parse(end) - parse(y.date > td ? y.date : td)) / 864e5); add((y.panel || "?") + " " + (m > 0 ? "mungojnë" : "viti i plotë"), m > 0 ? m + " ditë (" + mdBetween(y.date > td ? y.date : td, end) + ") për ta plotësuar vitin" : "ka arritur fundin e vitit", m > 0 ? "var(--red)" : "var(--green)"); });
   }
   if (it.bs && !linked(it).length) {
