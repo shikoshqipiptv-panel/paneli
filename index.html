@@ -882,6 +882,7 @@ body .item .head .pay{margin-left:8px}
 .hlp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
 .hlp-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--text) 3%,var(--card))}
 .hlp-box>div{margin-top:4px}
+.kd .kgo{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.kd .kgo:hover{opacity:.75}
 </style>
 </head>
 <body>
@@ -1128,9 +1129,9 @@ body .item .head .pay{margin-left:8px}
     <summary>Pse një klient nuk del te Dopio?</summary>
     <p>Dopio shfaq vetëm klientët ku <b>të dy</b> abonimet janë aktive. Nëse njëri ka skaduar, klienti mbetet me 1 abonim dhe del vetëm te lista.</p>
   </details>
-  <details class="hp" data-k="fillimi marrës ndryshe filloi më formular">
-    <summary>Pse te formulari «Filloi më» është një datë tjetër nga ajo që e mori ai?</summary>
-    <p>Në formular, «Filloi më» është fillimi i pronarit të parë. Viti i marrësit numërohet nga dita që e mori (shfaqet te «Marrë nga» dhe në rreshtin përmbledhës poshtë formularit).</p>
+  <details class="hp" data-k="fillimi marrës filloi më formular gjini">
+    <summary>Çfarë është «Filloi më» te një abonim i marrë nga dikush?</summary>
+    <p>Është <b>dita që e mori</b> marrësi (p.sh. 03.12.2026), kudo: te Klientët, Abonimet dhe formulari. Fillimi i pronarit të parë (Gjini) ruhet në sfond dhe shfaqet vetëm te 🕘 Historia ("Lion filloi te «Gjini»"). Nëse e ndryshon «Filloi më», ndryshon dita që e mori dhe viti i tij; «Skadon më» nuk preket.</p>
   </details>
   <details class="hp" data-k="fshij lion mega fillimi">
     <summary>Çfarë ndodh kur fshij Lion-in e një klienti që ka Mega?</summary>
@@ -1516,19 +1517,20 @@ function renderKl() {
   cards.slice(0, 120).forEach(c => {
     const bad = c.diffs.some(z => z.d < 0), plus = !bad && c.diffs.length;
     const el = document.createElement("div"); el.className = "kc" + (bad ? " bad" : plus ? " plus" : "");
-    const mn = c.lanes.map(y => y.start || addMonths(y.date, -(y.months || 12))).concat(td).sort()[0], mx = c.lanes.map(y => y.date).concat(td).sort().pop(), span = Math.max(1, Math.round((parse(mx) - parse(mn)) / 864e5));
+    const mn = c.lanes.map(y => dispStart(y) || addMonths(y.date, -(y.months || 12))).concat(td).sort()[0], mx = c.lanes.map(y => y.date).concat(td).sort().pop(), span = Math.max(1, Math.round((parse(mx) - parse(mn)) / 864e5));
     const pc = d => Math.max(0, Math.min(100, Math.round((parse(d) - parse(mn)) / 864e5 / span * 100)));
     let h = '<div class="kh"><b>' + esc(c.name) + '</b>' + c.lanes.map(y => '<span class="kt">' + esc(y.panel || "?") + '</span>').join("") + (c.lanes.some(y => y.gt) ? '<span class="kt">→ ' + esc(c.lanes.find(y => y.gt).gt) + '</span>' : '') + '<button type="button" class="kdel" title="Fshi klientin" aria-label="Fshi klientin">🗑</button></div>';
     { const lmP = [...new Set(c.lanes.filter(LM).map(y => pkey(y.panel)))];
       if (lmP.length > 1) h += '<div class="kprim"><span>⚖️ Primar:</span>' + lmP.map(k => { const y = c.lanes.find(z => pkey(z.panel) === k); return '<button type="button" class="kpb' + (k === c.pk ? " on" : "") + '" data-p="' + k + '" data-k="' + k + '" data-id="' + esc(y.id) + '">' + esc(y.panel) + (k === c.pk ? " · primar" : "") + '</button>'; }).join("") + (c.lanes.some(y => y.pr) ? '<button type="button" class="ghost kpr0" data-id="' + esc(c.lanes[0].id) + '">↺</button>' : "") + '</div>'; }
-    clientNotes(c.lanes, true).forEach(z => { h += '<div class="kd" style="' + (z.c ? "color:var(" + (z.c === "ok" ? "--green" : "--red") + ")" : "") + '">' + esc(z.t) + '</div>'; });
+    clientNotes(c.lanes, true).forEach(z => { h += '<div class="kd" style="' + (z.c ? "color:var(" + (z.c === "ok" ? "--green" : "--red") + ")" : "") + '">' + (z.who && z.go ? esc(z.pre) + '<a href="#lista" class="kgo" data-id="' + esc(z.go.id) + '" title="Hap abonimin e «' + esc(z.who) + '»">' + esc(z.who) + '</a>' + esc(z.post) : esc(z.t)) + '</div>'; });
     c.lanes.forEach(y => {
-      const a = pc(y.start || addMonths(y.date, -(y.months || 12))), b = pc(y.date), l = day(y.date);
-      h += '<div class="kl" data-id="' + y.id + '" data-p="' + (pkey(y.panel) || "") + '"><div class="pn">' + esc(y.panel || "?") + '<big>' + (l < 0 ? "✕" : l) + '</big><small>' + (l < 0 ? "mbaroi" : l === 0 ? "SOT" : "ditë") + '</small></div><div class="kr"><div class="kb"><i style="left:' + a + '%;width:' + Math.max(2, b - a) + '%"></i><u style="left:' + pc(td) + '%"></u></div><div class="ks"><span>fillon <b>' + (y.start ? fmt(y.start) : "—") + '</b></span><span>mbaron <b>' + fmt(y.date) + '</b></span></div></div></div>';
+      const a = pc(dispStart(y) || addMonths(y.date, -(y.months || 12))), b = pc(y.date), l = day(y.date);
+      h += '<div class="kl" data-id="' + y.id + '" data-p="' + (pkey(y.panel) || "") + '"><div class="pn">' + esc(y.panel || "?") + '<big>' + (l < 0 ? "✕" : l) + '</big><small>' + (l < 0 ? "mbaroi" : l === 0 ? "SOT" : "ditë") + '</small></div><div class="kr"><div class="kb"><i style="left:' + a + '%;width:' + Math.max(2, b - a) + '%"></i><u style="left:' + pc(td) + '%"></u></div><div class="ks"><span>fillon <b>' + (dispStart(y) ? fmt(dispStart(y)) : "—") + '</b></span><span>mbaron <b>' + fmt(y.date) + '</b></span></div></div></div>';
     });
     el.innerHTML = h;
     el.querySelectorAll(".kpb").forEach(b => b.onclick = e => { e.stopPropagation(); const it = items.find(x => String(x.id) === b.dataset.id); if (it && b.dataset.k !== c.pk) setClientPrim(it, b.dataset.k); });
     el.querySelectorAll(".kpr0").forEach(b => b.onclick = e => { e.stopPropagation(); const it = items.find(x => String(x.id) === b.dataset.id); if (it) resetClientPrim(it); });
+    el.querySelectorAll(".kgo").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); const it = items.find(x => String(x.id) === a.dataset.id); if (it) { openId = it.id; editing = false; location.hash = "#lista"; render(); window.scrollTo(0, 0); } });
     el.querySelector(".kdel").onclick = e => { e.stopPropagation(); delClient(c.name, c.lanes); };
     el.querySelectorAll(".kl").forEach(r => r.onclick = () => { openId = +r.dataset.id || r.dataset.id; const it = items.find(x => String(x.id) === r.dataset.id); if (it) openId = it.id; location.hash = "#lista"; render(); });
     box.appendChild(el);
@@ -1792,7 +1794,7 @@ function refreshHead(el, it) {
   el.classList.toggle("unpaid", !!it.unpaid); el.classList.toggle("falas", !!it.falas); el.classList.toggle("isnew", isNew(it));
   el.querySelector(".sub").textContent = [it.username ? "@" + it.username : "", it.gt ? "→ " + it.gt : "", apps(it), macs(it)].filter(Boolean).join(" · ");
   el.querySelector(".lnk").textContent = linked(it).map(o => "🔗 " + (o.panel || "?") + (o.free ? " (i lirë)" : "") + ": " + daysTxt(o) + " (" + fmt(o.date) + ")").join("  ·  ");
-  el.querySelector(".c-start").textContent = it.start ? fmt(it.start) : "—";
+  el.querySelector(".c-start").textContent = dispStart(it) ? fmt(dispStart(it)) : "—";
   el.querySelector(".c-date").textContent = it.unl ? "pa limit" : fmt(it.date) + (it.time ? " " + it.time : "");
   { const cp = el.querySelector(".c-panel"); cp.textContent = ""; const sv2 = srvChips(it);
     sv2.chips.forEach(c => { const b = document.createElement("span"); b.className = "srv " + c.cls; b.textContent = c.t; b.title = c.tip; cp.appendChild(b); });
@@ -1851,7 +1853,7 @@ function goSub(x) { const h = document.querySelector(".hov"); if (h) h.remove();
 function histLines(it) {
   const ev = [], pn = x => x.panel || "?", g = [it, ...linked(it)];
   const add = (d, t, k, sk, go) => ev.push({d, t, k: k || "", sk: sk || d || "9", go: go || null});
-  g.forEach(x => add(x.start, pn(x) + " filloi"));
+  g.forEach(x => add(x.start, pn(x) + " filloi" + (isRecv(x) && x.own[0] && x.own[0].n ? " te «" + x.own[0].n + "»" : "")));
   if (it.bs && !g.some(x => x.start === it.bs)) add(it.bs, "Lion filloi");
   (it.own || []).forEach((o, i, a) => add(o.to, "iu dha «" + (it.client || it.name) + "» (nga «" + o.n + "») ↗", "give", "", i === a.length - 1 ? givenTarget(it) : null));
   (it.transfers || []).forEach(o => add(o.date, "«" + o.from + "» → «" + o.to + "»" + (o.deficit ? " · " + o.deficit + " ditë mangut" : ""), "give"));
@@ -2028,6 +2030,8 @@ function primSecBox(it, g) {
 function isRecv(x) { return !!(x.own && x.own.length); }
 function recvStart(x) { const z = isRecv(x) ? x.own[x.own.length - 1] : null; return z && z.to ? z.to : (x.start || ""); }
 function recvEnd(x) { const st = recvStart(x); return st ? addMonths(st, x.months > 0 ? x.months : 12) : ""; }
+/* data e fillimit që shfaqet: për abonimin e marrë = dita që e mori; ndryshe fillimi i tij */
+function dispStart(x) { return isRecv(x) && recvStart(x) ? recvStart(x) : (x.start || ""); }
 function transferInfo(it) {
   const out = [];
   if (it.own && it.own.length) {
@@ -2044,8 +2048,8 @@ function transferInfo(it) {
 function clientNotes(g, withTransfer) {
   const out = [], lm = g.filter(x => LM(x));
   if (withTransfer) g.forEach(x => {
-    if (x.own && x.own.length) out.push({t: (x.panel || "?") + ": ky ishte abonimi i «" + x.own[x.own.length - 1].n + "»", c: ""});
-    else if (x.gt) out.push({t: (x.panel || "?") + ": " + (pkey(x.panel) !== "lion" ? "Lion i këtij klienti" : "ky abonim") + " iu dha «" + x.gt + "»", c: ""});
+    if (x.own && x.own.length) { const ow = x.own[x.own.length - 1].n; out.push({t: (x.panel || "?") + ": ky ishte abonimi i «" + ow + "»", c: "", pre: (x.panel || "?") + ": ky ishte abonimi i «", who: ow, post: "»", go: givenTarget(x) || items.find(o => o !== x && nz(o.client) === nz(ow)) || null}); }
+    else if (x.gt) out.push({t: (x.panel || "?") + ": " + (pkey(x.panel) !== "lion" ? "Lion i këtij klienti" : "ky abonim") + " iu dha «" + x.gt + "»", c: "", pre: (x.panel || "?") + ": " + (pkey(x.panel) !== "lion" ? "Lion i këtij klienti" : "ky abonim") + " iu dha «", who: x.gt, post: "»", go: givenTarget(x) || items.find(o => o !== x && (nz(o.name) === nz(x.gt) || nz(o.client) === nz(x.gt))) || null});
   });
   const live = lm.filter(x => !x.unl && !state(x).over);
   const nm = x => x.panel + (live.filter(y => pkey(y.panel) === pkey(x.panel)).length > 1 ? " (" + fmt(x.date) + ")" : "");
@@ -2664,14 +2668,14 @@ function buildEditor(it, box) {
   mk("Paneli", sel(allPanels().map(x => [x, x]), it.panel || "", v => { it.panel = v; addPanel(v); refreshPanels(); }));
   dateI = mk("Skadon më", inp("date", it.date, v => { if (v) it.date = v; else dateI.value = it.date; }));
   mk("Ora kur skadon", inp("time", it.time, v => { it.time = v || cfg.time; }));
-  startI = mk("Filloi më", inp("date", it.start, v => { it.start = v; recalc(); }));
+  startI = mk("Filloi më", inp("date", dispStart(it), v => { if (isRecv(it)) { const z = it.own[it.own.length - 1]; if (v) z.to = v; else startI.value = dispStart(it); } else { it.start = v; recalc(); } }));   /* i marrë: «Filloi më» = dita që e mori (own.to); it.start (pronari i parë) nuk preket */
   /* abonim ekzistues pa fillim: fillimi = skadimi minus kohëzgjatja (skadimi nuk ndryshon, pa pyetje e pa kujtesë) */
   { const fb = document.createElement("div"); fb.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
     [[1, "1 muaj"], [3, "3 muaj"], [6, "6 muaj"], [12, "1 vit"]].forEach(([m, l]) => {
       const x = document.createElement("button"); x.type = "button"; x.className = "ghost"; x.style.cssText = "min-height:0;padding:6px 10px;font-size:14px"; x.textContent = l;
       x.onclick = () => { if (!it.date) return; it.months = m; it.start = addMonths(it.date, -m); startI.value = it.start; save(); sv(KEY, items); render(); };
       fb.appendChild(x); });
-    const w = document.createElement("div"); w.className = "f wide"; const sp = document.createElement("span"); sp.textContent = "Vendos datën e fillimit nga skadimi (skadimi minus…)"; w.append(sp, fb); g.appendChild(w); }
+    const w = document.createElement("div"); w.className = "f wide"; const sp = document.createElement("span"); sp.textContent = "Vendos datën e fillimit nga skadimi (skadimi minus…)"; w.append(sp, fb); if (isRecv(it)) w.style.display = "none"; g.appendChild(w); }
   const mopts = MONTHS.some(x => x[0] === it.months) ? MONTHS : [...MONTHS, [it.months, it.months + " muaj"]];
   monI = mk("Sa kohë", sel(mopts, it.months || 0, v => { if (+v > 0) setDur(+v, "m"); else it.months = 0; }));
   segify(monI);
