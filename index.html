@@ -1541,6 +1541,14 @@ $("kq").addEventListener("input", renderKl); $("kf").addEventListener("change", 
 /* ---------- TABELA: dopio abonime & kalime ---------- */
 let dpF = "all";
 const lastOwner = x => x.own && x.own.length ? x.own[x.own.length - 1] : null;
+/* Lion-i që i dha Mega-s: sipas fillimit (bs). Nëse disa Lion kanë të njëjtën datë, zgjidh atë që emri i vjetër i panelit (pnm/pnt/shënimi) përputhet me Mega-n; përndryshe NUK hamendëson. */
+function lionOfMega(x) {
+  const c = items.filter(y => y !== x && pkey(y.panel) === "lion" && y.start === x.bs);
+  if (c.length <= 1) return c[0] || null;
+  const ns = [x.name, x.client, x.pnm].map(nz).filter(Boolean);
+  const hit = c.filter(y => [y.pnm, y.pnt, y.note].map(nz).some(p => p && ns.some(n => p.includes(n) || n.includes(p))));
+  return hit.length === 1 ? hit[0] : null;
+}
 function dopioRows() {
   const rows = [], used = new Set(), m = {};
   items.forEach(x => { if (!LM(x)) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
@@ -1557,7 +1565,7 @@ function dopioRows() {
     if (!primGate(grpOf(x))) { used.add(x); return; }
     if (lastOwner(x)) { used.add(x); const full = recvEnd(x); rows.push({kind: "marre", name: x.client || x.name, P: x, S: null, d: full ? dBetween(full, x.date) : null, full}); return; }
     if (x.bs && LM(x) && pkey(x.panel) !== "lion") {
-      const end = addMonths(x.bs, planM(x)), giver = items.find(y => y !== x && pkey(y.panel) === "lion" && y.start === x.bs);
+      const end = addMonths(x.bs, planM(x)), giver = lionOfMega(x);
       used.add(x); rows.push({kind: "dhene", name: x.client || x.name, P: null, S: x, d: dBetween(end, x.date), end, bs: x.bs, who: x.gt || (giver ? (giver.client || giver.name) : "")});
     }
   });
@@ -2521,7 +2529,7 @@ function histDetail(it) {
     g.filter(y => pkey(y.panel) !== pk && !(it.bs && y === it && !linked(it).length && false)).forEach(y => { if (y.panel === base.panel) return; const m = Math.round((parse(end) - parse(y.date > td ? y.date : td)) / 864e5); add((y.panel || "?") + " " + (m > 0 ? "mungojnë" : "viti i plotë"), m > 0 ? m + " ditë (" + mdBetween(y.date > td ? y.date : td, end) + ") për ta plotësuar vitin" : "ka arritur fundin e vitit", m > 0 ? "var(--red)" : "var(--green)"); });
   }
   if (it.bs && !linked(it).length) {
-    const gv = items.find(x => x !== it && pkey(x.panel) === "lion" && x.start === it.bs);
+    const gv = lionOfMega(it);
     add("Lion i këtij abonimi", "filloi " + fmt(it.bs) + " · iu dha: " + (it.gt || (gv ? gv.name : "diku (s'është regjistruar)")));
   }
   items.filter(o => o !== it && o.bs && it.start && o.bs === it.start && pkey(o.panel) !== "lion").forEach(o => {
