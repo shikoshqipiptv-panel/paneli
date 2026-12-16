@@ -868,6 +868,9 @@ body .item[data-p]{border-left:1px solid var(--line)!important;box-shadow:0 1px 
 .hr{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .hr span:first-child{color:var(--muted);font-weight:600}.hr.give span:last-child{font-weight:700;color:var(--accent)}.hr.end span:last-child{font-weight:600}
 .hsum{margin-top:10px;padding:12px 14px;border-radius:12px;font-weight:800;font-size:16px;background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.lnotes{display:grid;gap:3px;font-size:14px;font-weight:700;padding:0 2px 2px}.lnotes .bad{color:var(--red)}.lnotes .ok{color:var(--green)}
+body .item .head .pay{margin-left:8px}
+.lk{color:var(--accent);text-decoration:underline;cursor:pointer;font-weight:800;padding:2px 0}
 </style>
 </head>
 <body>
@@ -1623,6 +1626,15 @@ function renderLanes(el, it) {
   const alive = L.filter(x => !x.unl && !state(x).over), ref = alive[0];
   const cell = (l, v, m) => v ? "<div><small>" + l + "</small><b" + (m ? ' class="mono"' : "") + ">" + esc(v) + "</b></div>" : "";
   box.textContent = "";
+  const nts = [], pn0 = it.panel || "?";
+  if (it.bs && it.gt && pkey(it.panel) !== "lion") {
+    const full = addMonths(it.bs, planM(it)), m = dBetween(it.date, full);
+    nts.push([pn0 + " primar: Lion i këtij klienti iu dha «", "", it.gt, "»"]);
+    nts.push([pn0 + ": " + (m > 0 ? "mungojnë " + m + " ditë për vitin e plotë (deri më " + fmt(full) + ")" : "viti është i plotë" + (m < 0 ? " (+" + (-m) + " ditë)" : "")), m > 0 ? "bad" : "ok"]);
+  } else if (it.own && it.own.length) { const z = it.own[it.own.length - 1]; nts.push([pn0 + ": ky abonim ishte i «", "", z.n, "» deri më " + fmt(z.to)]); }
+  if (nts.length) { const nb = document.createElement("div"); nb.className = "lnotes"; const tg = givenTarget(it);
+    nts.forEach(n => { const d = document.createElement("div"); d.className = n[1]; d.append(n[0]); if (n[2]) { const a = document.createElement("span"); a.textContent = n[2]; if (tg) { a.className = "lk"; a.onclick = e => { e.stopPropagation(); goSub(tg); }; } d.append(a, n[3] || ""); } nb.appendChild(d); });
+    box.appendChild(nb); }
   L.forEach(x => {
     const s = state(x), lane = document.createElement("div"); lane.className = "lane" + (s.over ? " off" : "");
     if (pkey(x.panel)) lane.dataset.p = pkey(x.panel);
@@ -1646,6 +1658,7 @@ function refreshHead(el, it) {
   if (it.unpaid) { const pb = document.createElement("span"); pb.className = "pay"; pb.textContent = "PA PAGUAR"; nmEl.appendChild(pb); }
   if (it.falas) { const fb = document.createElement("span"); fb.className = "pay fal"; fb.textContent = "FALAS"; nmEl.appendChild(fb); }
   if (isNew(it)) { const nb = document.createElement("span"); nb.className = "pay nw"; nb.textContent = "NEW"; nmEl.appendChild(nb); }
+  if (it.gt && it.bs && pkey(it.panel) !== "lion") { const gb = document.createElement("span"); gb.className = "pay"; gb.style.setProperty("--c", "var(--accent)"); gb.textContent = (it.panel || "?") + " → " + it.gt; gb.title = "Hap abonimin e «" + it.gt + "»"; gb.style.cursor = "pointer"; gb.onclick = e => { e.stopPropagation(); const x = givenTarget(it); if (x) goSub(x); }; nmEl.appendChild(gb); }
   if (it.own && it.own.length) { const z = it.own[it.own.length - 1]; if (z && z.n) { const tb = document.createElement("span"); tb.className = "pay"; tb.style.setProperty("--c", "var(--accent)"); tb.textContent = "↩ " + z.n; tb.title = "Ky ishte abonimi i " + z.n; nmEl.appendChild(tb); } }
   { const cn = el.querySelector(".c-name"); let cl = cn.querySelector(".cli");
     if (!cl) { cl = document.createElement("div"); cl.className = "cli"; cn.appendChild(cl); }
@@ -1705,15 +1718,25 @@ function macFmt(el) {
 }
 ["mc", "mc2"].forEach(i => $(i).addEventListener("input", e => { if (e.inputType && e.inputType.startsWith("delete")) return; macFmt(e.target); }));
 const rowEls = new Map();
+/* ---- kalim i shpejtë te abonimi i palës tjetër (marrësi ose dhënësi) ---- */
+function givenTarget(it) {
+  if (it.bs && it.gt && pkey(it.panel) !== "lion") {
+    const cs = items.filter(y => y !== it && pkey(y.panel) === "lion" && y.start === it.bs);
+    return cs.find(y => (y.own || []).some(o => nz(o.n) === nz(it.name))) || cs.find(y => nz(y.name) === nz(it.gt) || nz(y.client) === nz(it.gt)) || cs.find(y => y.own && y.own.length) || cs[0] || items.find(y => y !== it && (nz(y.name) === nz(it.gt) || nz(y.client) === nz(it.gt))) || null;
+  }
+  if (it.own && it.own.length) { const z = it.own[it.own.length - 1]; return items.find(o => o !== it && o.bs && o.bs === it.start && nz(o.name) === nz(z.n)) || items.find(o => o !== it && nz(o.name) === nz(z.n)) || null; }
+  return null;
+}
+function goSub(x) { const h = document.querySelector(".hov"); if (h) h.remove(); openId = x.id; editing = false; render(); window.scrollTo(0, 0); }
 /* ---- Historia e shkurtër e një abonimi (dritare e veçantë): data · çfarë ndodhi ---- */
 function histLines(it) {
   const ev = [], pn = x => x.panel || "?", g = [it, ...linked(it)];
-  const add = (d, t, k, sk) => ev.push({d, t, k: k || "", sk: sk || d || "9"});
+  const add = (d, t, k, sk, go) => ev.push({d, t, k: k || "", sk: sk || d || "9", go: go || null});
   g.forEach(x => add(x.start, pn(x) + " filloi"));
   if (it.bs && !g.some(x => x.start === it.bs)) add(it.bs, "Lion filloi");
-  (it.own || []).forEach(o => add(o.to, "iu dha «" + (it.client || it.name) + "» (nga «" + o.n + "»)", "give"));
+  (it.own || []).forEach((o, i, a) => add(o.to, "iu dha «" + (it.client || it.name) + "» (nga «" + o.n + "») ↗", "give", "", i === a.length - 1 ? givenTarget(it) : null));
   (it.transfers || []).forEach(o => add(o.date, "«" + o.from + "» → «" + o.to + "»" + (o.deficit ? " · " + o.deficit + " ditë mangut" : ""), "give"));
-  if (it.bs && it.gt) { const cs = items.filter(y => y !== it && pkey(y.panel) === "lion" && y.start === it.bs), gv = cs.find(y => (y.own || []).some(o => nz(o.n) === nz(it.name))) || cs.find(y => nz(y.name) === nz(it.gt) || nz(y.client) === nz(it.gt)) || cs.find(y => y.own && y.own.length) || cs[0], lo = gv && gv.own && gv.own.length ? gv.own[gv.own.length - 1] : null; add(lo ? lo.to : "", "Lion iu dha «" + it.gt + "»", "give", lo && lo.to ? lo.to : it.bs + "~"); }
+  if (it.bs && it.gt) { const cs = items.filter(y => y !== it && pkey(y.panel) === "lion" && y.start === it.bs), gv = cs.find(y => (y.own || []).some(o => nz(o.n) === nz(it.name))) || cs.find(y => nz(y.name) === nz(it.gt) || nz(y.client) === nz(it.gt)) || cs.find(y => y.own && y.own.length) || cs[0], lo = gv && gv.own && gv.own.length ? gv.own[gv.own.length - 1] : null; add(lo ? lo.to : "", "Lion iu dha «" + it.gt + "» ↗", "give", lo && lo.to ? lo.to : it.bs + "~", givenTarget(it)); }
   g.forEach(x => add(x.date, pn(x) + " skadon (" + daysTxt(x) + ")", "end"));
   ev.sort((a, b) => a.sk.localeCompare(b.sk));
   const L = g.find(x => pkey(x.panel) === "lion" && x.start) || (it.bs ? {start: it.bs} : null);
@@ -1727,7 +1750,8 @@ function histLines(it) {
 function showHist(it) {
   const {ev, sum} = histLines(it), ov = document.createElement("div"); ov.className = "hov";
   ov.innerHTML = '<div class="hbx"><div class="hhd"><div><div class="yc-t">Historia e abonimit</div><b>' + esc(it.name || "") + " · " + esc(it.panel || "?") + '</b></div><button type="button" class="ghost hx">✕</button></div>' +
-    ev.map(l => '<div class="hr ' + l.k + '"><span>' + (l.d ? fmt(l.d) : "—") + "</span><span>" + esc(l.t) + "</span></div>").join("") + (sum ? '<div class="hsum">' + esc(sum) + "</div>" : "") + "</div>";
+    ev.map((l, i) => '<div class="hr ' + l.k + '"><span>' + (l.d ? fmt(l.d) : "—") + "</span><span" + (l.go ? ' class="lk" data-go="' + i + '"' : "") + ">" + esc(l.t) + "</span></div>").join("") + (sum ? '<div class="hsum">' + esc(sum) + "</div>" : "") + "</div>";
+  ov.querySelectorAll(".lk").forEach(a => { a.onclick = e => { e.stopPropagation(); goSub(ev[+a.dataset.go].go); }; });
   ov.onclick = e => { if (e.target === ov || e.target.closest(".hx")) ov.remove(); };
   document.body.appendChild(ov);
 }
