@@ -360,6 +360,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--soft-line);
 .hbar button{min-height:44px;padding:6px 14px}
 .hbar [hidden]{display:none}
 .hsel{cursor:pointer}
+.hnum{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.hbar .hnum input,.hbar .hnum select{width:auto;flex:1 1 110px;min-height:44px;margin:0}
 .hrow input[type=checkbox],.hday input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0}
 .hday.hsel{display:flex;gap:12px;align-items:center}
 .htm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:42px}
@@ -1064,7 +1066,8 @@ body .item .head .pay{margin-left:8px}
 <section id="v-historiku" class="view">
   <h1>Historiku i modifikimeve</h1>
   <div class="tools" style="grid-template-columns:1fr auto"><input id="hq" placeholder="Kërko emër ose ndryshim" autocapitalize="none"><button class="del" id="hclr" type="button">Pastro</button></div>
-  <div class="hbar"><button class="ghost" id="hsel" type="button">☑ Zgjidh</button><button class="ghost" id="hall" type="button" hidden></button><button class="del" id="hdel" type="button" hidden></button></div>
+  <div class="hbar"><button class="ghost" id="hsel" type="button">☑ Zgjidh</button><button class="ghost" id="hall" type="button" hidden></button><button class="del" id="hdel" type="button" hidden></button>
+    <div class="hnum" id="hnum" hidden><button class="ghost" type="button" data-n="10">10</button><button class="ghost" type="button" data-n="20">20</button><button class="ghost" type="button" data-n="30">30</button><button class="ghost" type="button" data-n="40">40</button><button class="ghost" type="button" data-n="50">50</button><input id="hn" type="number" min="1" inputmode="numeric" placeholder="Sa rreshta?" aria-label="Sa rreshta të zgjidhen"><select id="hord" aria-label="Nga cili fund"><option value="new">më të rejat</option><option value="old">më të vjetrat</option></select></div></div>
   <div id="hlist" class="list"></div>
 </section>
 
@@ -1381,6 +1384,11 @@ function hKey(e) { const s = [e.t, e.i || "", e.n, e.a].join("|"); let x = 5381;
 function hBox(on, label) { const c = document.createElement("input"); c.type = "checkbox"; c.checked = on; c.setAttribute("aria-label", label); return c; }
 function hBar(h) {
   const all = h.length > 0 && h.every(e => hPick.has(hKey(e)));
+  $("hnum").hidden = !hMode;
+  const pick = n => { hPick.clear(); if (n > 0) ($("hord").value === "old" ? h.slice(-n) : h.slice(0, n)).forEach(e => hPick.add(hKey(e))); renderHist(); };
+  $("hnum").querySelectorAll("button").forEach(b => { b.onclick = () => { $("hn").value = b.dataset.n; pick(+b.dataset.n); }; });
+  $("hn").oninput = () => pick(Math.floor(+$("hn").value));
+  $("hord").onchange = () => pick(Math.floor(+$("hn").value) || hPick.size);
   $("hsel").textContent = hMode ? "✕ Anulo" : "☑ Zgjidh";
   $("hall").hidden = $("hdel").hidden = !hMode;
   $("hall").textContent = all ? "Hiq zgjedhjen" : "Zgjidh të gjitha (" + h.length + ")";
@@ -1389,7 +1397,7 @@ function hBar(h) {
   $("hdel").disabled = !hPick.size;
   $("hall").onclick = () => { h.forEach(e => all ? hPick.delete(hKey(e)) : hPick.add(hKey(e))); renderHist(); };
 }
-$("hsel").onclick = () => { hMode = !hMode; hPick.clear(); renderHist(); };
+$("hsel").onclick = () => { hMode = !hMode; hPick.clear(); $("hn").value = ""; renderHist(); };
 $("hdel").onclick = () => {
   const n = hPick.size;
   if (!n || !confirm("Të fshihen " + n + " rreshta nga historiku?\n\nAbonimet nuk preken. Ky veprim nuk kthehet.")) return;
