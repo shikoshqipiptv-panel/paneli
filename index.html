@@ -1269,6 +1269,41 @@ let items = ld(KEY, []);
 const HK = "hist-v1", HF = {name: "Emri", client: "Klienti", username: "Username", panel: "Paneli", start: "Fillimi", date: "Skadimi", time: "Ora", months: "Muaj", free: "I lirë", unpaid: "Pa paguar", falas: "Falas", app: "Aplikacioni", mac: "MAC", app2: "Aplikacioni 2", mac2: "MAC 2", note: "Shënim", tp: "Kujtesa deri", bs: "Lion filloi", gt: "Ia dhashë kujt", pr: "Serveri primar"};
 const hsnapOf = a => { const m = {}; (a || []).forEach(x => { if (!x) return; const o = {}; Object.keys(HF).forEach(k => { o[k] = x[k] == null || x[k] === false || x[k] === 0 ? "" : String(x[k]); }); m[x.id] = o; }); return m; };
 let hsnap = hsnapOf(items);
+const hcopy = a => Object.fromEntries((a || []).filter(Boolean).map(x => [String(x.id), JSON.parse(JSON.stringify(x))]));
+let hfull = hcopy(items);
+/* ruan për çdo ndryshim vlerat e vjetra (o) dhe të reja (w), që të mund të kthehet nga Historiku */
+function hAttach(out, t) {
+  const now = hcopy(items), J = JSON.stringify;
+  new Set([...Object.keys(hfull), ...Object.keys(now)]).forEach(id => {
+    const a = hfull[id], b = now[id];
+    let o = null, w = null;
+    if (a && b) {
+      o = {}; w = {};
+      new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => { if (J(a[k]) !== J(b[k])) { o[k] = a[k] === undefined ? null : a[k]; w[k] = b[k] === undefined ? null : b[k]; } });
+      if (!Object.keys(w).length) return;
+    } else if (a) o = a; else w = b;
+    let e = out.find(x => String(x.i) === id) || (!b && out.find(x => !x.i && x.n === a.name && x.p === a.panel));
+    if (!e) { e = {t, n: (b || a).name, p: (b || a).panel, a: "Ndryshim i lidhur"}; out.push(e); }
+    e.i = id; e.o = o; e.w = w;
+  });
+  hfull = now;
+}
+function hRevert(t) {
+  const g = ld(HK, []).filter(e => e.t === t && e.i);
+  if (!g.length) return;
+  const J = JSON.stringify, find = id => items.find(x => String(x.id) === String(id));
+  const clash = g.some(e => { const x = find(e.i); if (!e.w) return !!x; if (!x) return true; return Object.keys(e.w).some(k => J(x[k] === undefined ? null : x[k]) !== J(e.w[k])); });
+  const msg = "Të kthehet ky veprim?\n\n" + g.map(e => e.n + " · " + (e.p || "") + ": " + e.a).slice(0, 8).join("\n") + (g.length > 8 ? "\n… (" + g.length + " abonime)" : "") +
+    (clash ? "\n\n⚠️ KUJDES: këto të dhëna janë ndryshuar përsëri më vonë. Kthimi e prish ndryshimin më të ri." : "");
+  if (!confirm(msg)) return;
+  g.forEach(e => {
+    const x = find(e.i);
+    if (!e.o) items = items.filter(y => y !== x);
+    else if (!e.w) { if (!x) { const c = JSON.parse(J(e.o)); items.push(c); delGone(c); } }
+    else if (x) Object.keys(e.o).forEach(k => { if (e.o[k] === null) delete x[k]; else x[k] = e.o[k]; });
+  });
+  openId = null; editing = false; sv(KEY, items); refreshPanels(); render(); renderHist();
+}
 function hv(k, v) { if (!v) return "—"; if (["start", "date", "tp", "bs"].includes(k)) return fmt(v); if (["free", "unpaid", "falas"].includes(k)) return "Po"; return v; }
 /* ---- PLUS / MINUS: diferenca në ditë mes panelit kryesor dhe tjetrit, për çdo klient (llogaritet gjithmonë nga datat) ---- */
 function pmList() {
@@ -1327,6 +1362,7 @@ function histLog() {
     }
     for (const id in hsnap) if (!now[id]) out.push({t, n: hsnap[id].name, p: hsnap[id].panel, a: "🗑 U fshi · skadonte më " + hv("date", hsnap[id].date)});
     pmLog(out, t);
+    hAttach(out, t);
     hsnap = now;
     if (out.length) localStorage.setItem(HK, JSON.stringify(ld(HK, []).concat(out).slice(-800)));
   } catch (e) {}
@@ -1344,6 +1380,7 @@ function renderHist() {
     const tm = document.createElement("span"); tm.className = "htm"; tm.textContent = p2(dt.getHours()) + ":" + p2(dt.getMinutes());
     const b = document.createElement("div"), nm = document.createElement("b"), ac = document.createElement("div");
     nm.textContent = e.n + (e.p ? " · " + e.p : ""); ac.className = "meta"; ac.textContent = e.a; b.append(nm, ac); r.append(tm, b); box.appendChild(r);
+    if (e.i && (e.o || e.w)) { const u = document.createElement("button"); u.type = "button"; u.className = "ghost"; u.textContent = "↩ Kthe këtë"; u.style.cssText = "margin-left:auto;min-height:36px;padding:4px 10px"; u.onclick = () => hRevert(e.t); r.appendChild(u); }
   });
 }
 $("hq").addEventListener("input", renderHist);
