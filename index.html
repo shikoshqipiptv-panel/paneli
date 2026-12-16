@@ -883,6 +883,7 @@ body .item .head .pay{margin-left:8px}
 .hlp-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--text) 3%,var(--card))}
 .hlp-box>div{margin-top:4px}
 .kd .kgo{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.kd .kgo:hover{opacity:.75}
+.dgo{color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer}.dgo:hover{opacity:.75}.dwarn{display:block;color:var(--red);font-size:11px;font-weight:600;margin-top:2px}
 </style>
 </head>
 <body>
@@ -1575,9 +1576,12 @@ function dpInfo(r) {
     pc = {panel: "Lion", pk: "lion", t: "filloi " + fmt(r.bs) + " · mbaron " + fmt(r.end)}; sc = cellOf(r.S); to = r.who || "diku (s'është regjistruar)";
     dnote = r.d < 0 ? "për të arritur " + fmt(r.end) : r.d > 0 ? "mbi mbarimin e Lion" : "";
   }
+  const byName = (n, pref) => { if (!n) return null; const c = items.filter(o => o !== r.P && o !== r.S && (nz(o.name) === nz(n) || nz(o.client) === nz(n))); return c.find(o => pkey(o.panel) === pref) || c[0] || null; };
+  const toName = r.kind === "dhene" ? (r.who || "") : to, frName = fr ? fr.n : "";
+  const toItem = byName(toName, "lion"), frItem = byName(frName, "lion");
   const dTxt = r.d == null ? "—" : r.d < 0 ? "− " + (-r.d) + " ditë mangut" : r.d > 0 ? "+ " + r.d + " ditë tepër" : "✓ në rregull";
   const frTxt = fr ? "← " + fr.n + (fr.to ? " (" + fmt(fr.to) + ")" : "") : "", toTxt = to ? "→ " + to : "";
-  return {pc, sc, dnote, dTxt, frTxt, toTxt, tag: r.kind === "dopio" ? "Dopio" : r.kind === "marre" ? "Marrë nga dikush" : "Lion iu dha dikujt"};
+  return {pc, sc, dnote, dTxt, frTxt, toTxt, toName, frName, toItem, frItem, frDate: fr && fr.to ? " (" + fmt(fr.to) + ")" : "", tag: r.kind === "dopio" ? "Dopio" : r.kind === "marre" ? "Marrë nga dikush" : "Lion iu dha dikujt"};
 }
 function dpLine(r) {
   const i = dpInfo(r);
@@ -1586,6 +1590,8 @@ function dpLine(r) {
 let dpCur = "";
 /* Dopio: vetëm kur të dy abonimet janë aktive; nëse njëri ka skaduar, klienti mbetet me 1 dhe nuk del këtu */
 const dpDone = r => { const a = [r.P, r.S].filter(Boolean), ov = x => !x.unl && state(x).over; return r.kind === "dopio" ? a.some(ov) : a.every(ov); };
+const dpLnk = (n, it) => it ? '<a href="#lista" class="dgo" data-id="' + esc(it.id) + '" title="Hap abonimin e «' + esc(n) + '»">' + esc(n) + '</a>' : esc(n);
+const dpWarn = () => '<span class="dwarn">⚠ s\'ka abonim të regjistruar me këtë emër</span>';
 function renderDopio() {
   const body = $("dpbody"); if (!body) return;
   const q = ($("dpq").value || "").trim().toLowerCase(), so = $("dps").value;
@@ -1610,7 +1616,8 @@ function renderDopio() {
       '<td data-l="Primar">' + (i.pc ? pill(i.pc) : "—") + '</td>' +
       '<td data-l="Sekondar">' + (i.sc ? pill(i.sc) : "—") + '</td>' +
       '<td data-l="Diferenca"><span class="ddf ' + cls + '">' + esc(i.dTxt) + '</span>' + (i.dnote ? '<span class="dsm">' + esc(i.dnote) + '</span>' : '') + '</td>' +
-      '<td data-l="Marrë nga / Ia dhashë">' + (i.frTxt ? '<b>' + esc(i.frTxt) + '</b>' : '') + (i.toTxt ? '<span class="dsm" style="margin-top:' + (i.frTxt ? 4 : 0) + 'px">' + esc(i.toTxt) + '</span>' : (i.frTxt ? '' : '—')) + '</td>';
+      '<td data-l="Marrë nga / Ia dhashë">' + (i.frName ? '<b>← ' + dpLnk(i.frName, i.frItem) + esc(i.frDate) + '</b>' + (i.frItem ? '' : dpWarn()) : '') + (i.toTxt ? '<span class="dsm" style="margin-top:' + (i.frName ? 4 : 0) + 'px">→ ' + (i.toName ? dpLnk(i.toName, i.toItem) : esc(i.toTxt.replace(/^→ /, ""))) + '</span>' + (i.toName && !i.toItem ? dpWarn() : '') : (i.frName ? '' : '—')) + '</td>';
+    tr.querySelectorAll(".dgo").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); const it = items.find(x => String(x.id) === a.dataset.id); if (it) { openId = it.id; editing = false; location.hash = "#lista"; render(); window.scrollTo(0, 0); } });
     tr.onclick = () => { const t = r.P || r.S; openId = t.id; editing = false; render(); if (location.hash !== "#lista") location.hash = "#lista"; window.scrollTo(0, 0); };
     body.appendChild(tr);
   });
