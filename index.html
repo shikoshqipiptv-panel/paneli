@@ -715,7 +715,7 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
   color:color-mix(in srgb,var(--pc,var(--accent)) 78%,var(--text));border-right:3px solid color-mix(in srgb,var(--pc,var(--accent)) 45%,transparent)}
 #v-klientet .kc .kl .pn big{font-weight:700}
 #v-klientet .kc .kb{background:color-mix(in srgb,var(--text) 8%,transparent);height:10px}
-#v-klientet .kc .kb i{background:color-mix(in srgb,var(--pc,var(--accent)) 55%,transparent)}
+#v-klientet .kc .kb i{background:color-mix(in srgb,var(--pc,var(--accent)) 90%,transparent)}
 #v-klientet .kc .kb u{background:color-mix(in srgb,var(--text) 55%,transparent);width:2px}
 #v-klientet .kc .ktrans{background:color-mix(in srgb,var(--card) 30%,transparent);border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent)}
 #v-klientet .kc .ktrans button{background:color-mix(in srgb,var(--card) 50%,transparent);border-color:color-mix(in srgb,var(--text) 12%,transparent)}
@@ -1682,7 +1682,10 @@ function renderKl() {
     ".kl{display:grid;grid-template-columns:92px 1fr;gap:0;cursor:pointer;border-top:1px solid var(--line)}.kl:nth-child(even){background:color-mix(in srgb,var(--text) 3%,var(--card))}" +
     ".kl .pn{background:var(--pc,var(--accent));color:#fff;padding:10px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.kl .pn big{font-size:26px;line-height:1;letter-spacing:0;font-weight:800}.kl .pn small{font-size:11px;font-weight:600;text-transform:none;opacity:.9}" +
     ".kr{padding:10px 12px;display:flex;flex-direction:column;gap:7px;justify-content:center}.kb{position:relative;height:14px;border-radius:8px;background:var(--line)}.kb i{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--pc,var(--accent))}.kb u{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--text)}" +
-    ".ks{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.ks b{color:var(--text)}";
+    ".ks{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.ks b{color:var(--text)}" +
+    ".kz{position:relative;height:18px;font-size:13px;color:var(--muted)}.kz span{position:absolute;top:0;white-space:nowrap}.kz b{color:var(--text)}" +
+    ".kb em{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--pc,var(--accent))}.kb s{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed var(--muted);opacity:.8}" +
+    "#v-klientet .kc .kb i{opacity:1}#v-klientet .kc .kb em{background:color-mix(in srgb,var(--pc,var(--accent)) 85%,transparent)}.kleg{padding:8px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}";
     document.head.appendChild(st); }
   const q = ($("kq").value || "").trim().toLowerCase(), f = $("kf").value, td = todayIso(), pk = primKey(), box = $("klist");
   const m = {}; items.forEach(x => { if (state(x).over) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });   // të skaduarit nuk shfaqen këtu
@@ -1704,9 +1707,11 @@ function renderKl() {
     { const lmP = [...new Set(c.lanes.filter(LM).map(y => pkey(y.panel)))];
       if (lmP.length > 1) h += '<div class="kprim"><span>⚖️ Primar:</span>' + lmP.map(k => { const y = c.lanes.find(z => pkey(z.panel) === k); return '<button type="button" class="kpb' + (k === c.pk ? " on" : "") + '" data-p="' + k + '" data-k="' + k + '" data-id="' + esc(y.id) + '">' + esc(y.panel) + (k === c.pk ? " · primar" : "") + '</button>'; }).join("") + (c.lanes.some(y => y.pr) ? '<button type="button" class="ghost kpr0" data-id="' + esc(c.lanes[0].id) + '">↺</button>' : "") + '</div>'; }
     clientNotes(c.lanes, true).forEach(z => { h += '<div class="kd" style="' + (z.c ? "color:var(" + (z.c === "ok" ? "--green" : "--red") + ")" : "") + '">' + (z.who && z.go ? esc(z.pre) + '<a href="#lista" class="kgo" data-id="' + esc(z.go.id) + '" title="Hap abonimin e «' + esc(z.who) + '»">' + esc(z.who) + '</a>' + esc(z.post) : esc(z.t)) + '</div>'; });
+    const maxL = Math.max(1, ...c.lanes.map(y => day(y.date)));
     c.lanes.forEach(y => {
-      const a = pc(dispStart(y) || addMonths(y.date, -(y.months || 12))), b = pc(y.date), l = day(y.date);
-      h += '<div class="kl" data-id="' + y.id + '" data-p="' + (pkey(y.panel) || "") + '"><div class="pn">' + esc(y.panel || "?") + '<big>' + (l < 0 ? "✕" : l) + '</big><small>' + (l < 0 ? "mbaroi" : l === 0 ? "SOT" : "ditë") + '</small></div><div class="kr"><div class="kb"><i style="left:' + a + '%;width:' + Math.max(2, b - a) + '%"></i><u style="left:' + pc(td) + '%"></u></div><div class="ks"><span>fillon <b>' + (dispStart(y) ? fmt(dispStart(y)) : "—") + '</b></span><span>mbaron <b>' + fmt(y.date) + '</b></span></div></div></div>';
+      const l = day(y.date), w = l < 0 ? 0 : Math.max(2, Math.round(l / maxL * 100));
+      const lab = 'mbaron <b>' + fmt(y.date) + '</b>';
+      h += '<div class="kl" data-id="' + y.id + '" data-p="' + (pkey(y.panel) || "") + '"><div class="pn">' + esc(y.panel || "?") + '<big>' + (l < 0 ? "✕" : l) + '</big><small>' + (l < 0 ? "mbaroi" : l === 0 ? "SOT" : "ditë") + '</small></div><div class="kr"><div class="kb"><i style="left:0;width:' + w + '%"></i></div><div class="kz"><span style="left:0">' + lab + '</span></div></div></div>';
     });
     el.innerHTML = h;
     el.querySelectorAll(".kpb").forEach(b => b.onclick = e => { e.stopPropagation(); const it = items.find(x => String(x.id) === b.dataset.id); if (it && b.dataset.k !== c.pk) setClientPrim(it, b.dataset.k); });
