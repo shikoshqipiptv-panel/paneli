@@ -3897,5 +3897,49 @@ const VAULT = "v1.1000000.Ex842wIeCEP+7wciS/PD/fqNUODD0W7YSojDrfM7CHI4hsMAaAfxMx
   });
 })();
 </script>
+<style id="polish-v16">
+/* ===== v16 · rregullime pamjeje (vetëm stil; asnjë funksion i ndryshuar) =====
+   1) kontrast më i mirë  2) shkrim jo më i vogël se 12px  3) zona prekjeje 44px në telefon
+   4) fokus i dukshëm me tastierë  5) më pak lëvizje kur e kërkon sistemi */
+:root,:root:not([data-theme="light"]){
+  --muted:#657287;      /* ishte #8794a6 → kontrast 3.1 : 1, tani 4.9 : 1 */
+  --accent:#3f6cbf;--blue:#3f6cbf;
+  --red:#b8434f;--green:#2b7d60;--amber:#98640f;
+  --soft-line:#cfdcf2;
+}
+/* shkrim i vogël që ishte 10–11px */
+.pay,.bd,.srv,.srvn,.vsrv,.dwarn,.hday,.htm,.grpline,.lhead,.meta,
+.sedit .prsec .prh,.sedit .grid.editmain .appchips button,#vsum div,#v-viti td[data-l]::before{font-size:12px}
+.srv{padding:2px 10px}
+.dwarn{font-weight:700}
+/* kujtesat/alarmi: teksti amber më i lexueshëm */
+#alertbox .ah,#alertbox .ab,#alertbox .ah button{color:#6b4408}
+#alertbox .ar{font-size:14px}
+/* statusi në rresht: pak më i fortë që të lexohet nga larg */
+.head>.c-state,body .item .c-state{font-weight:700}
+/* fokus i dukshëm */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0}
+/* telefon / prekje */
+@media (pointer:coarse),(max-width:759px){
+  button,a.btn,.chip,.seg button,.payopts button,.sbar button{min-height:44px}
+  .rdel,.kdel{min-width:44px;min-height:44px;opacity:.75;display:inline-flex;align-items:center;justify-content:center}
+  .appchips button,.kprim .kpb,.kprim .kpr0{min-height:36px}
+  /* menuja poshtë: 9 skeda nuk hynin në një ekran → etiketat priteshin («Das…», «Konfi…»).
+     Tani çdo skedë ka gjerësi të plotë dhe menuja rrëshqet horizontalisht. */
+  .top-in{justify-content:flex-start;overflow-x:auto;gap:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .top-in::-webkit-scrollbar{display:none}
+  .top a{flex:0 0 auto;min-width:66px;font-size:12px;padding:10px 6px;overflow:visible;text-overflow:clip}
+  .head .c-state{font-size:13px}
+  body .item .nm{font-size:17px}
+  .meta,.sub{font-size:13px}
+}
+/* PC: butonat e vegjël të tabelës jo më të ngushtë se 36px */
+@media (min-width:760px) and (pointer:fine){button,a.btn{min-height:36px}}
+/* lëvizje e reduktuar */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
 </body>
 </html>
