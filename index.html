@@ -1731,7 +1731,7 @@ function lionOfMega(x) {
 }
 function dopioRows() {
   const rows = [], used = new Set(), m = {};
-  items.forEach(x => { if (!LM(x) || x.falas) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });
+  items.forEach(x => { if (!LM(x) || (x.falas && !x.dual)) return; const k = ckey(x); if (k) (m[k] = m[k] || []).push(x); });   /* falas/i dhënë nuk e heq nga dopio nëse është i lidhur (dual): viti llogaritet nga Lion */
   Object.values(m).forEach(g => {
     if (!primGate(g)) { g.forEach(x => used.add(x)); return; }
     const byP = {}; g.forEach(x => { const k = pkey(x.panel); if (!byP[k] || x.date > byP[k].date) byP[k] = x; });
