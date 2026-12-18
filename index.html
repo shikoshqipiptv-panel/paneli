@@ -1023,6 +1023,14 @@ body .item .head .pay{margin-left:8px}
 .vneed{background:color-mix(in srgb,var(--u) 16%,transparent);border:1px solid color-mix(in srgb,var(--u) 35%,transparent)}
 .vbar{background:rgba(255,255,255,.7)}
 .vbar i{opacity:.75}
+/* tabela «Viti»: të mos dalë kolona e fundit jashtë ekranit në gjerësi mesatare (telefon horizontal / tablet) */
+@media (min-width:760px){
+  #v-viti table{white-space:normal}
+  #v-viti th,#v-viti td{padding:12px 9px}
+  #v-viti th{font-size:12px}
+  #v-viti .vbar{width:100%;min-width:70px}
+  #v-viti td:first-child b{overflow-wrap:anywhere}
+}
 /* telefon: 3 kartela në një rresht, çdo klient më vete */
 @media (max-width:759px){
   #v-viti.on{padding:12px 10px}
@@ -1625,19 +1633,19 @@ function renderViti() {
     let end = "";
     if (x.tp && x.tp > x.date) end = x.tp;
     else if (isRecv(x) && pkey(x.panel) === "lion") end = recvEnd(x);
-    else if (x.bs && pkey(x.panel) === "mega") end = addMonths(x.bs, planM(x));
+    else if (x.bs && pkey(x.panel) === "mega") { const g = givenTarget(x); end = g && g.date ? g.date : addMonths(x.bs, planM(x)); }   /* i dhënë: viti mbaron kur mbaron Lion-i i marrësit */
     return {x, end, need: end ? dBetween(x.date, end) : 0};
-  }).filter(r => r.need > 0 && r.x.date >= td && !r.x.falas).sort((a, b) => b.need - a.need);
-  const sum = rows.reduce((n, r) => n + r.need, 0);
-  $("vsum").innerHTML = [["#2f4b8f", rows.length, "klientë presin ditë"], ["#c23b4e", sum, "ditë gjithsej për t'u dhënë"], ["#1d7f5f", rows.length ? rows[0].need : 0, "ditë, më e madhja"]]
+  }).filter(r => r.need !== 0 && r.x.date >= td && !r.x.falas).sort((a, b) => b.need - a.need);
+  const miss = rows.filter(r => r.need > 0), sum = miss.reduce((n, r) => n + r.need, 0);
+  $("vsum").innerHTML = [["#2f4b8f", miss.length, "klientë presin ditë"], ["#c23b4e", sum, "ditë gjithsej për t'u dhënë"], ["#1d7f5f", miss.length ? miss[0].need : 0, "ditë, më e madhja"]]
     .map(([c, n, l]) => '<div style="--c:' + c + '"><b>' + n + "</b>" + l + "</div>").join("");
   $("vitiRows").innerHTML = rows.map(({x, end, need}) => {
     const mega = pkey(x.panel) === "mega", st = mega && x.bs ? x.bs : dispStart(x), left = dBetween(td, x.date);
-    const u = need >= 150 ? "#d13c50" : need >= 30 ? "#c97a0a" : "#1d8a66";  // e kuqe / portokalli / jeshile
+    const u = need < 0 ? "#2f6fd1" : need >= 150 ? "#d13c50" : need >= 30 ? "#c97a0a" : "#1d8a66";  // e kuqe / portokalli / jeshile
     const pct = Math.max(4, Math.min(100, Math.round(left / 365 * 100)));
     return '<tr style="--u:' + u + '"><td><b>' + esc(x.client || x.name) + "</b>" + (x.panel ? '<span class="vsrv' + (mega ? " mega" : "") + '">' + esc(x.panel) + "</span>" : "") +
       '</td><td data-l="E filloi">' + (st ? fmt(st) : "—") + '</td><td data-l="Skadon">' + fmt(x.date) + '</td><td data-l="Viti mbaron">' + fmt(end) +
-      '</td><td data-l="I duhen"><span class="vneed">' + need + ' ditë</span></td><td data-l="Abonim i mbetur">' + left + ' ditë<div class="vbar"><i style="width:' + pct + '%"></i></div></td></tr>';
+      '</td><td data-l="I duhen"><span class="vneed">' + (need < 0 ? 'tepër ' + (-need) : need) + ' ditë</span></td><td data-l="Abonim i mbetur">' + left + ' ditë<div class="vbar"><i style="width:' + pct + '%"></i></div></td></tr>';
   }).join("") || '<tr><td colspan="6">Askujt nuk i mungojnë ditë.</td></tr>';
 }
 function showView() {
