@@ -725,6 +725,23 @@ table.dpt{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 .kprim .kpb.on{background:color-mix(in srgb,var(--pc,var(--accent)) 20%,transparent);border-color:var(--pc,var(--accent))}
 .kprim .kpr0{min-height:34px;padding:4px 10px;border-radius:999px}
 
+.kring{display:flex;align-items:flex-start;justify-content:center;gap:clamp(14px,4vw,34px);flex-wrap:wrap;padding:14px 12px 12px;border-top:1px solid color-mix(in srgb,var(--text) 7%,transparent)}
+.kw{cursor:pointer;text-align:center;padding:4px 8px;border-radius:12px;transition:background .15s}
+.kw:hover{background:color-mix(in srgb,var(--pc,var(--accent)) 8%,transparent)}
+.kw .rg{position:relative;width:92px;height:92px;margin:0 auto}
+.kw .rg svg{width:92px;height:92px;transform:rotate(-90deg)}
+.kw .rt{fill:none;stroke:color-mix(in srgb,var(--text) 10%,transparent);stroke-width:7}
+.kw .rf{fill:none;stroke-width:7;stroke-linecap:round}
+.kw .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.kw .rc b{font-size:24px;font-weight:800;line-height:1}
+.kw .rc small{font-size:11px;color:var(--muted);margin-top:2px}
+.kw .rn{margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--pc,var(--text))}
+.kw .rd{font-size:12px;color:var(--muted)}
+.kdf{align-self:center;text-align:center;min-width:64px}
+.kdf b{display:block;font-size:22px;font-weight:800}
+.kdf small{font-size:11px;color:var(--muted)}
+.kdf.pos b{color:var(--green)}.kdf.neg b{color:var(--red)}
+
 /* ===== EDITORI I ABONIMIT — organizim i qartë ===== */
 .sedit{background:#fff;border:1px solid #e5eaf2;border-radius:16px;padding:18px;box-shadow:0 8px 26px rgba(28,48,82,.06)}
 .sedit .sehd{border-radius:0 0 12px 12px}
@@ -1707,18 +1724,19 @@ function renderKl() {
     { const lmP = [...new Set(c.lanes.filter(LM).map(y => pkey(y.panel)))];
       if (lmP.length > 1) h += '<div class="kprim"><span>⚖️ Primar:</span>' + lmP.map(k => { const y = c.lanes.find(z => pkey(z.panel) === k); return '<button type="button" class="kpb' + (k === c.pk ? " on" : "") + '" data-p="' + k + '" data-k="' + k + '" data-id="' + esc(y.id) + '">' + esc(y.panel) + (k === c.pk ? " · primar" : "") + '</button>'; }).join("") + (c.lanes.some(y => y.pr) ? '<button type="button" class="ghost kpr0" data-id="' + esc(c.lanes[0].id) + '">↺</button>' : "") + '</div>'; }
     clientNotes(c.lanes, true).forEach(z => { h += '<div class="kd" style="' + (z.c ? "color:var(" + (z.c === "ok" ? "--green" : "--red") + ")" : "") + '">' + (z.who && z.go ? esc(z.pre) + '<a href="#lista" class="kgo" data-id="' + esc(z.go.id) + '" title="Hap abonimin e «' + esc(z.who) + '»">' + esc(z.who) + '</a>' + esc(z.post) : esc(z.t)) + '</div>'; });
-    const maxL = Math.max(1, ...c.lanes.map(y => day(y.date)));
-    c.lanes.forEach(y => {
-      const l = day(y.date), w = l < 0 ? 0 : Math.max(2, Math.round(l / maxL * 100));
-      const lab = 'mbaron <b>' + fmt(y.date) + '</b>';
-      h += '<div class="kl" data-id="' + y.id + '" data-p="' + (pkey(y.panel) || "") + '"><div class="pn">' + esc(y.panel || "?") + '<big>' + (l < 0 ? "✕" : l) + '</big><small>' + (l < 0 ? "mbaroi" : l === 0 ? "SOT" : "ditë") + '</small></div><div class="kr"><div class="kb"><i style="left:0;width:' + w + '%"></i></div><div class="kz"><span style="left:0">' + lab + '</span></div></div></div>';
-    });
+    const RC = 2 * Math.PI * 30, ring = y => {
+      const l = day(y.date), over = l < 0, f = over ? 0 : Math.min(l, 30) / 30;
+      const col = over ? "var(--muted)" : l <= 7 ? "var(--red)" : l <= 30 ? "var(--amber)" : "var(--green)";
+      return '<div class="kw" data-id="' + y.id + '" data-p="' + (pkey(y.panel) || "") + '"><div class="rg"><svg viewBox="0 0 72 72"><circle class="rt" cx="36" cy="36" r="30"/><circle class="rf" cx="36" cy="36" r="30" stroke="' + col + '" stroke-dasharray="' + (f * RC).toFixed(1) + " " + RC.toFixed(1) + '"/></svg><div class="rc"><b>' + (over ? "✕" : l) + '</b><small>' + (over ? "mbaroi" : l === 0 ? "SOT" : "ditë") + '</small></div></div><div class="rn">' + esc(y.panel || "?") + '</div><div class="rd">' + fmt(y.date) + '</div></div>';
+    };
+    const dfs = c.diffs.map(z => '<div class="kdf ' + (z.d > 0 ? "pos" : "neg") + '"><b>' + (z.d > 0 ? "+" : "−") + Math.abs(z.d) + '</b><small>ditë ' + (z.d > 0 ? "më shumë" : "mungojnë") + '</small></div>');
+    h += '<div class="kring">' + c.lanes.map((y, n) => ring(y) + (n === 0 && c.lanes.length === 2 ? (dfs[0] || "") : "")).join("") + (c.lanes.length !== 2 ? dfs.join("") : "") + '</div>';
     el.innerHTML = h;
     el.querySelectorAll(".kpb").forEach(b => b.onclick = e => { e.stopPropagation(); const it = items.find(x => String(x.id) === b.dataset.id); if (it && b.dataset.k !== c.pk) setClientPrim(it, b.dataset.k); });
     el.querySelectorAll(".kpr0").forEach(b => b.onclick = e => { e.stopPropagation(); const it = items.find(x => String(x.id) === b.dataset.id); if (it) resetClientPrim(it); });
     el.querySelectorAll(".kgo").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); const it = items.find(x => String(x.id) === a.dataset.id); if (it) { openId = it.id; editing = false; location.hash = "#lista"; render(); window.scrollTo(0, 0); } });
     el.querySelector(".kdel").onclick = e => { e.stopPropagation(); delClient(c.name, c.lanes); };
-    el.querySelectorAll(".kl").forEach(r => r.onclick = () => { openId = +r.dataset.id || r.dataset.id; const it = items.find(x => String(x.id) === r.dataset.id); if (it) openId = it.id; location.hash = "#lista"; render(); });
+    el.querySelectorAll(".kw").forEach(r => r.onclick = () => { openId = +r.dataset.id || r.dataset.id; const it = items.find(x => String(x.id) === r.dataset.id); if (it) openId = it.id; location.hash = "#lista"; render(); });
     box.appendChild(el);
   });
 }
